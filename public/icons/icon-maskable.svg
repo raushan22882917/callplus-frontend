@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CallPlus AI">
+  <rect width="512" height="512" fill="#4f46e5"/>
+  <g transform="translate(76.8 76.8) scale(0.7)">
+    <path d="M150 190c0-22 18-40 40-40h20c10 0 19 7 21 17l9 41c2 8-1 16-8 21l-18 13c20 38 47 65 85 85l13-18c5-7 13-10 21-8l41 9c10 2 17 11 17 21v20c0 22-18 40-40 40C262 391 150 279 150 190z" fill="#ffffff"/>
+    <path d="M330 170c30 8 54 32 62 62M330 124c55 12 98 55 110 110" fill="none" stroke="#c7d2fe" stroke-width="22" stroke-linecap="round"/>
+  </g>
+</svg>

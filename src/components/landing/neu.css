@@ -1,0 +1,470 @@
+/* The marketing pages (landing, sign in, sign up) in the same clean SaaS look as the dashboard:
+   flat white surfaces, thin borders, soft shadows, graphite ink and one green accent.
+   The class names (lp-raised, lp-key, ...) are kept so the pages did not need rewriting. */
+.lp {
+  --lp-bg: #fafafa;
+  --lp-bg-2: #f4f4f5;
+  --lp-ink: #18181b;
+  --lp-head: #18181b;
+  --lp-muted: #71717a;
+  --lp-line: #e4e4e7;
+  --lp-dark: #111113;
+  --lp-dark-2: #18181b;
+  --lp-hi: transparent;
+  --lp-lo: rgba(16, 24, 40, 0.08);
+  --lp-live: #16a34a; /* the only colour: "connected" and "on" */
+  --lp-accent: #059669;
+
+  color: var(--lp-ink);
+  background: var(--lp-bg);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lp-head {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: #52525b;
+  text-wrap: balance;
+}
+.lp-head strong,
+.lp-head b {
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+
+/* Raised: a white card. */
+.lp-raised {
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--lp-line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px -12px rgba(16, 24, 40, 0.12);
+}
+.lp-raised-sm {
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--lp-line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+/* Inset: a quiet grey area the content sits in. */
+.lp-inset {
+  border-radius: 12px;
+  background: #f4f4f5;
+  border: 1px solid #ececef;
+}
+.lp-pressed {
+  background: #ececef;
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+/* Buttons. White by default, graphite for the main action. */
+.lp-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--lp-line);
+  border-radius: 10px;
+  cursor: pointer;
+  font: 500 15px/1 var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  color: var(--lp-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.lp-key:hover {
+  background: #fafafa;
+  border-color: #d4d4d8;
+}
+.lp-key:active,
+.lp-key[aria-pressed="true"] {
+  background: #f4f4f5;
+}
+.lp-key:focus-visible,
+.lp-link:focus-visible {
+  outline: 2px solid var(--lp-accent);
+  outline-offset: 3px;
+}
+.lp-key-dark {
+  color: #fafafa;
+  border-color: #18181b;
+  background: #18181b;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+}
+.lp-key-dark:hover {
+  background: #27272a;
+  border-color: #27272a;
+}
+.lp-key-dark:active {
+  background: #09090b;
+}
+.lp-key-sm {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.lp-key-round {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 999px;
+}
+.lp-key[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lp-link {
+  color: var(--lp-ink);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(24, 24, 27, 0.35);
+  padding-bottom: 1px;
+  transition: border-color 0.15s;
+}
+.lp-link:hover {
+  border-bottom-color: var(--lp-ink);
+}
+
+.lp-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lp-accent);
+}
+
+/* Top navigation: a flat bar with a hairline. */
+.lp-nav {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--lp-line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  backdrop-filter: saturate(160%) blur(10px);
+}
+.lp-nav a.lp-navlink {
+  color: #52525b;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.lp-nav a.lp-navlink:hover {
+  color: var(--lp-ink);
+}
+
+/* The dark section: flat near-black with bordered cards. */
+.lp-dark {
+  background: var(--lp-dark);
+  color: #e4e4e7;
+}
+.lp-dark .lp-head {
+  color: #a1a1aa;
+}
+.lp-dark .lp-head strong {
+  color: #fafafa;
+}
+.lp-dark .lp-eyebrow {
+  color: #34d399;
+}
+.lp-raised-dark {
+  border-radius: 16px;
+  background: #18181b;
+  border: 1px solid #27272a;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+}
+.lp-inset-dark {
+  border-radius: 12px;
+  background: #1f1f23;
+  border: 1px solid #2a2a2f;
+}
+.lp-key-on-dark {
+  color: #18181b;
+  background: #fafafa;
+  border: 1px solid #fafafa;
+}
+
+/* A little light that says "on". */
+.lp-led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lp-live);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+/* Range sliders. */
+.lp input[type="range"].lp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #e4e4e7;
+}
+.lp input[type="range"].lp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #18181b;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.25);
+  cursor: pointer;
+}
+.lp input[type="range"].lp-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #18181b;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.25);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-key {
+    transition: none;
+  }
+}
+
+/* ---- Sign in / sign up pages ---- */
+.lp-auth h1 {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--lp-ink);
+}
+.lp-auth label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lp-ink);
+}
+.lp-auth input:not([type="checkbox"]):not([type="radio"]) {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d4d4d8;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--lp-ink);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.lp-auth input::placeholder {
+  color: #a1a1aa;
+}
+.lp-auth input:focus-visible {
+  outline: none;
+  border-color: var(--lp-accent);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+}
+.lp-auth button,
+.lp-auth a[class*="inline-flex"][role="button"] {
+  border-radius: 10px;
+}
+.lp-auth button[type="submit"] {
+  height: 46px;
+  border: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fafafa;
+  background: #18181b;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+  transition: background-color 0.15s ease;
+}
+.lp-auth button[type="submit"]:hover {
+  background: #27272a;
+}
+/* the secondary buttons (Google, Microsoft, SSO, back) are white with a border */
+.lp-auth button[type="button"],
+.lp-auth a[role="button"] {
+  height: 44px;
+  border: 1px solid #d4d4d8;
+  font-weight: 500;
+  color: var(--lp-ink);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.lp-auth button[type="button"]:hover,
+.lp-auth a[role="button"]:hover {
+  background: #fafafa;
+}
+.lp-auth a {
+  color: var(--lp-ink);
+}
+.lp-auth .text-muted-foreground {
+  color: var(--lp-muted);
+}
+
+/* Browser autofill: keep the fields white. */
+.lp-auth input:-webkit-autofill,
+.lp-auth input:-webkit-autofill:hover,
+.lp-auth input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #18181b;
+  caret-color: #18181b;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Short windows (most laptops): drop the decoration before anything useful is cut off. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .lp-auth .lp-auth-scene {
+    display: none;
+  }
+}
+@media (min-width: 1024px) and (max-height: 640px) {
+  .lp-auth .lp-auth-chat {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  .lp-auth .lp-auth-main {
+    padding-block: 1.25rem;
+  }
+}
+
+
+/* ── Motion ─────────────────────────────────────────────────────────────────────────────────────────── */
+@keyframes lp-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lp-sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  60%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+/* Cards lift a little when you point at them. */
+.lp-hover {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.lp-hover:hover {
+  transform: translateY(-4px);
+  border-color: #d4d4d8;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 22px 44px -16px rgba(16, 24, 40, 0.2);
+}
+.lp-raised-dark.lp-hover:hover {
+  border-color: #3f3f46;
+  box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.65);
+}
+
+/* Buttons: arrows nudge forward, the main key gets a slow sheen. */
+.lp-key svg,
+.lp-link svg {
+  transition: transform 0.2s ease;
+}
+.lp-key:hover svg {
+  transform: translateX(3px);
+}
+.lp-key:active {
+  transform: scale(0.985);
+}
+.lp-key-dark {
+  position: relative;
+  overflow: hidden;
+}
+.lp-key-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: lp-sheen 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* The small green label gets a line that draws in. */
+.lp-eyebrow {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 6px;
+}
+.lp-eyebrow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 28px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* Details inside the dark FAQ open smoothly. */
+.lp-raised-dark summary {
+  transition: color 0.2s ease;
+}
+.lp-raised-dark details[open] > summary,
+details.lp-raised-dark[open] > summary {
+  color: #fafafa;
+}
+details.lp-raised-dark[open] > *:not(summary) {
+  animation: lp-rise 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-hover,
+  .lp-key svg,
+  .lp-link svg {
+    transition: none;
+  }
+  .lp-hover:hover {
+    transform: none;
+  }
+  .lp-key-dark::after {
+    animation: none;
+    display: none;
+  }
+  details.lp-raised-dark[open] > *:not(summary) {
+    animation: none;
+  }
+}
+
+
+/* ── Sign in and sign up: white, with a soft blue panel beside the form ───────────────────────────── */
+.lp.lp-auth {
+  background: #ffffff;
+  color-scheme: light;
+}
+.lp-auth button[type="submit"] {
+  background: linear-gradient(180deg, #4aa8ff, #2b84ff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 6px 18px -6px rgba(43, 132, 255, 0.55);
+}
+.lp-auth button[type="submit"]:hover {
+  background: linear-gradient(180deg, #5cb2ff, #3a8fff);
+}
+.lp-auth input:focus-visible {
+  border-color: #2b84ff;
+  box-shadow: 0 0 0 3px rgba(43, 132, 255, 0.18);
+}
+.lp-auth .lp-auth-aside {
+  background: linear-gradient(160deg, #f3f8ff 0%, #eaf2ff 100%);
+  border-left: 1px solid #e4e4e7;
+}
+.lp-auth .lp-raised-dark {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 40px -22px rgba(43, 132, 255, 0.3);
+}
+.lp-auth .lp-inset-dark {
+  background: #f4f4f5;
+  border: 0;
+  box-shadow: none;
+}
+.lp-auth .lp-key-on-dark {
+  background: #2b84ff;
+  color: #ffffff;
+  border: 0;
+}
