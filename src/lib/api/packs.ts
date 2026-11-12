@@ -129,5 +129,5 @@ export function allowanceText(code: PackCode, allowances: Record<string, number>
   const n = (value: number | undefined) => (value ?? 0).toLocaleString("en-IN")
   if (code === "call") return [`${n(allowances.ai_minutes)} AI call minutes`]
   if (code === "whatsapp") return [`${n(allowances.whatsapp_messages)} WhatsApp messages`]
-  return [`${n(allowances.email_messages)} emails`, `${n(allowances.sms_messages)} SMS segments`]
+  return [`${n(allowances.email_messages)} emails`]
 }

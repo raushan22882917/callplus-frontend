@@ -26,16 +26,6 @@ export interface Retention {
   last_purged_at: string | null
   last_purge_summary: Record<string, number>
 }
-export interface SsoConfig {
-  enabled: boolean
-  issuer: string
-  client_id: string
-  has_client_secret: boolean
-  default_role_name: string
-  allowed_email_domains: string[]
-  login_url: string
-  redirect_uri: string
-}
 
 export type PlatformLoginResponse = LoginResponse & { requires_2fa?: boolean }
 
@@ -76,22 +66,6 @@ export const apiUpdateRetention = async (data: {
 }) => (await apiClient.put<Retention>("/platform/security/retention", data)).data
 export const apiRunRetention = async () =>
   (await apiClient.post<{ transcripts_deleted: number; recordings_cleared: number; recordings_failed: number; leads_deleted: number }>("/platform/security/retention/purge")).data
-
-export const apiGetSsoConfig = async () =>
-  (await apiClient.get<SsoConfig | null>("/platform/sso/config")).data
-export const apiPutSsoConfig = async (data: {
-  enabled: boolean
-  issuer: string
-  client_id: string
-  client_secret?: string
-  default_role_name: string
-  allowed_email_domains: string[]
-}) => (await apiClient.put<SsoConfig>("/platform/sso/config", data)).data
-export const apiDeleteSsoConfig = async () => {
-  await apiClient.delete("/platform/sso/config")
-}
-export const apiSsoStatus = async (tenantSlug: string) =>
-  (await apiClient.get<{ enabled: boolean }>(`/platform/sso/${encodeURIComponent(tenantSlug)}/status`)).data
 
 export async function apiExportCustomerData(customerId: string): Promise<Blob> {
   const res = await apiClient.post("/platform/data/export", { customer_id: customerId }, { responseType: "blob" })

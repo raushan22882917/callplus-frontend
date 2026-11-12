@@ -3,18 +3,15 @@
 import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { Database, Download, EyeOff, Globe, LogIn, Trash2 } from "lucide-react"
+import { Database, Download, EyeOff, Globe, Trash2 } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { apiGetCustomers } from "@/lib/api/endpoints"
 import { getApiErrorMessage } from "@/lib/api/client"
 import {
-  apiDeleteSsoConfig,
   apiEraseCustomer,
   apiExportCustomerData,
   apiGetRetention,
   apiGetSecuritySettings,
-  apiGetSsoConfig,
-  apiPutSsoConfig,
   apiRunRetention,
   apiUpdateRetention,
   apiUpdateSecuritySettings,
@@ -243,130 +240,6 @@ export function RetentionCard() {
                 {run.isPending && <Spinner className="mr-2 h-4 w-4 animate-spin" />}
                 Run now
               </Button>
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
-
-export function SsoCard() {
-  const qc = useQueryClient()
-  const q = useQuery({ queryKey: ["sso-config"], queryFn: apiGetSsoConfig })
-  const [issuer, setIssuer] = useState("")
-  const [clientId, setClientId] = useState("")
-  const [secret, setSecret] = useState("")
-  const [role, setRole] = useState("AGENT")
-  const [domains, setDomains] = useState("")
-  const [enabled, setEnabled] = useState(true)
-  useEffect(() => {
-    if (q.data) {
-      setIssuer(q.data.issuer)
-      setClientId(q.data.client_id)
-      setRole(q.data.default_role_name)
-      setDomains(q.data.allowed_email_domains.join(", "))
-      setEnabled(q.data.enabled)
-    }
-  }, [q.data])
-
-  const save = useMutation({
-    mutationFn: () =>
-      apiPutSsoConfig({
-        enabled,
-        issuer: issuer.trim(),
-        client_id: clientId.trim(),
-        client_secret: secret || undefined,
-        default_role_name: role,
-        allowed_email_domains: domains.split(/[\s,]+/).filter(Boolean),
-      }),
-    onSuccess: () => {
-      setSecret("")
-      qc.invalidateQueries({ queryKey: ["sso-config"] })
-      toast.success("SSO configuration saved")
-    },
-    onError: (e) => toast.error(getApiErrorMessage(e)),
-  })
-  const remove = useMutation({
-    mutationFn: apiDeleteSsoConfig,
-    onSuccess: () => {
-      setIssuer("")
-      setClientId("")
-      qc.invalidateQueries({ queryKey: ["sso-config"] })
-      toast.success("SSO removed")
-    },
-    onError: (e) => toast.error(getApiErrorMessage(e)),
-  })
-
-  return (
-    <Card>
-      <CardTitleRow
-        icon={LogIn}
-        title="Single sign-on (OIDC)"
-        description="Let your team sign in with your identity provider (Okta, Azure AD, Google Workspace, Auth0 ...) using the authorization-code flow."
-      />
-      <CardContent className="space-y-4">
-        {q.isLoading ? (
-          <Skeleton className="h-32 w-full" />
-        ) : (
-          <>
-            {q.data && (
-              <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-xs">
-                <div>
-                  Redirect URI (register this in your IdP): <code className="break-all">{q.data.redirect_uri}</code>
-                </div>
-                <div>
-                  Login URL: <code className="break-all">{q.data.login_url}</code>
-                </div>
-              </div>
-            )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="sso-issuer">Issuer URL</Label>
-                <Input id="sso-issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)} placeholder="https://your-idp.example.com" />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sso-cid">Client ID</Label>
-                <Input id="sso-cid" value={clientId} onChange={(e) => setClientId(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sso-secret">Client secret</Label>
-                <Input
-                  id="sso-secret"
-                  type="password"
-                  value={secret}
-                  onChange={(e) => setSecret(e.target.value)}
-                  placeholder={q.data?.has_client_secret ? "Stored (leave blank to keep)" : ""}
-                  autoComplete="off"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sso-role">Role for new users</Label>
-                <select id="sso-role" className={selectClass} value={role} onChange={(e) => setRole(e.target.value)}>
-                  {["AGENT", "SUPERVISOR", "ANALYST", "MANAGER", "BILLING", "ADMIN"].map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sso-domains">Allowed email domains (optional)</Label>
-                <Input id="sso-domains" value={domains} onChange={(e) => setDomains(e.target.value)} placeholder="acme.com, acme.co.uk" />
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Switch checked={enabled} onCheckedChange={setEnabled} id="sso-enabled" aria-label="SSO enabled" />
-              <Label htmlFor="sso-enabled">Enabled</Label>
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={() => save.mutate()} disabled={!issuer || !clientId || (!q.data && !secret) || save.isPending}>
-                {save.isPending && <Spinner className="mr-2 h-4 w-4 animate-spin" />}
-                Save SSO
-              </Button>
-              {q.data && (
-                <Button variant="outline" onClick={() => remove.mutate()} disabled={remove.isPending}>
-                  Remove
-                </Button>
-              )}
             </div>
           </>
         )}

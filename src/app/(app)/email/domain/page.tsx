@@ -24,7 +24,7 @@ export default function EmailDomainPage() {
         ) : mailbox.isError ? (
           <p className="text-[13px] text-muted-foreground">The sending address could not be loaded.</p>
         ) : !from ? (
-          <EmptyNotice title="No sending address yet" hint="Connect Gmail, Microsoft, or your own mail server and campaigns will send from it." action={<Link href="/email" className="text-[13px] font-medium text-primary hover:underline">Connect a mailbox</Link>} />
+          <EmptyNotice title="No sending address yet" hint="Connect Gmail or your own mail server and campaigns will send from it." action={<Link href="/email" className="text-[13px] font-medium text-primary hover:underline">Connect a mailbox</Link>} />
         ) : (
           <dl className="grid gap-4 sm:grid-cols-2 text-[13.5px]">
             <div>

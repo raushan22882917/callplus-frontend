@@ -30,7 +30,7 @@ import { cn, formatMoney, formatUsdFromPaise } from "@/lib/utils"
 
 const shortDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
 
-const NAMES: Record<PackCode, string> = { call: "Call", whatsapp: "WhatsApp", email_sms: "Email + SMS" }
+const NAMES: Record<PackCode, string> = { call: "Call", whatsapp: "WhatsApp", email_sms: "Email" }
 
 const LOOK: Record<PackCode, { Icon: typeof Phone; tint: string; bar: string }> = {
   call: { Icon: Phone, tint: "bg-sky-100 text-sky-700", bar: "bg-sky-500" },
@@ -298,7 +298,7 @@ export function PacksPanel() {
                   {cat.bundle.discount_percent}% off
                 </span>
               </p>
-              <p className="text-[13px] text-muted-foreground">Call + WhatsApp + Email and SMS</p>
+              <p className="text-[13px] text-muted-foreground">Call + WhatsApp + Email</p>
             </div>
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end">

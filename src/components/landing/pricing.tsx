@@ -87,7 +87,7 @@ export function Pricing() {
           <div className="lp-inset mt-6 flex flex-wrap items-center justify-between gap-4 px-7 py-6">
             <div>
               <p className="lp-head text-[24px]">Enterprise</p>
-              <p className="mt-1 text-[14.5px] text-[#52525b]">Custom limits and single sign-on.</p>
+              <p className="mt-1 text-[14.5px] text-[#52525b]">Custom limits for larger teams.</p>
             </div>
             <Link href="/signup" className="lp-key lp-key-sm">
               Talk to us

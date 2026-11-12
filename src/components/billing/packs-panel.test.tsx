@@ -27,14 +27,14 @@ const catalogue = (over: Partial<PackCatalogue> = {}): PackCatalogue => ({
   packs: [
     { code: "call", name: "Call pack", blurb: "AI calls.", allowances: { ai_minutes: 250 }, price_paise: 219_900, gst_paise: 39_582, total_paise: 259_482 },
     { code: "whatsapp", name: "WhatsApp pack", blurb: "WhatsApp.", allowances: { whatsapp_messages: 1000 }, price_paise: 89_900, gst_paise: 16_182, total_paise: 106_082 },
-    { code: "email_sms", name: "Email + SMS pack", blurb: "Mail.", allowances: { email_messages: 3000, sms_messages: 500 }, price_paise: 44_900, gst_paise: 8_082, total_paise: 52_982 },
+    { code: "email_sms", name: "Email pack", blurb: "Mail.", allowances: { email_messages: 5000 }, price_paise: 79_900, gst_paise: 14_382, total_paise: 94_282 },
   ],
-  bundle: { items: ["call", "whatsapp", "email_sms"], name: "All three packs", discount_percent: 10, list_price_paise: 354_700, discount_paise: 35_470, price_paise: 319_230, gst_paise: 57_461, total_paise: 376_691 },
+  bundle: { items: ["call", "whatsapp", "email_sms"], name: "All three packs", discount_percent: 10, list_price_paise: 389_700, discount_paise: 38_970, price_paise: 350_730, gst_paise: 63_131, total_paise: 413_861 },
   period_days: 30, gst_percent: 18, can_buy: true, why_not: null, ...over,
 })
 const quoteFor = (items: string[]): PackQuote =>
   items.length === 3
-    ? { items: items as PackQuote["items"], bundle: true, list_price_paise: 354_700, discount_paise: 35_470, price_paise: 319_230, gst_paise: 57_461, total_paise: 376_691, gst_percent: 18, period_days: 30 }
+    ? { items: items as PackQuote["items"], bundle: true, list_price_paise: 389_700, discount_paise: 38_970, price_paise: 350_730, gst_paise: 63_131, total_paise: 413_861, gst_percent: 18, period_days: 30 }
     : { items: items as PackQuote["items"], bundle: false, list_price_paise: 219_900, discount_paise: 0, price_paise: 219_900, gst_paise: 39_582, total_paise: 259_482, gst_percent: 18, period_days: 30 }
 
 function mock(over: Partial<PackCatalogue> = {}) {
@@ -59,7 +59,7 @@ describe("PacksPanel", () => {
     expect(await screen.findByText("Call pack")).toBeInTheDocument()
     expect(screen.getByText("250 AI call minutes")).toBeInTheDocument()
     expect(screen.getByText("1,000 WhatsApp messages")).toBeInTheDocument()
-    expect(screen.getByText("3,000 emails")).toBeInTheDocument()
+    expect(screen.getByText("5,000 emails")).toBeInTheDocument()
     expect(screen.getByText("₹2,199.00")).toBeInTheDocument()
   })
 
@@ -71,8 +71,8 @@ describe("PacksPanel", () => {
     expect(await screen.findByTestId("pack-total")).toHaveTextContent("₹2,594.82")
     expect(screen.queryByText("Bundle discount")).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: /All three: save ₹354.70/ }))
-    await waitFor(() => expect(screen.getByTestId("pack-total")).toHaveTextContent("₹3,766.91"))
+    await user.click(screen.getByRole("button", { name: /All three: save ₹389.70/ }))
+    await waitFor(() => expect(screen.getByTestId("pack-total")).toHaveTextContent("₹4,138.61"))
     expect(screen.getByText("Bundle discount")).toBeInTheDocument()
     expect(api.apiGetPackQuote).toHaveBeenLastCalledWith(["call", "whatsapp", "email_sms"], undefined)
   })
@@ -131,8 +131,8 @@ describe("PacksPanel", () => {
     renderWithQuery(<PacksPanel />)
     expect(await screen.findByText("PayPal $27.55")).toBeInTheDocument() // Call, ₹2,199
     expect(screen.getByText("PayPal $11.49")).toBeInTheDocument() // WhatsApp, ₹899
-    expect(screen.getByText("PayPal $5.93")).toBeInTheDocument() // Email + SMS, ₹449
-    expect(screen.getByText("PayPal $39.82")).toBeInTheDocument() // the bundle, ₹3,192.30
+    expect(screen.getByText("PayPal $10.25")).toBeInTheDocument() // Email, ₹799
+    expect(screen.getByText("PayPal $43.72")).toBeInTheDocument() // the bundle, ₹3,507.30
     expect(screen.getByText(/cover PayPal’s charges/)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Choose Call pack" }))
     expect(await screen.findByTestId("pack-total")).toHaveTextContent("₹2,594.82")

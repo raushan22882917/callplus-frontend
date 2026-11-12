@@ -3,7 +3,7 @@
 import { languageLabel } from "@/lib/sarvam";
 import { getApiErrorMessage } from "@/lib/api/client";
 import type { ApiErrorLike } from "@/lib/api/client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -39,13 +39,15 @@ import { PhoneCall, ShieldCheck, Sparkles } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { PlanWithAi } from "@/components/campaigns/plan-with-ai";
 import { MailboxCard } from "@/components/campaigns/mailbox-card";
-import { EmailDraftButton } from "@/components/campaigns/email-draft";
-import { SmsDraftButton } from "@/components/campaigns/sms-draft";
-import { apiListEmailTemplates } from "@/lib/api/email-studio";
+import { EmailDraftButton } from "@/components/campaigns/email-draft"
+import { EmailAssistant } from "@/components/email/email-assistant";
+import { apiGetEmailOverview, apiListEmailTemplates, percent } from "@/lib/api/email-studio";
+import { EmailCampaignList } from "@/components/email/campaign-list";
+import { EmailGetStarted } from "@/components/email/get-started";
 import Link from "next/link";
 import { toast } from "sonner";
 
-type CampaignChannel = "voice" | "whatsapp" | "email" | "sms";
+type CampaignChannel = "voice" | "whatsapp" | "email";
 
 const PLACEHOLDERS = ["{{name}}", "{{first_name}}", "{{email}}", "{{phone}}"] as const;
 
@@ -74,7 +76,7 @@ export default function CampaignsPage() {
   const { currentTenant, hasPermission } = useAuthStore();
   const focusParam = useSearchParams().get("channel");
   const focus: CampaignChannel | null =
-    focusParam === "whatsapp" || focusParam === "email" || focusParam === "voice" || focusParam === "sms" ? focusParam : null;
+    focusParam === "whatsapp" || focusParam === "email" || focusParam === "voice" ? focusParam : null;
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isPlanOpen, setIsPlanOpen] = useState(false);
@@ -89,7 +91,6 @@ export default function CampaignsPage() {
   const [templateName, setTemplateName] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
   const [emailBody, setEmailBody] = useState("");
-  const [smsBody, setSmsBody] = useState("");
   const [replyTo, setReplyTo] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
 
@@ -112,6 +113,35 @@ export default function CampaignsPage() {
   });
   const callingNumbersDeclared = !!tenantQuery.data?.a2p_declared_at;
 
+  const emailOverview = useQuery({
+    queryKey: ["email-overview"],
+    queryFn: apiGetEmailOverview,
+    enabled: focus === "email",
+  });
+
+  // "Use in a campaign" on the Templates page arrives as ?template=<id>: open the form with it filled in.
+  const templateParam = useSearchParams().get("template");
+  const handledTemplate = useRef<string | null>(null);
+  useEffect(() => {
+    if (!templateParam || handledTemplate.current === templateParam) return;
+    handledTemplate.current = templateParam;
+    apiListEmailTemplates()
+      .then((list) => {
+        const found = list.find((item) => item.id === templateParam);
+        if (!found) {
+          toast.error("That template could not be found");
+          return;
+        }
+        setChannel("email");
+        setName(found.name);
+        setEmailSubject(found.subject);
+        setEmailBody(found.body);
+        setIsCreateOpen(true);
+      })
+      .catch(() => toast.error("Could not open that template"))
+      .finally(() => window.history.replaceState(null, "", "/campaigns?channel=email"));
+  }, [templateParam]);
+
   const emailTemplates = useQuery({
     queryKey: ["email-templates"],
     queryFn: apiListEmailTemplates,
@@ -127,7 +157,6 @@ export default function CampaignsPage() {
       setName("");
       setEmailSubject("");
       setEmailBody("");
-      setSmsBody("");
       setReplyTo("");
       setTemplateName("");
     },
@@ -218,17 +247,11 @@ export default function CampaignsPage() {
       email_subject: channel === "email" ? emailSubject.trim() : null,
       email_body: channel === "email" ? emailBody.trim() : null,
       email_reply_to: channel === "email" ? replyTo.trim() || null : null,
-      sms_body: channel === "sms" ? smsBody.trim() : null,
       scheduled_at: scheduledAt || null,
     });
   };
 
   const insertPlaceholder = (token: string) => {
-    const append = (current: string) => (current && !current.endsWith(" ") && !current.endsWith("\n") ? `${current} ${token}` : `${current}${token}`);
-    if (channel === "sms") {
-      setSmsBody(append);
-      return;
-    }
     setEmailBody((current) => (current && !current.endsWith(" ") && !current.endsWith("\n") ? `${current} ${token}` : `${current}${token}`));
   };
 
@@ -247,26 +270,29 @@ export default function CampaignsPage() {
   };
   const newButton = canManage ? (
     <div className="flex items-center gap-2">
-      {focus !== "email" && focus !== "whatsapp" && focus !== "sms" && (
+      {focus !== "email" && focus !== "whatsapp" && (
         <Button size="sm" onClick={() => setIsPlanOpen(true)}>
           <Sparkles className="mr-1.5 h-3.5 w-3.5" />
           Plan calls with AI
         </Button>
       )}
-      <Button size="sm" variant="outline" onClick={openCreate}>
+      {focus === "email" && (
+        <Button size="sm" variant="outline" asChild>
+          <Link href="/email/autopilot">Autopilot</Link>
+        </Button>
+      )}
+      <Button size="sm" variant={focus === "email" ? "default" : "outline"} onClick={openCreate}>
         New campaign
       </Button>
     </div>
   ) : null;
-  const focusLabel = focus === "whatsapp" ? "WhatsApp" : focus === "email" ? "Email" : focus === "sms" ? "SMS" : null;
+  const focusLabel = focus === "whatsapp" ? "WhatsApp" : focus === "email" ? "Email" : null;
 
   return (
     <div>
       <PlanWithAi open={isPlanOpen} onOpenChange={setIsPlanOpen} />
       {/* The mailbox only matters once email is in play, so voice and WhatsApp work stays at the top. */}
-      {(focus === "email" || (focus === null && campaigns.some((c) => c.channel === "email"))) && (
-        <MailboxCard canManage={canManage} />
-      )}
+      {focus === null && campaigns.some((c) => c.channel === "email") && <MailboxCard canManage={canManage} />}
       <PageHeader
         title={focusLabel ? `${focusLabel} campaigns` : "Campaigns"}
         count={campaignsQuery.isLoading ? undefined : listed.length}
@@ -274,14 +300,27 @@ export default function CampaignsPage() {
           focus === "whatsapp"
             ? "Send an approved WhatsApp template to a list of customers."
             : focus === "email"
-              ? "Send email from your connected mailbox to a list of customers."
+              ? "Write it, pick who gets it, and send at the best time. You see who opened and clicked."
               : "Send an AI voice call, a WhatsApp template, or an email to a list of customers, now or on a schedule."
         }
         askAi="Help me plan a campaign: who to contact, what to say and when to send it."
         actions={newButton}
       />
 
-      {listed.length > 0 && (
+      {focus === "email" && <MailboxCard canManage={canManage} />}
+
+      {focus === "email" && listed.length > 0 && (
+        <StatStrip
+          items={[
+            { label: "Campaigns", value: listed.length, hint: `${runningCampaigns.length} running, ${draftCampaigns.length} waiting` },
+            { label: "Emails sent", value: emailOverview.data ? (emailOverview.data.contacts_by_status.sent ?? 0) + (emailOverview.data.contacts_by_status.completed ?? 0) : "–" },
+            { label: "Open rate", value: emailOverview.data ? percent(emailOverview.data.opens, emailOverview.data.delivered_basis) : "–", hint: emailOverview.data ? `${emailOverview.data.opens} people` : undefined },
+            { label: "Click rate", value: emailOverview.data ? percent(emailOverview.data.clicks, emailOverview.data.delivered_basis) : "–", hint: emailOverview.data ? `${emailOverview.data.clicks} people` : undefined },
+          ]}
+        />
+      )}
+
+      {focus !== "email" && listed.length > 0 && (
         <StatStrip
           items={[
             { label: "Running", value: runningCampaigns.length },
@@ -298,6 +337,8 @@ export default function CampaignsPage() {
             <div key={i} className="h-12 animate-pulse border-b border-border bg-stone-50/60 last:border-b-0" />
           ))}
         </div>
+      ) : listed.length === 0 && focus === "email" ? (
+        <EmailGetStarted canManage={canManage} onNew={openCreate} />
       ) : listed.length === 0 ? (
         <EmptyState
           art="campaigns"
@@ -310,6 +351,16 @@ export default function CampaignsPage() {
                 : "Pick a channel and an audience, write the message, and send it now or schedule it."
           }
           action={newButton}
+        />
+      ) : focus === "email" ? (
+        <EmailCampaignList
+          campaigns={listed}
+          stats={emailOverview.data?.campaigns ?? []}
+          canManage={canManage}
+          busy={launchMutation.isPending || pauseMutation.isPending || resumeMutation.isPending}
+          onLaunch={(id) => { const camp = listed.find((c) => c.id === id); if (camp) startCampaign(camp, "launch"); }}
+          onPause={(id) => pauseMutation.mutate(id)}
+          onResume={(id) => { const camp = listed.find((c) => c.id === id); if (camp) startCampaign(camp, "resume"); }}
         />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
@@ -345,9 +396,7 @@ export default function CampaignsPage() {
                         ? assignedAgent?.name || "Default agent"
                         : camp.channel === "email"
                           ? camp.email_subject || "Email"
-                          : camp.channel === "sms"
-                            ? (camp.sms_body || "SMS").slice(0, 60)
-                            : camp.whatsapp_template_name || "–"}
+                          : camp.whatsapp_template_name || "–"}
                     </TableCell>
                     <TableCell className="text-stone-600">{camp.scheduled_at ? formatDate(camp.scheduled_at) : "On launch"}</TableCell>
                     <TableCell className="text-right">
@@ -387,7 +436,7 @@ export default function CampaignsPage() {
             <DialogHeader className={channel === "email" ? "px-6 pt-6" : undefined}>
               <DialogTitle>New campaign</DialogTitle>
               <DialogDescription>
-                Choose how to reach people. For email and SMS, write the message here. You add the audience after it is created.
+                Choose how to reach people. For email, write the message here. You add the audience after it is created.
               </DialogDescription>
             </DialogHeader>
 
@@ -413,7 +462,6 @@ export default function CampaignsPage() {
                   <option value="voice">Voice call from an AI agent</option>
                   <option value="whatsapp">WhatsApp template message</option>
                   <option value="email">Email</option>
-                  <option value="sms">SMS</option>
                 </select>
               </div>
 
@@ -448,45 +496,6 @@ export default function CampaignsPage() {
                     onChange={(e) => setTemplateName(e.target.value)}
                     required
                   />
-                </div>
-              ) : channel === "sms" ? (
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <Label htmlFor="sms-message">Message</Label>
-                      <SmsDraftButton body={smsBody} onApply={setSmsBody} />
-                    </div>
-                    <Textarea
-                      id="sms-message"
-                      placeholder={"Hi {{first_name}}, your visit is tomorrow at 4pm. Reply here to change it."}
-                      value={smsBody}
-                      onChange={(e) => setSmsBody(e.target.value)}
-                      maxLength={640}
-                      rows={4}
-                      required
-                    />
-                    <p className="text-[12px] text-muted-foreground">
-                      {smsBody.length} characters. We add &ldquo;Reply STOP to opt out.&rdquo; and skip numbers that opted out.
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {PLACEHOLDERS.filter((t) => t === "{{name}}" || t === "{{first_name}}").map((token) => (
-                        <button
-                          key={token}
-                          type="button"
-                          onClick={() => insertPlaceholder(token)}
-                          className="rounded-full border border-border bg-background px-2 py-1 font-mono text-[11px] text-stone-700 hover:border-primary hover:text-stone-900"
-                        >
-                          {token}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  {smsBody.trim() && (
-                    <div className="rounded-md border border-border bg-background px-3 py-2 text-[12px] text-stone-700">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-stone-500">Preview for Priya Sharma</p>
-                      <p className="mt-1 whitespace-pre-wrap">{previewEmail(smsBody)} Reply STOP to opt out.</p>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -565,6 +574,7 @@ export default function CampaignsPage() {
                       onChange={(e) => setReplyTo(e.target.value)}
                     />
                   </div>
+                  <EmailAssistant subject={emailSubject} body={emailBody} onSubject={setEmailSubject} scheduledAt={scheduledAt} onSchedule={(local) => setScheduledAt(local)} />
                   {(emailSubject.trim() || emailBody.trim()) && (
                     <div className="max-h-36 overflow-y-auto rounded-md border border-border bg-background px-3 py-2 text-[12px] text-stone-700">
                       <p className="text-[11px] font-medium uppercase tracking-wide text-stone-500">Preview for Priya Sharma</p>

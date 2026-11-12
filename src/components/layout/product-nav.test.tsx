@@ -77,6 +77,7 @@ describe("product sidebars", () => {
       "/email/calendar",
       "/email/analytics",
       "/campaigns?channel=email",
+      "/email/autopilot",
       "/inbox?channel=email",
       "/email/audience",
       "/workflows",

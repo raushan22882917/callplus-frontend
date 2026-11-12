@@ -9,6 +9,8 @@ import { z } from "zod"
 import { toast } from "sonner"
 import { Building2, ArrowRight, ShieldCheck } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
+import { OAuthButtons } from "@/components/auth/oauth-buttons"
+import type { LoginProvider } from "@/components/auth/oauth-buttons"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,10 +24,10 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { apiGetMe, apiGetTenantMe } from "@/lib/api/endpoints"
-import { apiSsoStatus, platformLogin } from "@/lib/api/platform"
+import { platformLogin } from "@/lib/api/platform"
 import { apiOAuthLoginProviders, oauthLoginUrl } from "@/lib/api/oauth"
 import { useAuthStore } from "@/lib/stores/auth-store"
-import { API_BASE_URL, getApiErrorMessage } from "@/lib/api/client"
+import { getApiErrorMessage } from "@/lib/api/client"
 import { TenantMembershipInfo } from "@/lib/types/api"
 
 const loginSchema = z.object({
@@ -47,7 +49,7 @@ export default function LoginPage() {
   const [isTenantPickerOpen, setIsTenantPickerOpen] = React.useState(false)
   const [needs2fa, setNeeds2fa] = React.useState(false)
   const [totpCode, setTotpCode] = React.useState("")
-  const [oauthProviders, setOauthProviders] = React.useState<Array<"google" | "microsoft">>([])
+  const [oauthProviders, setOauthProviders] = React.useState<LoginProvider[]>([])
 
   // Only offer "Sign in with ..." for providers the platform has configured.
   React.useEffect(() => {
@@ -56,7 +58,7 @@ export default function LoginPage() {
       .catch(() => setOauthProviders([]))
   }, [])
 
-  // The SSO callback sends failures back here as ?sso_error=...
+  // A failed Google sign-in sends the person back here with ?sso_error=...
   React.useEffect(() => {
     const err = new URLSearchParams(window.location.search).get("sso_error")
     if (err) toast.error(err)
@@ -143,25 +145,7 @@ export default function LoginPage() {
     }
   }
 
-  const handleSso = async () => {
-    const slug = getValues("tenant_slug")?.trim()
-    if (!slug) {
-      toast.error("Enter your workspace slug to sign in with SSO")
-      return
-    }
-    try {
-      const { enabled } = await apiSsoStatus(slug)
-      if (!enabled) {
-        toast.error("Single sign-on is not configured for this workspace")
-        return
-      }
-      window.location.href = `${API_BASE_URL}/platform/sso/${encodeURIComponent(slug)}/login`
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, "Could not start SSO sign-in"))
-    }
-  }
-
-  const handleOAuth = (provider: "google" | "microsoft") => {
+  const handleOAuth = (provider: LoginProvider) => {
     // Only existing users can sign in this way; the workspace slug disambiguates
     // an email that belongs to several workspaces.
     window.location.href = oauthLoginUrl(provider, getValues("tenant_slug")?.trim() || undefined)
@@ -260,42 +244,19 @@ export default function LoginPage() {
         <div className="space-y-2">
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
-            or continue with
+            or
             <span className="h-px flex-1 bg-border" />
           </div>
-          <div className={`grid gap-2 ${oauthProviders.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-            {oauthProviders.includes("google") && (
-              <Button type="button" variant="outline" onClick={() => handleOAuth("google")} disabled={isLoading}>
-                <svg aria-hidden viewBox="0 0 24 24" className="mr-2 h-4 w-4">
-                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9Z" />
-                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24Z" />
-                  <path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.8V6.5H1.4a12 12 0 0 0 0 11l4-3.1Z" />
-                  <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.5l4 3.1C6.3 6.9 8.9 4.8 12 4.8Z" />
-                </svg>
-                Google
-              </Button>
-            )}
-            {oauthProviders.includes("microsoft") && (
-              <Button type="button" variant="outline" onClick={() => handleOAuth("microsoft")} disabled={isLoading}>
-                <svg aria-hidden viewBox="0 0 23 23" className="mr-2 h-4 w-4">
-                  <path fill="#F25022" d="M1 1h10v10H1z" />
-                  <path fill="#7FBA00" d="M12 1h10v10H12z" />
-                  <path fill="#00A4EF" d="M1 12h10v10H1z" />
-                  <path fill="#FFB900" d="M12 12h10v10H12z" />
-                </svg>
-                Microsoft
-              </Button>
-            )}
-          </div>
-          <p className="text-center text-[11px] text-muted-foreground">
-            Works for existing users only. Ask your workspace admin to invite you first.
+          <OAuthButtons providers={oauthProviders} onPick={handleOAuth} disabled={isLoading} />
+          <p className="text-center text-[11.5px] text-muted-foreground">
+            Signing in this way needs an account. New here?{" "}
+            <Link href="/signup" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+              Create a workspace with Google
+            </Link>
+            .
           </p>
         </div>
       )}
-
-      <Button type="button" variant="outline" className="h-10 w-full" onClick={handleSso} disabled={isLoading}>
-        Continue with SSO
-      </Button>
 
       <div className="text-sm text-muted-foreground">
         New to CallPlus?{" "}

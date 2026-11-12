@@ -4,7 +4,7 @@
 import { useAuthStore } from "@/lib/stores/auth-store"
 import { SessionsCard } from "@/components/platform/sessions-card"
 import { TwoFactorCard } from "@/components/platform/two-factor-card"
-import { AccessCard, DataRightsCard, PrivacyCard, RetentionCard, SsoCard } from "@/components/platform/security-cards"
+import { AccessCard, DataRightsCard, PrivacyCard, RetentionCard } from "@/components/platform/security-cards"
 
 import { PageTitle } from "@/components/app/page-header"
 export default function SecuritySettingsPage() {
@@ -22,7 +22,6 @@ export default function SecuritySettingsPage() {
           <AccessCard />
           <PrivacyCard />
           <RetentionCard />
-          <SsoCard />
           <DataRightsCard />
         </>
       ) : (

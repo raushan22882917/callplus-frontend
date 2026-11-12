@@ -9,6 +9,9 @@ import { z } from "zod"
 import { toast } from "sonner"
 import { ArrowRight } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
+import { OAuthButtons } from "@/components/auth/oauth-buttons"
+import type { LoginProvider } from "@/components/auth/oauth-buttons"
+import { apiOAuthLoginProviders, oauthSignupUrl } from "@/lib/api/oauth"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -37,6 +40,14 @@ export default function SignupPage() {
   const setCurrentTenant = useAuthStore((state) => state.setCurrentTenant)
 
   const [isLoading, setIsLoading] = React.useState(false)
+  const [oauthProviders, setOauthProviders] = React.useState<LoginProvider[]>([])
+
+  // Only offer "Continue with ..." for providers the platform has switched on.
+  React.useEffect(() => {
+    apiOAuthLoginProviders()
+      .then(setOauthProviders)
+      .catch(() => setOauthProviders([]))
+  }, [])
 
   const {
     register,
@@ -101,6 +112,17 @@ export default function SignupPage() {
         <h1 className="pt-2">Create your workspace</h1>
         <p className="text-[14.5px] text-muted-foreground">Set up your AI voice agents and support in a few minutes.</p>
       </div>
+
+      {oauthProviders.length > 0 && (
+        <div className="space-y-3">
+          <OAuthButtons providers={oauthProviders} onPick={(provider) => { window.location.href = oauthSignupUrl(provider, companyName) }} disabled={isLoading} />
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            or sign up with email
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">

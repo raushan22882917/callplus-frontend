@@ -35,7 +35,8 @@ import { Spinner } from "@/components/ui/spinner"
 import Link from "next/link";
 import { toast } from "sonner";
 import { EmailDraftButton } from "@/components/campaigns/email-draft";
-import { SmsDraftButton } from "@/components/campaigns/sms-draft";
+import { EmailAssistant } from "@/components/email/email-assistant";
+import { EngagementCard, SmartSchedule } from "@/components/email/campaign-engagement";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,7 +51,6 @@ export default function CampaignDetailsPage() {
   const [isAddContactsOpen, setIsAddContactsOpen] = useState(false);
   const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
   const [edits, setEdits] = useState<{ id: string; subject: string; body: string; replyTo: string } | null>(null);
-  const [smsEdit, setSmsEdit] = useState<string | null>(null);
 
   const campaignQuery = useQuery({
     queryKey: ["campaign", campaignId],
@@ -139,18 +139,8 @@ export default function CampaignDetailsPage() {
     onError: (err: ApiErrorLike) => toast.error("Could not save the email", { description: getApiErrorMessage(err) }),
   })
 
-  const saveSms = useMutation({
-    mutationFn: () => apiUpdateCampaign(campaignId, { sms_body: (smsEdit ?? campaignQuery.data?.sms_body ?? "").trim() }),
-    onSuccess: () => {
-      toast.success("SMS saved")
-      setSmsEdit(null)
-      queryClient.invalidateQueries({ queryKey: ["campaign", campaignId] })
-    },
-    onError: (err: ApiErrorLike) => toast.error("Could not save the SMS", { description: getApiErrorMessage(err) }),
-  })
-
   const enrollAll = useMutation({
-    mutationFn: () => apiEnrollCampaign(campaignId, campaignQuery.data?.channel === "sms" ? "with_phone" : "with_email"),
+    mutationFn: () => apiEnrollCampaign(campaignId, "with_email"),
     onSuccess: (added) => {
       toast.success(`Added ${added.length} ${added.length === 1 ? "person" : "people"}`)
       queryClient.invalidateQueries({ queryKey: ["campaign-contacts", campaignId] })
@@ -163,7 +153,6 @@ export default function CampaignDetailsPage() {
   const customers = customersQuery.data || [];
   const isEmail = campaign?.channel === "email";
   const isSms = campaign?.channel === "sms";
-  const smsText = smsEdit ?? campaign?.sms_body ?? "";
   const emailDraft = campaign && edits?.id === campaign.id
     ? edits
     : {
@@ -269,7 +258,7 @@ export default function CampaignDetailsPage() {
                 Resume
               </Button>
             )}
-            {campaign.status === "draft" && (campaign.channel === "email" || campaign.channel === "sms") && (
+            {campaign.status === "draft" && campaign.channel === "email" && (
               <Button
                 size="sm"
                 variant="outline"
@@ -277,7 +266,7 @@ export default function CampaignDetailsPage() {
                 disabled={enrollAll.isPending}
                 className="text-xs"
               >
-                {campaign.channel === "sms" ? "Add everyone with a phone number" : "Add everyone with an email"}
+                Add everyone with an email
               </Button>
             )}
             {campaign.status === "draft" && (
@@ -322,32 +311,10 @@ export default function CampaignDetailsPage() {
         </Card>
       </div>
 
-      {isSms && campaign && (
+      {isSms && (
         <Card className="border-stone-200 bg-card">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-sm font-semibold text-stone-900">SMS</CardTitle>
-              {(campaign.status === "draft" || campaign.status === "scheduled") && hasPermission("campaigns.manage") && (
-                <SmsDraftButton body={smsText} onApply={setSmsEdit} />
-              )}
-            </div>
-            <CardDescription className="text-xs text-stone-500">
-              {"{{name}}"} and {"{{first_name}}"} are filled in for each person. &ldquo;Reply STOP to opt out.&rdquo; is added, and numbers that opted out are skipped.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {(campaign.status === "draft" || campaign.status === "scheduled") && hasPermission("campaigns.manage") ? (
-              <>
-                <Textarea value={smsText} onChange={(e) => setSmsEdit(e.target.value)} rows={4} maxLength={640} aria-label="SMS message" />
-                <p className="text-xs text-stone-500">{smsText.length} characters</p>
-                <Button size="sm" onClick={() => saveSms.mutate()} disabled={saveSms.isPending || !smsText.trim()}>
-                  {saveSms.isPending ? <Spinner className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                  Save SMS
-                </Button>
-              </>
-            ) : (
-              <p className="whitespace-pre-wrap text-[13px] text-stone-700">{campaign.sms_body || "No message"}</p>
-            )}
+          <CardContent className="py-4 text-sm text-stone-600">
+            SMS campaigns are no longer offered, so this one cannot be sent. Use an email or WhatsApp campaign instead.
           </CardContent>
         </Card>
       )}
@@ -380,6 +347,7 @@ export default function CampaignDetailsPage() {
                   <Label>Reply-to</Label>
                   <Input type="email" value={emailDraft.replyTo} onChange={(e) => changeEmail({ replyTo: e.target.value })} placeholder="Optional" />
                 </div>
+                <EmailAssistant subject={emailDraft.subject} body={emailDraft.body} onSubject={(subject) => changeEmail({ subject })} />
                 <Button size="sm" onClick={() => saveEmail.mutate()} disabled={saveEmail.isPending || !emailDraft.subject.trim() || !emailDraft.body.trim()}>
                   {saveEmail.isPending ? <Spinner className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
                   Save email
@@ -394,6 +362,14 @@ export default function CampaignDetailsPage() {
             )}
           </CardContent>
         </Card>
+      )}
+
+      {isEmail && campaign && (campaign.status === "draft" || campaign.status === "scheduled") && hasPermission("campaigns.manage") && (
+        <SmartSchedule campaignId={campaign.id} status={campaign.status} scheduledAt={campaign.scheduled_at} />
+      )}
+
+      {isEmail && campaign && campaign.status !== "draft" && (
+        <EngagementCard campaignId={campaign.id} active={campaign.status === "running"} />
       )}
 
       {/* Contacts Table */}

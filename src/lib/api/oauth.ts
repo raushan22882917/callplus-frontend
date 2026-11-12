@@ -107,7 +107,8 @@ export const OAUTH_OPTION_LABELS: Record<string, string> = {
 }
 
 export const apiOAuthProviders = async () =>
-  (await apiClient.get<OAuthProvider[]>("/oauth/providers")).data
+  // Microsoft 365 is not offered, so it never reaches the hub.
+  (await apiClient.get<OAuthProvider[]>("/oauth/providers")).data.filter((p) => p.provider !== "microsoft")
 
 /** Starts the consent flow; the caller redirects the browser to `authorization_url`. */
 export const apiOAuthAuthorize = async (
@@ -147,12 +148,21 @@ export const apiWhatsAppEmbeddedSignup = async (body: {
 
 /** Which "Sign in with ..." buttons the login page may show (public endpoint). */
 export const apiOAuthLoginProviders = async () =>
-  (await apiClient.get<{ providers: Array<"google" | "microsoft"> }>("/auth/oauth/providers")).data.providers
+  (await apiClient.get<{ providers: string[] }>("/auth/oauth/providers")).data.providers.filter((p): p is "google" => p === "google")
 
-export const oauthLoginUrl = (provider: "google" | "microsoft", tenantSlug?: string) => {
+export const oauthLoginUrl = (provider: "google", tenantSlug?: string) => {
   const base = apiClient.defaults.baseURL ?? ""
   const q = tenantSlug ? `?tenant_slug=${encodeURIComponent(tenantSlug)}` : ""
   return `${base}/auth/oauth/${provider}/login${q}`
+}
+
+/** The sign-up form's button. A first sign-in creates the workspace (named `companyName` if given); an email that
+ *  already has an account is simply signed in. */
+export const oauthSignupUrl = (provider: "google", companyName?: string) => {
+  const base = apiClient.defaults.baseURL ?? ""
+  const q = new URLSearchParams({ mode: "signup" })
+  if (companyName && companyName.trim().length >= 2) q.set("company_name", companyName.trim().slice(0, 120))
+  return `${base}/auth/oauth/${provider}/login?${q.toString()}`
 }
 
 export const apiPushLeadToCrm = async (leadId: string, provider?: string) =>

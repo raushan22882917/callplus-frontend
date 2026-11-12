@@ -139,7 +139,7 @@ function HeroVideo() {
   return (
     <video
       ref={ref}
-      className="mx-auto block aspect-video h-auto w-full max-h-[min(78vh,760px)] max-w-[min(100%,calc(min(78vh,760px)*16/9))] select-none object-contain"
+      className="absolute inset-0 h-full w-full select-none object-cover object-center"
       src="/hero/scene-hd.mp4"
       poster="/hero/poster-full.jpg"
       autoPlay
@@ -156,7 +156,10 @@ function HeroVideo() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#070b16]">
+    // The video fills the whole width. Its height is the full 16:9 picture, so nothing is cropped on phones and
+    // laptops. On a window that is much wider than it is tall it is trimmed a little from the top and bottom,
+    // never by more than about a seventh, because the clip has text near both edges.
+    <section className="relative h-[min(56.25vw,max(94vh,48vw))] w-full overflow-hidden bg-[#070b16]">
       <HeroVideo />
       <h1 id="what-is-callplus" className="sr-only">CallPlus, the AI receptionist for calls and WhatsApp</h1>
     </section>

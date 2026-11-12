@@ -387,7 +387,7 @@ export interface Campaign {
   email_subject?: string | null
   email_body?: string | null
   email_reply_to?: string | null
-  /** SMS campaigns. "Reply STOP to opt out." is added when it sends. */
+  /** Left on old SMS campaigns, which are retired. */
   sms_body?: string | null
   scheduled_at: string | null
   goal?: string | null

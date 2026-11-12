@@ -154,6 +154,7 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
           ],
         },
         { title: "Campaigns", href: "/campaigns?channel=email", icon: Megaphone, permission: "campaigns.read" },
+        { title: "Autopilot", href: "/email/autopilot", icon: Bot, permission: "campaigns.read" },
         { title: "Inbox", href: "/inbox?channel=email", icon: Inbox, permission: "conversations.read" },
         { title: "Contacts", href: "/email/audience", icon: Users, permission: "customers.read" },
         { title: "Automations", href: "/workflows", icon: GitBranch, permission: "workflows.read" },

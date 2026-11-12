@@ -52,7 +52,7 @@ describe("InvoiceList", () => {
     mock({ purchases: [purchase(), purchase({ id: "pk2", status: "created", items: ["email_sms"], invoice_number: null, paid_at: null })] })
     renderWithQuery(<InvoiceList />)
     await screen.findByText("Call + WhatsApp packs")
-    expect(screen.queryByText("Email + SMS pack")).not.toBeInTheDocument()
+    expect(screen.queryByText("Email pack")).not.toBeInTheDocument()
   })
 
   it("puts packs, wallet credit and plan invoices in one list, newest first", async () => {

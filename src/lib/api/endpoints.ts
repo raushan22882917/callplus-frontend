@@ -645,11 +645,6 @@ export async function apiDraftCampaignEmail(data: {
   return res.data
 }
 
-export async function apiDraftCampaignSms(data: { instruction: string; current_body: string }): Promise<{ body: string }> {
-  const res = await apiClient.post<{ body: string }>("/campaigns/ai-sms", data)
-  return res.data
-}
-
 export async function apiUpdateCampaign(
   id: string,
   data: {
@@ -657,7 +652,6 @@ export async function apiUpdateCampaign(
     email_subject?: string
     email_body?: string
     email_reply_to?: string | null
-    sms_body?: string
     scheduled_at?: string | null
   }
 ): Promise<Campaign> {
@@ -676,13 +670,12 @@ export async function apiEnrollCampaign(
 
 export async function apiCreateCampaign(data: {
   name: string
-  channel: "voice" | "whatsapp" | "email" | "sms"
+  channel: "voice" | "whatsapp" | "email"
   ai_agent_id?: string | null
   whatsapp_template_name?: string | null
   email_subject?: string | null
   email_body?: string | null
   email_reply_to?: string | null
-  sms_body?: string | null
   scheduled_at?: string | null
 }): Promise<Campaign> {
   const res = await apiClient.post<Campaign>("/campaigns", data)
