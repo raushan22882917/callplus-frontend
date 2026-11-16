@@ -5,7 +5,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
-import { ChevronsUpDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Radio, Search, Settings, Wallet, X } from "lucide-react"
+import { ChevronsUpDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Wallet, X } from "lucide-react"
 import { apiGetLiveBoard } from "@/lib/api/workspace"
 import { apiGetWallet } from "@/lib/api/wallet"
 import { formatMoney } from "@/lib/utils"
@@ -85,7 +85,6 @@ function LiveFloor() {
         <span className="cp-live-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
       </span>
-      <Radio className="h-3.5 w-3.5" strokeWidth={1.8} />
       <span className="tabular-nums">{n}</span>
       <span>live</span>
     </Link>
@@ -157,9 +156,10 @@ function CurrentCrumb({ sections }: { sections: NavSection[] }) {
   const here = locate(pathname, sections, search)
   if (!here) return null
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+    // Hidden on phones: the header has no room for it there and the page title sits right below.
+    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-[13px] sm:flex">
       <span className="truncate text-stone-400">{here.section}</span>
-      <span className="text-stone-300">/</span>
+      <span className="text-stone-300" aria-hidden>/</span>
       <span className="truncate font-medium text-foreground">{here.page}</span>
     </nav>
   )
@@ -244,12 +244,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Button
             type="button"
             variant="ghost"
-            className={cn("h-8 shrink-0 gap-1 px-2 text-[12px] text-stone-500 hover:text-foreground", rail && "hidden")}
+            size="icon"
+            className={cn("hidden h-8 w-8 shrink-0 text-stone-500 hover:text-foreground lg:inline-flex", rail && "lg:hidden")}
             onClick={() => setSidebarCollapsed(true)}
             aria-label="Collapse sidebar"
+            title="Collapse sidebar"
           >
             <PanelLeftClose className="h-4 w-4" />
-            Collapse
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8 text-stone-500 lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close menu">
             <X className="h-4 w-4" />

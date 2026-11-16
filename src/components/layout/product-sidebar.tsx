@@ -74,7 +74,7 @@ export function ProductSidebar({
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block text-[10px] font-medium tracking-wide text-stone-500">Sidebar</span>
+                <span className="block text-[10px] font-medium tracking-wide text-stone-500">Product</span>
                 <span className="block truncate text-[13px] font-medium text-foreground">{current.title}</span>
               </span>
               <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-stone-500" strokeWidth={1.7} />
@@ -109,7 +109,7 @@ export function ProductSidebar({
           </div>
         )}
         {open && collapsed && typeof document !== "undefined" && createPortal(
-          <div id="sidebar-products" role="group" aria-label="Sidebar" className="fixed z-[60] w-56 rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-black/30" style={{ top: spot.top, left: spot.left }}>
+          <div id="sidebar-products" role="group" aria-label="Product" className="fixed z-[60] w-56 rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-black/30" style={{ top: spot.top, left: spot.left }}>
             {PRODUCTS.map((item) => {
               const Icon = ICONS[item.id]
               const selected = item.id === product

@@ -25,7 +25,7 @@ export function StatStrip({ items, className }: { items: Stat[]; className?: str
               ) : null}
             </div>
             <dd className="mt-2 text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{s.value}</dd>
-            {s.hint ? <p className="mt-2 max-w-[18ch] text-[12px] leading-snug text-stone-400">{s.hint}</p> : <span className="mt-2 block h-[1.05rem]" aria-hidden />}
+            {s.hint ? <p className="mt-2 max-w-[28ch] text-pretty text-[12px] leading-snug text-stone-400">{s.hint}</p> : <span className="mt-2 block h-[1.05rem]" aria-hidden />}
           </div>
         )
       })}

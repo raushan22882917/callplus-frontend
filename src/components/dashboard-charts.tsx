@@ -3,8 +3,6 @@
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -55,37 +53,6 @@ export function CallsAreaChart({ chartData }: { chartData: readonly object[] }) 
             fill="url(#callColor)"
           />
         </AreaChart>
-      </ResponsiveContainer>
-  )
-}
-
-export function StatusBarChart({ statusData }: { statusData: readonly object[] }) {
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={statusData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-foreground/10" horizontal={false} />
-          <XAxis type="number" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} />
-          <YAxis
-            type="category"
-            dataKey="status"
-            stroke="#71717a"
-            fontSize={11}
-            tickLine={false}
-            axisLine={false}
-            width={80}
-          />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: "var(--card)",
-              borderColor: "var(--border)",
-              borderRadius: "0.5rem",
-              fontSize: "12px",
-              color: "var(--card-foreground)",
-              boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-            }}
-          />
-          <Bar dataKey="count" fill="#5eb0ff" radius={[0, 6, 6, 0]} barSize={14} />
-        </BarChart>
       </ResponsiveContainer>
   )
 }

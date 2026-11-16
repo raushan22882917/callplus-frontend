@@ -248,10 +248,15 @@ function Group({
         className={cn(
           row,
           "rounded-xl",
-          open || holdsCurrent ? "bg-primary/15 font-medium text-foreground" : "text-stone-600 hover:bg-foreground/[0.05] hover:text-foreground",
+          // Filled only when it hides the current page. Open, the page inside carries the highlight.
+          holdsCurrent && !open
+            ? "bg-primary/15 font-medium text-foreground"
+            : holdsCurrent || open
+              ? "font-medium text-foreground hover:bg-foreground/[0.05]"
+              : "text-stone-600 hover:bg-foreground/[0.05] hover:text-foreground",
         )}
       >
-        <Icon strokeWidth={1.7} className={cn("h-4 w-4 shrink-0", open || holdsCurrent ? "text-primary" : "text-stone-500 group-hover:text-stone-700")} />
+        <Icon strokeWidth={1.7} className={cn("h-4 w-4 shrink-0", holdsCurrent ? "text-primary" : open ? "text-stone-700" : "text-stone-500 group-hover:text-stone-700")} />
         <span className="truncate">{group.title}</span>
         <ChevronDown
           strokeWidth={1.8}
