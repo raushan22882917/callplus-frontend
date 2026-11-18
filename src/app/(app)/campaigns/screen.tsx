@@ -76,7 +76,7 @@ export default function CampaignsPage() {
   const { currentTenant, hasPermission } = useAuthStore();
   const focusParam = useSearchParams().get("channel");
   const focus: CampaignChannel | null =
-    focusParam === "whatsapp" || focusParam === "email" || focusParam === "voice" ? focusParam : null;
+    focusParam === "email" || focusParam === "voice" ? focusParam : null; // WhatsApp campaigns were removed
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isPlanOpen, setIsPlanOpen] = useState(false);
@@ -270,7 +270,7 @@ export default function CampaignsPage() {
   };
   const newButton = canManage ? (
     <div className="flex items-center gap-2">
-      {focus !== "email" && focus !== "whatsapp" && (
+      {focus !== "email" && (
         <Button size="sm" onClick={() => setIsPlanOpen(true)}>
           <Sparkles className="mr-1.5 h-3.5 w-3.5" />
           Plan calls with AI
@@ -286,7 +286,7 @@ export default function CampaignsPage() {
       </Button>
     </div>
   ) : null;
-  const focusLabel = focus === "whatsapp" ? "WhatsApp" : focus === "email" ? "Email" : null;
+  const focusLabel = focus === "email" ? "Email" : null;
 
   return (
     <div>
@@ -297,11 +297,9 @@ export default function CampaignsPage() {
         title={focusLabel ? `${focusLabel} campaigns` : "Campaigns"}
         count={campaignsQuery.isLoading ? undefined : listed.length}
         description={
-          focus === "whatsapp"
-            ? "Send an approved WhatsApp template to a list of customers."
-            : focus === "email"
-              ? "Write it, pick who gets it, and send at the best time. You see who opened and clicked."
-              : "Send an AI voice call, a WhatsApp template, or an email to a list of customers, now or on a schedule."
+          focus === "email"
+            ? "Write it, pick who gets it, and send at the best time. You see who opened and clicked."
+            : "Send an AI voice call or an email to a list of customers, now or on a schedule."
         }
         askAi="Help me plan a campaign: who to contact, what to say and when to send it."
         actions={newButton}
@@ -344,11 +342,9 @@ export default function CampaignsPage() {
           art="campaigns"
           title={focusLabel ? `No ${focusLabel} campaigns yet` : "No campaigns yet"}
           description={
-            focus === "whatsapp"
-              ? "Create a campaign that sends an approved WhatsApp template."
-              : focus === "email"
-                ? "Connect a mailbox, then write the email and choose who receives it."
-                : "Pick a channel and an audience, write the message, and send it now or schedule it."
+            focus === "email"
+              ? "Connect a mailbox, then write the email and choose who receives it."
+              : "Pick a channel and an audience, write the message, and send it now or schedule it."
           }
           action={newButton}
         />
@@ -460,7 +456,6 @@ export default function CampaignsPage() {
                   className="h-8 w-full rounded-md border border-input bg-card px-2.5 text-[13px] focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/15"
                 >
                   <option value="voice">Voice call from an AI agent</option>
-                  <option value="whatsapp">WhatsApp template message</option>
                   <option value="email">Email</option>
                 </select>
               </div>

@@ -69,9 +69,25 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],
   },
-  // The Integrations hub page was removed; old links and bookmarks land on Integrations.
+  // Removed pages: old links and bookmarks land on the page that replaced them.
   async redirects() {
-    return [{ source: "/integrations/hub", destination: "/integrations", permanent: true }];
+    // WhatsApp is only for connecting a number and sending messages; its dashboard, contacts,
+    // opt-ins and campaigns were removed.
+    const whatsapp = ["home", "calendar", "analytics", "contacts", "opt-ins"].map((page) => ({
+      source: `/whatsapp/${page}`,
+      destination: "/whatsapp",
+      permanent: false,
+    }));
+    return [
+      { source: "/integrations/hub", destination: "/integrations", permanent: true },
+      ...whatsapp,
+      {
+        source: "/campaigns",
+        has: [{ type: "query" as const, key: "channel", value: "whatsapp" }],
+        destination: "/whatsapp/templates",
+        permanent: false,
+      },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

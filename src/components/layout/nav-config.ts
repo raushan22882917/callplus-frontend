@@ -188,41 +188,15 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
       ],
     },
   ],
+  // WhatsApp is only for sending messages: connect a number, keep the templates that calls and
+  // automations send, and reply in the inbox. Campaigns, contacts and reports were removed.
   whatsapp: [
     {
-      title: "Main",
+      title: "WhatsApp",
       items: [
-        {
-          title: "Dashboard",
-          icon: LayoutDashboard,
-          children: [
-            { title: "Overview", href: "/whatsapp/home", icon: LayoutDashboard, permission: "campaigns.read" },
-            { title: "Appointments", href: "/whatsapp/calendar", icon: CalendarDays, permission: "campaigns.read" },
-            { title: "Reports", href: "/whatsapp/analytics", icon: BarChart3, permission: "campaigns.read" },
-          ],
-        },
-        { title: "Inbox", href: "/inbox?channel=whatsapp", icon: MessageSquare, permission: "conversations.read" },
-        { title: "Contacts", href: "/whatsapp/contacts", icon: Users, permission: "customers.read" },
-        { title: "Campaigns", href: "/campaigns?channel=whatsapp", icon: Megaphone, permission: "campaigns.read" },
-        { title: "Automations", href: "/workflows", icon: GitBranch, permission: "workflows.read" },
-        { title: "AI agents", href: "/agents", icon: Bot, permission: "agents.read" },
+        { title: "WhatsApp number", href: "/whatsapp", icon: Hash, permission: "conversations.read" },
         { title: "Templates", href: "/whatsapp/templates", icon: LayoutTemplate, permission: "conversations.read" },
-      ],
-    },
-    {
-      title: "Setup",
-      items: [
-        {
-          title: "Account",
-          icon: Settings,
-          children: [
-            { title: "WhatsApp number", href: "/whatsapp", icon: Hash, permission: "conversations.read" },
-            { title: "Team", href: "/team", icon: UserCheck, permission: "users.read" },
-            { title: "Integrations", href: "/integrations", icon: Puzzle, permission: "integrations.read" },
-            { title: "Billing", href: "/billing", icon: Receipt, permission: "billing.manage" },
-            { title: "Settings", href: "/settings", icon: Settings, permission: "settings.manage" },
-          ],
-        },
+        { title: "Inbox", href: "/inbox?channel=whatsapp", icon: MessageSquare, permission: "conversations.read" },
       ],
     },
   ],

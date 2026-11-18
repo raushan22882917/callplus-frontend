@@ -30,7 +30,7 @@ describe("productForPath", () => {
     expect(productForPath("/inbox", "channel=whatsapp")).toBe("whatsapp")
     expect(productForPath("/email")).toBe("email")
     expect(productForPath("/whatsapp/templates")).toBe("whatsapp")
-    expect(productForPath("/whatsapp/home")).toBe("whatsapp")
+    expect(productForPath("/whatsapp")).toBe("whatsapp")
     expect(productForPath("/calls")).toBe("calls")
     expect(productForPath("/campaigns", "channel=voice")).toBe("calls")
   })
@@ -94,8 +94,7 @@ describe("product sidebars", () => {
       "/settings",
     ])
     expect(titles("email").join(" ")).not.toContain("/calls")
-    expect(titles("whatsapp")).toContain("/whatsapp/home")
-    expect(titles("whatsapp")).toContain("/whatsapp/templates")
+    expect(titles("whatsapp")).toEqual(["/whatsapp", "/whatsapp/templates", "/inbox?channel=whatsapp"])
     expect(titles("whatsapp").join(" ")).not.toContain("/email/home")
     expect(titles("calls")).toContain("/live")
     expect(titles("calls")).not.toContain("/inbox?channel=email")
@@ -116,7 +115,7 @@ describe("ProductSidebar", () => {
     expect(screen.getByRole("link", { name: "Campaigns" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Call center" })).toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: "WhatsApp campaigns" }))
+    await user.click(screen.getByRole("button", { name: "WhatsApp" }))
     expect(onChoose).toHaveBeenCalledWith("whatsapp")
     expect(screen.queryByRole("button", { name: "Call center" })).not.toBeInTheDocument()
   })

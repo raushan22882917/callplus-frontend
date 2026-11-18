@@ -4,7 +4,7 @@ export type ProductId = (typeof PRODUCT_IDS)[number]
 export const PRODUCTS: { id: ProductId; title: string; detail: string; href: string }[] = [
   { id: "calls", title: "Call center", detail: "Calls, inbox, and the live floor", href: "/dashboard" },
   { id: "email", title: "Email campaigns", detail: "Send mail and read the replies", href: "/email/home" },
-  { id: "whatsapp", title: "WhatsApp campaigns", detail: "Templates, chats, and broadcasts", href: "/whatsapp/home" },
+  { id: "whatsapp", title: "WhatsApp", detail: "Connect a number and send messages", href: "/whatsapp" },
 ]
 
 const STORAGE_KEY = "callplus.sidebar"

@@ -130,7 +130,7 @@ export default function WhatsAppPage() {
           <EmptyState
           art="whatsapp"
             title="No WhatsApp number connected"
-            description="Connect a number from your Meta Business account to send reminders, confirmations and campaigns, and to chat with customers."
+            description="Connect a number from your Meta Business account to send reminders and confirmations, and to chat with customers."
             action={connectButton}
           />
         )
