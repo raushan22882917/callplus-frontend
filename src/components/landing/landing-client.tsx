@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useAuthStore } from "@/lib/stores/auth-store"
-import { LandingV2 } from "./v2/landing-v2"
+import { LandingV3 } from "./v3/landing-v3"
 
 export function LandingClient() {
   const accessToken = useAuthStore((s) => s.accessToken)
@@ -13,5 +13,5 @@ export function LandingClient() {
   }, [])
 
   // Only trust the persisted session after mount, so server and client render the same markup.
-  return <LandingV2 signedIn={mounted && Boolean(accessToken)} />
+  return <LandingV3 signedIn={mounted && Boolean(accessToken)} />
 }
