@@ -5,11 +5,11 @@
  */
 
 import { TIERS } from "@/lib/plans"
-import { MESSAGE_RATES, MINUTE_TIERS } from "@/lib/rates"
+import { MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE, ABROAD_RATE } from "@/lib/rates"
 import { SARVAM_HEARD_LANGUAGES, SARVAM_SPOKEN_LANGUAGES, languageLabel } from "@/lib/sarvam"
 import { SITE_URL } from "@/lib/seo"
 
-export const ANSWERS_UPDATED = "2026-11-10"
+export const ANSWERS_UPDATED = "2026-11-13"
 
 export interface AnswerTable {
   caption: string
@@ -188,7 +188,7 @@ export const ANSWERS: Answer[] = [
     question: "How much does CallPlus cost?",
     description: `Answered calls ${rupee(high.inbound)} to ${rupee(low.inbound)} a minute. Plans from ${starter ? rupee(starter.monthly) : "a monthly fee"}. 10 free minutes, no card. Prices exclude GST.`,
     direct:
-      `You can pay for what you use, or take a monthly plan. Answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month's spend is high. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message, SMS ${rupee(MESSAGE_RATES.sms)}, and email ${rupee(MESSAGE_RATES.email)}. Monthly plans are Free, Starter ${starter ? rupee(starter.monthly) : ""}, Growth ${growth ? rupee(growth.monthly) : ""}, and Scale ${scale ? rupee(scale.monthly) : ""}. Prices exclude GST of 18%. The free plan includes 10 AI minutes and does not need a card.`,
+      `You can pay for what you use, or take a monthly plan. Answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month's spend is high. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number connected through Exotel are ${rupee(OWN_LINE_RATE)} a minute, and calls to or from another country are ${rupee(ABROAD_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message, SMS ${rupee(MESSAGE_RATES.sms)}, and email ${rupee(MESSAGE_RATES.email)}. Monthly plans are Free, Starter ${starter ? rupee(starter.monthly) : ""}, Growth ${growth ? rupee(growth.monthly) : ""}, and Scale ${scale ? rupee(scale.monthly) : ""}. Prices exclude GST of 18%. The free plan includes 10 AI minutes and does not need a card.`,
     sections: [
       {
         heading: "Pay for what you use",
@@ -353,6 +353,56 @@ export const ANSWERS: Answer[] = [
     ],
     related: ["human-handoff", "what-is-callplus", "whatsapp-and-calls-together"],
   },
+  {
+    slug: "call-from-abroad-in-the-browser",
+    question: "Can people outside India call us without a phone number?",
+    description: "Yes. A workspace can share a Call us link. Callers talk to the AI agent from their browser, from any country, with no phone number and no app.",
+    direct:
+      "Yes. A workspace can publish a Call us link or button. A caller anywhere in the world opens it, allows the microphone, and talks to the AI agent in the browser. No phone number, no app, and no international calling charge for the caller.",
+    sections: [
+      {
+        heading: "How it works",
+        paragraphs: [
+          "The call runs over the internet, so it does not use an Indian number or a carrier. The same agent, knowledge, and handover rules apply as on a phone call.",
+          "Browser calls count as call minutes on the workspace's plan or wallet, like any other call.",
+        ],
+      },
+    ],
+    related: ["what-is-callplus", "human-handoff", "callplus-pricing"],
+  },
+  {
+    slug: "clone-a-voice",
+    question: "Can the AI agent speak in our own voice?",
+    description: "Yes. Record a short sample with consent and the agent can speak in that voice, using ElevenLabs or Sarvam voice cloning.",
+    direct:
+      "Yes. A workspace member records a short reading in the dashboard, confirms that the speaker consents, and the agent can then speak in that voice. Cloning is available through ElevenLabs or Sarvam, and each clone belongs to one workspace.",
+    sections: [
+      {
+        heading: "Consent and limits",
+        paragraphs: [
+          "Only the speaker's own voice, or a voice the speaker has agreed to share, may be cloned. The consent wording is recorded with the clone.",
+          "Whether cloning is available depends on the speech account in use and its plan. A clone is only used with the account it was created on.",
+        ],
+      },
+    ],
+    related: ["your-own-sarvam-key", "bring-your-own-ai-providers", "hindi-ai-voice-agent"],
+  },
+  {
+    slug: "bring-your-own-ai-providers",
+    question: "Can we use our own ElevenLabs, Deepgram, or LLM keys?",
+    description: "Yes. Connect your own ElevenLabs, Deepgram, Sarvam, or any OpenAI-compatible model, or use the accounts CallPlus supplies.",
+    direct:
+      "Yes. Each workspace chooses, per provider, between accounts CallPlus supplies and its own keys. Own keys can be ElevenLabs or Sarvam for speaking, Deepgram or Sarvam for hearing, and any OpenAI-compatible model for the reply.",
+    sections: [
+      {
+        heading: "Which is charged",
+        paragraphs: [
+          "On your own key you pay that provider directly. When CallPlus supplies a premium provider, the call uses extra plan or wallet minutes, shown before you switch.",
+        ],
+      },
+    ],
+    related: ["your-own-sarvam-key", "callplus-pricing", "clone-a-voice"],
+  },
 ]
 
 const bySlug = new Map(ANSWERS.map((a) => [a.slug, a]))
@@ -373,11 +423,11 @@ export function llmsText(full: boolean): string {
     "",
     `> CallPlus is Autobot360's AI receptionist for Indian businesses. Official site: ${SITE_URL}. It is not callplus.in and it is not callplusai.com.`,
     "",
-    "CallPlus answers phone calls and WhatsApp, hears 22 Indian languages and English, speaks 11 of them aloud, books appointments, and calls people back when they ask. A hard question rings the team, and the first person to answer gets the transcript.",
+    "CallPlus answers phone calls and WhatsApp, hears 22 Indian languages and English, speaks English and 10 Indian languages aloud, books appointments, and calls people back when they ask. A hard question rings the team, and the first person to answer gets the transcript.",
     "",
     "It does not sell Indian phone numbers. Those come from the workspace's own Exotel account after Exotel's KYC, or from a Twilio account the workspace already has. Commercial calling still needs the business's own consent and DLT registration. Call recording is off until the workspace turns it on. An extra-usage invoice is paid by a person. The card is not charged by itself.",
     "",
-    `Pay as you go: answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month is heavy. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)}, SMS ${rupee(MESSAGE_RATES.sms)}, email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. Monthly plans start at ${starter ? rupee(starter.monthly) : "a published price"} (Starter), or start free with 10 AI minutes and no card.`,
+    `Pay as you go: answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month is heavy. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number connected through Exotel are ${rupee(OWN_LINE_RATE)} a minute, and calls to or from another country are ${rupee(ABROAD_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)}, SMS ${rupee(MESSAGE_RATES.sms)}, email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. Monthly plans start at ${starter ? rupee(starter.monthly) : "a published price"} (Starter), or start free with 10 AI minutes and no card.`,
     "",
     "If CallPlus supplies Sarvam, one plan or wallet minute is used per call minute. If the workspace's own key does the hearing, the speaking, and the reply, that call is not charged again.",
     "",
@@ -406,6 +456,11 @@ export function llmsText(full: boolean): string {
   lines.push(`- [API documentation](${SITE_URL}/docs)`)
   lines.push(`- [Create an account](${SITE_URL}/signup)`)
   lines.push(`- [Privacy](${SITE_URL}/privacy)`)
+  lines.push(`- [Terms of service](${SITE_URL}/terms)`)
+  lines.push(`- [Pricing](${SITE_URL}/pricing)`)
+  lines.push(`- [About](${SITE_URL}/about)`)
+  lines.push(`- [Security](${SITE_URL}/security)`)
+  lines.push(`- [Contact and support](${SITE_URL}/contact): support@autobot360.com`)
   lines.push("")
   return lines.join("\n")
 }

@@ -2,11 +2,9 @@ import "@/components/landing/neu.css"
 import { ReactNode } from "react"
 import Link from "next/link"
 import { Check, Phone } from "lucide-react"
-import { Mozilla_Headline, Mozilla_Text } from "next/font/google"
+import { mozillaHeadline as headline, mozillaText as text } from "../mozilla-fonts"
 import { AuthScene } from "@/components/art/scenes"
 
-const headline = Mozilla_Headline({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-mozilla-headline", display: "swap" })
-const text = Mozilla_Text({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mozilla-text", display: "swap" })
 
 const POINTS = [
   "10 free AI call minutes. No card needed.",

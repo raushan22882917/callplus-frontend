@@ -1,5 +1,7 @@
 import Link from "next/link"
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/seo/json-ld"
+import { pageJsonLd } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "CallPlus API",
@@ -16,8 +18,8 @@ const ENDPOINTS: [string, string, string][] = [
   ["POST", "/ai-agents", "Create an AI agent (prompt, language, voice)"],
   ["PATCH", "/ai-agents/{id}", "Update or activate an agent"],
   ["PUT", "/ai-agents/{id}/tools", "Enable tools such as transfer_call or create_ticket"],
-  ["GET", "/phone-numbers/available", "Search numbers you can buy"],
-  ["POST", "/phone-numbers/provision", "Buy a number and attach an agent (real cost)"],
+  ["GET", "/phone-numbers/available", "Search Twilio numbers you can buy on your own account"],
+  ["POST", "/phone-numbers/provision", "Buy a number on your own Twilio account and attach an agent (Twilio charges you)"],
   ["POST", "/phone-numbers", "Register a number you already own"],
   ["PATCH", "/phone-numbers/{id}", "Route inbound calls to another agent, or none"],
   ["DELETE", "/phone-numbers/{id}", "Stop routing a number (does not release it at Twilio)"],
@@ -38,6 +40,7 @@ function Code({ children }: { children: string }) {
 export default function DocsPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-4 py-12 text-sm text-stone-700">
+      <JsonLd data={pageJsonLd({ path: "/docs", name: "CallPlus API", description: "REST API for CallPlus: create AI agents, connect a number you already have, and place calls." })} />
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight text-stone-900">CallPlus API</h1>
         <p>

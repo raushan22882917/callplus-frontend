@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { PublicFrame } from "@/components/seo/public-frame"
+import { JsonLd } from "@/components/seo/json-ld"
+import { pageJsonLd } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <PublicFrame>
+      <JsonLd data={pageJsonLd({ path: "/privacy", name: "Privacy", description: "Each CallPlus workspace is isolated. Call recording stays off until that workspace turns it on.", kind: "WebPage" })} />
       <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
       <p id="direct-answer" className="mt-4 text-[16px] leading-relaxed text-zinc-700">
         Each CallPlus workspace is kept apart from the others. Call recording is off until someone in that workspace turns it on.

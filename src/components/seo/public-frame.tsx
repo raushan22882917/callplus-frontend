@@ -22,6 +22,11 @@ export function PublicFrame({ children }: { children: ReactNode }) {
           <Link href="/answers" className="hover:text-zinc-800">Answers</Link>
           <Link href="/docs" className="hover:text-zinc-800">API docs</Link>
           <Link href="/privacy" className="hover:text-zinc-800">Privacy</Link>
+          <Link href="/terms" className="hover:text-zinc-800">Terms</Link>
+          <Link href="/pricing" className="hover:text-zinc-800">Pricing</Link>
+          <Link href="/about" className="hover:text-zinc-800">About</Link>
+          <Link href="/security" className="hover:text-zinc-800">Security</Link>
+          <Link href="/contact" className="hover:text-zinc-800">Contact</Link>
           <Link href="/signup" className="hover:text-zinc-800">Create account</Link>
         </div>
       </footer>

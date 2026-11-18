@@ -2,7 +2,7 @@
  * Never touches API traffic, authenticated pages or non-GET requests, so no
  * customer data or tokens are ever stored by the worker. */
 const VERSION = "v1"
-const SHELL_CACHE = `callpulse-shell-${VERSION}`
+const SHELL_CACHE = `callplus-shell-${VERSION}`
 const SHELL_ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon.svg",
@@ -24,7 +24,7 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k.startsWith("callpulse-shell-") && k !== SHELL_CACHE).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k.startsWith("callplus-shell-") && k !== SHELL_CACHE).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
   )

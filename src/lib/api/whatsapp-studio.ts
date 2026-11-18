@@ -35,3 +35,38 @@ export async function apiGetWhatsAppOverview(): Promise<WhatsAppOverview> {
 export async function apiGetWhatsAppContacts(): Promise<Customer[]> {
   return (await apiClient.get<Customer[]>("/customers", { params: { has_phone: true, limit: 200 } })).data
 }
+
+export interface WhatsAppOptIns {
+  total: number
+  recent: { phone: string; name: string | null; source: string; granted_at: string }[]
+}
+
+export interface OptInResult {
+  recorded: number
+  skipped: { phone: string; reason: string }[]
+}
+
+export async function apiGetWhatsAppOptIns(): Promise<WhatsAppOptIns> {
+  return (await apiClient.get<WhatsAppOptIns>("/whatsapp/consents")).data
+}
+
+export async function apiRecordWhatsAppOptIns(
+  people: { phone: string; name?: string | null }[],
+  how: "staff" | "form" | "import",
+): Promise<OptInResult> {
+  return (await apiClient.post<OptInResult>("/whatsapp/consents", { people, how })).data
+}
+
+/** One person per line: "+91 98765 43210" or "+91 98765 43210, Asha". Commas, tabs and semicolons all separate. */
+export function parseOptInLines(text: string): { phone: string; name: string | null }[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [phone, ...rest] = line.split(/[,;\t]/)
+      const name = rest.join(" ").trim()
+      return { phone: phone.trim(), name: name || null }
+    })
+    .filter((person) => person.phone.length > 0)
+}

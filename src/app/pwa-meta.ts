@@ -15,8 +15,8 @@ export const pwaMetadata: Metadata = {
 /** `export const viewport = pwaViewport` in layout.tsx. */
 export const pwaViewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#065f46" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#070b16" },
   ],
   width: "device-width",
   initialScale: 1,

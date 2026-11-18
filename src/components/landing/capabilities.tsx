@@ -40,7 +40,7 @@ export function Capabilities() {
       </Reveal>
 
       <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card title="Speaks your language" body="Hears 22 Indian languages and English. Speaks 11 of them aloud. Callers can interrupt.">
+        <Card title="Speaks your language" body="Hears 22 Indian languages and English. Speaks English and 10 Indian languages aloud. Callers can interrupt.">
           <div className="flex h-12 items-center gap-[3px] overflow-hidden">
             {Array.from({ length: 40 }).map((_, i) => (
               <span key={i} className="w-[3px] shrink-0 rounded-full bg-[#52525b]" style={{ height: `${Math.round(14 + Math.abs(Math.sin(i * 0.55) * 30 + Math.sin(i * 0.17) * 14))}px`, opacity: Number((0.25 + (i % 7) * 0.1).toFixed(2)) }} />

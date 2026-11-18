@@ -31,7 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 function graphFor(answer: Answer) {
   const url = answerUrl(answer.slug)
-  const steps = answer.sections.flatMap((section) => section.steps ?? [])
+  const org = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL }
+  // No HowTo node: Google retired HowTo rich results, so the steps stay as visible text on the page.
   const graph: object[] = [
     {
       "@type": "BreadcrumbList",
@@ -49,8 +50,10 @@ function graphFor(answer: Answer) {
       dateModified: ANSWERS_UPDATED,
       inLanguage: answer.locale ?? "en-IN",
       mainEntityOfPage: url,
-      author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icons/icon.svg` },
+      image: `${SITE_URL}/opengraph-image`,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      author: org,
+      publisher: org,
       speakable: { "@type": "SpeakableSpecification", cssSelector: ["#direct-answer", "h1"] },
     },
     {
@@ -62,13 +65,6 @@ function graphFor(answer: Answer) {
       }],
     },
   ]
-  if (steps.length) {
-    graph.push({
-      "@type": "HowTo",
-      name: answer.question,
-      step: steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-    })
-  }
   return { "@context": "https://schema.org", "@graph": graph }
 }
 
