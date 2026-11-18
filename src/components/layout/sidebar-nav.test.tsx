@@ -162,14 +162,12 @@ describe("SidebarNav", () => {
     expect(screen.queryByRole("button", { name: "Collapse all" })).not.toBeInTheDocument()
   })
 
-  it("opens the email dashboard submenu on its pages", async () => {
-    const user = userEvent.setup()
-    render(<SidebarNav sections={sectionsByProduct.email} pathname="/campaigns" search="channel=email" onNavigate={() => {}} />)
-    expect(screen.queryByRole("link", { name: "Overview" })).not.toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Dashboard" }))
-    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/email/home")
-    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("href", "/email/calendar")
-    expect(screen.getByRole("group", { name: "Dashboard" })).toBeInTheDocument()
+  it("opens the Email menu on an email page in the one sidebar", () => {
+    render(<SidebarNav sections={sectionsByProduct.calls} pathname="/campaigns" search="channel=email" onNavigate={() => {}} />)
+    expect(screen.getByRole("button", { name: "Email" })).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByRole("link", { name: "Email campaigns" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "Email overview" })).toHaveAttribute("href", "/email/home")
+    expect(screen.getByRole("button", { name: "WhatsApp" })).toHaveAttribute("aria-expanded", "false")
   })
 
   it("opens a menu beside the icon when the sidebar is collapsed", async () => {

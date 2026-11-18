@@ -25,6 +25,7 @@ import {
   Radio,
   Receipt,
   ScrollText,
+  Send,
   Server,
   Settings,
   Shield,
@@ -42,7 +43,7 @@ import type { NavItem, NavSection } from "./sidebar-nav"
 import type { ProductId } from "./product-nav"
 
 /**
- * Pages for one sidebar at a time. A row with children is a menu: it opens in place,
+ * The sidebar's pages. Calls, WhatsApp and email share one sidebar. A row with children is a menu: it opens in place,
  * and when the sidebar is collapsed that same menu opens beside the icon.
  */
 export const sectionsByProduct: Record<ProductId, NavSection[]> = {
@@ -62,6 +63,44 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
             { title: "Missed calls", href: "/channels/missed", icon: PhoneMissed, permission: "calls.read" },
             { title: "Tickets", href: "/tickets", icon: Ticket, permission: "tickets.read" },
             { title: "Customers", href: "/customers", icon: Users, permission: "customers.read" },
+          ],
+        },
+        {
+          // WhatsApp lives here, not in a sidebar of its own: connect a number, keep the templates that
+          // calls and automations send, and reply in the inbox.
+          title: "WhatsApp",
+          icon: MessageSquare,
+          children: [
+            { title: "WhatsApp number", href: "/whatsapp", icon: Hash, permission: "conversations.read" },
+            { title: "Templates", href: "/whatsapp/templates", icon: LayoutTemplate, permission: "conversations.read" },
+            { title: "WhatsApp inbox", href: "/inbox?channel=whatsapp", icon: MessageSquare, permission: "conversations.read" },
+          ],
+        },
+        {
+          // Email lives here too, not in a sidebar of its own.
+          title: "Email",
+          icon: Mail,
+          children: [
+            { title: "Email overview", href: "/email/home", icon: LayoutDashboard, permission: "campaigns.read" },
+            { title: "Email campaigns", href: "/campaigns?channel=email", icon: Megaphone, permission: "campaigns.read" },
+            { title: "Autopilot", href: "/email/autopilot", icon: Bot, permission: "campaigns.read" },
+            { title: "Email inbox", href: "/inbox?channel=email", icon: Inbox, permission: "conversations.read" },
+            { title: "Email contacts", href: "/email/audience", icon: Users, permission: "customers.read" },
+            { title: "Email templates", href: "/email/templates", icon: LayoutTemplate, permission: "campaigns.read" },
+            { title: "Forms", href: "/email/forms", icon: LayoutTemplate, permission: "customers.read" },
+            { title: "Calendar", href: "/email/calendar", icon: CalendarDays, permission: "campaigns.read" },
+            { title: "Email reports", href: "/email/analytics", icon: BarChart3, permission: "campaigns.read" },
+          ],
+        },
+        {
+          title: "Email sending",
+          icon: Send,
+          children: [
+            { title: "Connected mailbox", href: "/email", icon: Mail, permission: "campaigns.read" },
+            { title: "Transactional", href: "/email/transactional", icon: Mail, permission: "analytics.read" },
+            { title: "Deliverability", href: "/email/deliverability", icon: ShieldCheck, permission: "campaigns.read" },
+            { title: "Opt-outs and consent", href: "/email/opt-outs", icon: ShieldAlert, permission: "campaigns.read" },
+            { title: "Sending domain", href: "/email/domain", icon: Hash, permission: "campaigns.read" },
           ],
         },
         {
@@ -140,73 +179,13 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
       ],
     },
   ],
-  email: [
-    {
-      title: "Main",
-      items: [
-        {
-          title: "Dashboard",
-          icon: LayoutDashboard,
-          children: [
-            { title: "Overview", href: "/email/home", icon: LayoutDashboard, permission: "campaigns.read" },
-            { title: "Calendar", href: "/email/calendar", icon: CalendarDays, permission: "campaigns.read" },
-            { title: "Reports", href: "/email/analytics", icon: BarChart3, permission: "campaigns.read" },
-          ],
-        },
-        { title: "Campaigns", href: "/campaigns?channel=email", icon: Megaphone, permission: "campaigns.read" },
-        { title: "Autopilot", href: "/email/autopilot", icon: Bot, permission: "campaigns.read" },
-        { title: "Inbox", href: "/inbox?channel=email", icon: Inbox, permission: "conversations.read" },
-        { title: "Contacts", href: "/email/audience", icon: Users, permission: "customers.read" },
-        { title: "Automations", href: "/workflows", icon: GitBranch, permission: "workflows.read" },
-        { title: "Templates", href: "/email/templates", icon: LayoutTemplate, permission: "campaigns.read" },
-        { title: "Forms", href: "/email/forms", icon: LayoutTemplate, permission: "customers.read" },
-      ],
-    },
-    {
-      title: "Sending",
-      items: [
-        {
-          title: "Mailbox",
-          icon: Mail,
-          children: [
-            { title: "Transactional", href: "/email/transactional", icon: Mail, permission: "analytics.read" },
-            { title: "Connected mailbox", href: "/email", icon: Mail, permission: "campaigns.read" },
-            { title: "Deliverability", href: "/email/deliverability", icon: ShieldCheck, permission: "campaigns.read" },
-            { title: "Opt-outs and consent", href: "/email/opt-outs", icon: ShieldAlert, permission: "campaigns.read" },
-            { title: "Sending domain", href: "/email/domain", icon: Hash, permission: "campaigns.read" },
-          ],
-        },
-      ],
-    },
-    {
-      title: "Account",
-      items: [
-        { title: "Team", href: "/team", icon: UserCheck, permission: "users.read" },
-        { title: "Integrations", href: "/integrations", icon: Puzzle, permission: "integrations.read" },
-        { title: "Billing", href: "/billing", icon: Receipt, permission: "billing.manage" },
-        { title: "Settings", href: "/settings", icon: Settings, permission: "settings.manage" },
-      ],
-    },
-  ],
-  // WhatsApp is only for sending messages: connect a number, keep the templates that calls and
-  // automations send, and reply in the inbox. Campaigns, contacts and reports were removed.
-  whatsapp: [
-    {
-      title: "WhatsApp",
-      items: [
-        { title: "WhatsApp number", href: "/whatsapp", icon: Hash, permission: "conversations.read" },
-        { title: "Templates", href: "/whatsapp/templates", icon: LayoutTemplate, permission: "conversations.read" },
-        { title: "Inbox", href: "/inbox?channel=whatsapp", icon: MessageSquare, permission: "conversations.read" },
-      ],
-    },
-  ],
 }
 
 /** Every page search can open. The same address is listed once, from the first sidebar that has it. */
 export function allNavigationSections(): NavSection[] {
   const seen = new Set<string>()
   const sections: NavSection[] = []
-  for (const section of [...sectionsByProduct.calls, ...sectionsByProduct.email, ...sectionsByProduct.whatsapp]) {
+  for (const section of sectionsByProduct.calls) {
     const items: NavItem[] = section.items.flatMap((item): NavItem[] => {
       if (item.children === undefined) {
         if (seen.has(item.href)) return []

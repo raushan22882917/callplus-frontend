@@ -2,15 +2,13 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
-import { Check, ChevronsUpDown, Headset, Mail, MessageSquare } from "lucide-react"
+import { Check, ChevronsUpDown, Headset } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { SidebarNav, type NavSection } from "./sidebar-nav"
 import { PRODUCTS, type ProductId } from "./product-nav"
 
 const ICONS: Record<ProductId, React.ElementType> = {
   calls: Headset,
-  email: Mail,
-  whatsapp: MessageSquare,
 }
 
 /** One sidebar. The switcher opens in place and replaces the page list for Call center, Email, or WhatsApp. */
@@ -46,6 +44,11 @@ export function ProductSidebar({
     document.getElementById("sidebar-products")?.querySelector<HTMLElement>("[aria-pressed='true']")?.focus()
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
+
+  // With a single product there is nothing to switch between: just the pages.
+  if (PRODUCTS.length < 2) {
+    return <SidebarNav sections={sections} pathname={pathname} search={search} onNavigate={onNavigate} collapsed={collapsed} />
+  }
 
   return (
     <>

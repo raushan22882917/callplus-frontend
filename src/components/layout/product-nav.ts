@@ -1,10 +1,9 @@
-export const PRODUCT_IDS = ["calls", "email", "whatsapp"] as const
+// Calls, WhatsApp and email share one sidebar now. The store below still keeps the last page and the collapsed state.
+export const PRODUCT_IDS = ["calls"] as const
 export type ProductId = (typeof PRODUCT_IDS)[number]
 
 export const PRODUCTS: { id: ProductId; title: string; detail: string; href: string }[] = [
   { id: "calls", title: "Call center", detail: "Calls, inbox, and the live floor", href: "/dashboard" },
-  { id: "email", title: "Email campaigns", detail: "Send mail and read the replies", href: "/email/home" },
-  { id: "whatsapp", title: "WhatsApp", detail: "Connect a number and send messages", href: "/whatsapp" },
 ]
 
 const STORAGE_KEY = "callplus.sidebar"
@@ -14,19 +13,15 @@ export function homeHref(id: ProductId): string {
 }
 
 export function isProductId(value: unknown): value is ProductId {
-  return value === "calls" || value === "email" || value === "whatsapp"
+  // A saved "whatsapp" or "email" from before they joined the call center falls back to the call center.
+  return value === "calls"
 }
 
 /** Which sidebar a page belongs to. Shared pages such as billing return null so the saved choice stays. */
-export function productForPath(pathname: string, search = ""): ProductId | null {
-  const channel = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search).get("channel")
-  if (pathname === "/email" || pathname.startsWith("/email/")) return "email"
-  if (pathname === "/whatsapp" || pathname.startsWith("/whatsapp/")) return "whatsapp"
-  if (pathname === "/inbox" || pathname === "/campaigns") {
-    if (channel === "email") return "email"
-    if (channel === "whatsapp") return "whatsapp"
-    return "calls"
-  }
+export function productForPath(pathname: string): ProductId | null {
+  if (pathname === "/email" || pathname.startsWith("/email/")) return "calls"
+  if (pathname === "/whatsapp" || pathname.startsWith("/whatsapp/")) return "calls"
+  if (pathname === "/inbox" || pathname === "/campaigns") return "calls"
   if (pathname.startsWith("/campaigns/") || pathname.startsWith("/inbox/")) return null
   const calls = [
     "/dashboard",
@@ -55,7 +50,7 @@ export function defaultSidebarCache(): SidebarCache {
   return {
     product: "calls",
     collapsed: false,
-    last: { calls: homeHref("calls"), email: homeHref("email"), whatsapp: homeHref("whatsapp") },
+    last: { calls: homeHref("calls") },
   }
 }
 
@@ -74,8 +69,6 @@ export function parseSidebarCache(raw: string | null): SidebarCache {
       collapsed: parsed.collapsed === true,
       last: {
         calls: safeHref(parsed.last?.calls, base.last.calls),
-        email: safeHref(parsed.last?.email, base.last.email),
-        whatsapp: safeHref(parsed.last?.whatsapp, base.last.whatsapp),
       },
     }
   } catch {
@@ -112,7 +105,7 @@ export function hydrateSidebarCache() {
 
 /** Remember this page on its sidebar, and switch to that sidebar. Shared pages leave the choice alone. */
 export function noteSidebarLocation(pathname: string, search = "") {
-  const product = productForPath(pathname, search)
+  const product = productForPath(pathname)
   if (!product) return
   const href = search ? `${pathname}?${search.replace(/^\?/, "")}` : pathname
   cache = { product, collapsed: cache.collapsed, last: { ...cache.last, [product]: href } }

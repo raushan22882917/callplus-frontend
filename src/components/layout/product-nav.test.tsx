@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
 import { Home } from "lucide-react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { sectionsByProduct } from "./nav-config"
@@ -22,17 +21,16 @@ vi.mock("next/link", () => ({
   ),
 }))
 
-const sections: NavSection[] = [{ title: "Email", items: [{ title: "Campaigns", href: "/campaigns?channel=email", icon: Home }] }]
+const sections: NavSection[] = [{ title: "Main", items: [{ title: "Campaigns", href: "/campaigns?channel=email", icon: Home }] }]
 
 describe("productForPath", () => {
-  it("keeps email and WhatsApp on their own pages", () => {
-    expect(productForPath("/campaigns", "channel=email")).toBe("email")
-    expect(productForPath("/inbox", "channel=whatsapp")).toBe("whatsapp")
-    expect(productForPath("/email")).toBe("email")
-    expect(productForPath("/whatsapp/templates")).toBe("whatsapp")
-    expect(productForPath("/whatsapp")).toBe("whatsapp")
+  it("puts calls, WhatsApp and email pages in the one call center sidebar", () => {
     expect(productForPath("/calls")).toBe("calls")
-    expect(productForPath("/campaigns", "channel=voice")).toBe("calls")
+    expect(productForPath("/campaigns")).toBe("calls")
+    expect(productForPath("/inbox")).toBe("calls")
+    expect(productForPath("/email")).toBe("calls")
+    expect(productForPath("/email/home")).toBe("calls")
+    expect(productForPath("/whatsapp/templates")).toBe("calls")
   })
 
   it("leaves billing and a single campaign on the sidebar the person already chose", () => {
@@ -54,69 +52,45 @@ describe("sidebar cache", () => {
 
   it("ignores a broken saved value", () => {
     expect(parseSidebarCache("nope").product).toBe("calls")
-    expect(parseSidebarCache(JSON.stringify({ product: "sms", last: { email: "https://evil" } })).last.email).toBe("/email/home")
+    expect(parseSidebarCache(JSON.stringify({ product: "sms", last: { calls: "https://evil" } })).last.calls).toBe("/dashboard")
+    // Someone who last used the old WhatsApp or email sidebar lands in the call center.
+    expect(parseSidebarCache(JSON.stringify({ product: "whatsapp" })).product).toBe("calls")
+    expect(parseSidebarCache(JSON.stringify({ product: "email" })).product).toBe("calls")
   })
 
-  it("remembers the sidebar and the last page inside it", () => {
-    expect(selectSidebarProduct("email")).toBe("/email/home")
+  it("remembers the last page", () => {
     noteSidebarLocation("/inbox", "channel=email")
-    expect(sidebarProductSnapshot()).toBe("email")
+    expect(sidebarProductSnapshot()).toBe("calls")
     noteSidebarLocation("/billing", "")
-    expect(sidebarProductSnapshot()).toBe("email")
-    expect(selectSidebarProduct("email")).toBe("/inbox?channel=email")
-    expect(JSON.parse(window.localStorage.getItem("callplus.sidebar") || "{}").product).toBe("email")
+    expect(selectSidebarProduct("calls")).toBe("/inbox?channel=email")
+    expect(JSON.parse(window.localStorage.getItem("callplus.sidebar") || "{}").product).toBe("calls")
   })
 })
 
-describe("product sidebars", () => {
-  it("lists only that product's pages", () => {
-    const titles = (id: "calls" | "email" | "whatsapp") =>
-      sectionsByProduct[id].flatMap((section) => section.items.flatMap((item) => (item.children ? item.children.map((child) => child.href) : [item.href])))
-    expect(titles("email")).toEqual([
+describe("the one sidebar", () => {
+  it("holds calls, WhatsApp and email, each address once", () => {
+    expect(Object.keys(sectionsByProduct)).toEqual(["calls"])
+    const hrefs = sectionsByProduct.calls.flatMap((section) => section.items.flatMap((item) => (item.children ? item.children.map((child) => child.href) : [item.href])))
+    expect(hrefs).toEqual(expect.arrayContaining([
+      "/live",
+      "/whatsapp",
+      "/whatsapp/templates",
+      "/inbox?channel=whatsapp",
       "/email/home",
-      "/email/calendar",
-      "/email/analytics",
       "/campaigns?channel=email",
-      "/email/autopilot",
       "/inbox?channel=email",
-      "/email/audience",
-      "/workflows",
-      "/email/templates",
-      "/email/forms",
-      "/email/transactional",
       "/email",
-      "/email/deliverability",
-      "/email/opt-outs",
       "/email/domain",
-      "/team",
-      "/integrations",
-      "/billing",
-      "/settings",
-    ])
-    expect(titles("email").join(" ")).not.toContain("/calls")
-    expect(titles("whatsapp")).toEqual(["/whatsapp", "/whatsapp/templates", "/inbox?channel=whatsapp"])
-    expect(titles("whatsapp").join(" ")).not.toContain("/email/home")
-    expect(titles("calls")).toContain("/live")
-    expect(titles("calls")).not.toContain("/inbox?channel=email")
+    ]))
+    expect(new Set(hrefs).size).toBe(hrefs.length)
   })
 })
 
 describe("ProductSidebar", () => {
-  it("switches the sidebar in place", async () => {
-    const user = userEvent.setup()
-    const onChoose = vi.fn()
-    render(<ProductSidebar sections={sections} pathname="/campaigns" search="channel=email" product="email" onNavigate={() => {}} onChoose={onChoose} />)
-
+  it("shows the pages with no product switcher", () => {
+    render(<ProductSidebar sections={sections} pathname="/campaigns" search="channel=email" product="calls" onNavigate={() => {}} onChoose={() => {}} />)
     expect(screen.getByRole("link", { name: "Campaigns" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Call center" })).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole("button", { name: /Email campaigns/ }))
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Campaigns" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Call center" })).toBeInTheDocument()
-
-    await user.click(screen.getByRole("button", { name: "WhatsApp" }))
-    expect(onChoose).toHaveBeenCalledWith("whatsapp")
-    expect(screen.queryByRole("button", { name: "Call center" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Call center/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Email campaigns/ })).not.toBeInTheDocument()
   })
 })
