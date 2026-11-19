@@ -15,7 +15,6 @@ import {
   AIAgent,
   AIAgentTool,
   PhoneNumber,
-  AvailablePhoneNumber,
   BlockedCaller,
   WhatsAppAccount,
   PaymentLink,
@@ -39,7 +38,6 @@ import {
   ProviderModeState,
   VoiceClone,
   VoiceCloneScript,
-  ElevenLabsVoice,
   AnalyticsOverview,
   AnalyticsCalls,
   AnalyticsTickets,
@@ -376,24 +374,9 @@ export async function apiGetPhoneNumbers(): Promise<PhoneNumber[]> {
 export async function apiRegisterPhoneNumber(data: {
   e164_number: string
   ai_agent_id?: string | null
-  provider?: "twilio" | "exotel"
+  provider?: "exotel"
 }): Promise<PhoneNumber> {
   const res = await apiClient.post<PhoneNumber>("/phone-numbers", data)
-  return res.data
-}
-
-export async function apiGetAvailablePhoneNumbers(country: string = "US", areaCode?: string): Promise<AvailablePhoneNumber[]> {
-  const res = await apiClient.get<AvailablePhoneNumber[]>("/phone-numbers/available", {
-    params: { country, area_code: areaCode },
-  })
-  return res.data
-}
-
-export async function apiProvisionPhoneNumber(data: {
-  phone_number: string
-  ai_agent_id?: string | null
-}): Promise<PhoneNumber> {
-  const res = await apiClient.post<PhoneNumber>("/phone-numbers/provision", data)
   return res.data
 }
 
@@ -521,11 +504,6 @@ export interface InvoiceCheckout {
   amount_paise: number
   currency: string
   description: string
-  paypal_order_id: string | null
-  paypal_approve_url: string | null
-  /** Dollars PayPal charges for this invoice. An INR invoice is converted; a USD invoice is unchanged. */
-  paypal_amount?: string | null
-  paypal_currency?: string | null
 }
 
 export async function apiCheckoutInvoice(invoiceId: string): Promise<InvoiceCheckout> {
@@ -539,11 +517,6 @@ export async function apiConfirmInvoice(invoiceId: string, orderId: string, paym
     payment_id: paymentId,
     signature,
   })
-  return res.data
-}
-
-export async function apiConfirmInvoicePayPal(invoiceId: string, orderId: string): Promise<Invoice> {
-  const res = await apiClient.post<Invoice>(`/billing/invoices/${invoiceId}/paypal`, { order_id: orderId })
   return res.data
 }
 
@@ -736,11 +709,6 @@ export async function apiConnectEmailSender(data: {
   return res.data
 }
 
-export async function apiConnectTwilio(data: { account_sid: string; auth_token: string }): Promise<Integration> {
-  const res = await apiClient.post<Integration>("/integrations/twilio", data)
-  return res.data
-}
-
 export async function apiConnectSarvam(data: { api_key: string }): Promise<Integration> {
   const res = await apiClient.post<Integration>("/integrations/sarvam", data)
   return res.data
@@ -756,8 +724,8 @@ export async function apiSetProviderMode(provider: string, mode: "own" | "manage
   return res.data
 }
 
-export async function apiGetVoiceCloneScript(provider: "elevenlabs" | "sarvam" = "elevenlabs"): Promise<VoiceCloneScript> {
-  const res = await apiClient.get<VoiceCloneScript>("/voice-clones/script", { params: { provider } })
+export async function apiGetVoiceCloneScript(): Promise<VoiceCloneScript> {
+  const res = await apiClient.get<VoiceCloneScript>("/voice-clones/script", { params: { provider: "sarvam" } })
   return res.data
 }
 
@@ -782,11 +750,6 @@ export async function apiDeleteVoiceClone(id: string): Promise<void> {
   await apiClient.delete(`/voice-clones/${id}`)
 }
 
-export async function apiConnectElevenLabs(data: { api_key: string; model?: string }): Promise<Integration> {
-  const res = await apiClient.post<Integration>("/integrations/elevenlabs", data)
-  return res.data
-}
-
 export async function apiConnectDeepgram(data: { api_key: string }): Promise<Integration> {
   const res = await apiClient.post<Integration>("/integrations/deepgram", data)
   return res.data
@@ -797,17 +760,7 @@ export async function apiConnectLlm(data: { preset: string; api_key: string; mod
   return res.data
 }
 
-export async function apiGetElevenLabsVoices(): Promise<ElevenLabsVoice[]> {
-  const res = await apiClient.get<ElevenLabsVoice[]>("/integrations/elevenlabs/voices")
-  return res.data
-}
-
 /** What every workspace gets without connecting anything (the platform's Sarvam AI key). */
-export async function apiGetTwilioStatus(): Promise<{ ok: boolean; message: string }> {
-  const res = await apiClient.get<{ ok: boolean; message: string }>("/integrations/twilio/status")
-  return res.data
-}
-
 export async function apiGetIncludedServices(): Promise<{ sarvam: boolean }> {
   const res = await apiClient.get<{ sarvam: boolean }>("/integrations/included")
   return res.data
@@ -841,7 +794,7 @@ export async function apiNewExotelAddress(): Promise<ExotelSetup> {
   return res.data
 }
 
-export async function apiDeleteIntegration(provider: "twilio" | "sarvam" | "exotel" | "elevenlabs" | "deepgram" | "llm" | "email_sender"): Promise<void> {
+export async function apiDeleteIntegration(provider: "sarvam" | "exotel" | "deepgram" | "llm" | "email_sender"): Promise<void> {
   await apiClient.delete(`/integrations/${provider}`)
 }
 

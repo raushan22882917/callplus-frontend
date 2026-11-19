@@ -14,9 +14,8 @@ import {
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { AIAgent } from "@/lib/types/api";
 import { formatDate } from "@/lib/utils";
-import { SARVAM_LANGUAGES, DEFAULT_SARVAM_LANGUAGE, DEFAULT_SARVAM_VOICE } from "@/lib/sarvam";
+import { DEFAULT_SARVAM_LANGUAGE, DEFAULT_SARVAM_VOICE } from "@/lib/sarvam";
 
-const SARVAM_LANGUAGE_CODES = new Set(SARVAM_LANGUAGES.map((l) => l.value));
 import { LanguageField } from "@/components/agents/language-field";
 import { SpeechProviderFields } from "@/components/agents/speech-providers";
 import { StatusBadge } from "@/components/ui/badge";
@@ -45,7 +44,6 @@ export default function AgentDetailsPage() {
   const [language, setLanguage] = useState(DEFAULT_SARVAM_LANGUAGE);
   const [voice, setVoice] = useState(DEFAULT_SARVAM_VOICE);
   const [sttProvider, setSttProvider] = useState<"sarvam" | "deepgram">("sarvam");
-  const [ttsProvider, setTtsProvider] = useState<"sarvam" | "elevenlabs">("sarvam");
   const [greeting, setGreeting] = useState("");
   const [systemPrompt, setSystemPrompt] = useState("");
   const [maxCallDuration, setMaxCallDuration] = useState(600);
@@ -60,9 +58,10 @@ export default function AgentDetailsPage() {
       setDescription(data.description || "");
       setStatus(data.status);
       setLanguage(data.language);
-      setVoice(data.voice || (data.tts_provider === "elevenlabs" ? "" : DEFAULT_SARVAM_VOICE));
-      setSttProvider(data.stt_provider ?? "sarvam");
-      setTtsProvider(data.tts_provider ?? "sarvam");
+      // Every agent speaks with Sarvam. One saved with another speech provider opens on a Sarvam voice.
+      const otherSpeaker = !!data.tts_provider && data.tts_provider !== "sarvam";
+      setVoice(otherSpeaker || !data.voice ? DEFAULT_SARVAM_VOICE : data.voice);
+      setSttProvider(data.stt_provider === "deepgram" ? "deepgram" : "sarvam");
       setGreeting(data.greeting || "");
       setSystemPrompt(data.system_prompt);
       setMaxCallDuration(data.max_call_duration_seconds);
@@ -116,7 +115,7 @@ export default function AgentDetailsPage() {
       language,
       voice,
       stt_provider: sttProvider,
-      tts_provider: ttsProvider,
+      tts_provider: "sarvam",
       greeting: greeting || null,
       system_prompt: systemPrompt,
       max_call_duration_seconds: Number(maxCallDuration),
@@ -242,26 +241,13 @@ export default function AgentDetailsPage() {
                       labelClassName="text-xs text-stone-700"
                       value={language}
                       onChange={setLanguage}
-                      international={sttProvider !== "sarvam" || ttsProvider !== "sarvam"}
                       className="h-8 border-stone-200 text-xs"
                     />
 
                     <SpeechProviderFields
                       stt={sttProvider}
-                      tts={ttsProvider}
                       voice={voice}
-                      onStt={(v) => {
-                        setSttProvider(v);
-                        if (v === "sarvam" && ttsProvider === "sarvam" && !SARVAM_LANGUAGE_CODES.has(language)) setLanguage(DEFAULT_SARVAM_LANGUAGE);
-                      }}
-                      onTts={(v) => {
-                        setTtsProvider(v);
-                        if (v === "elevenlabs") setVoice("");
-                        else {
-                          setVoice(DEFAULT_SARVAM_VOICE);
-                          if (sttProvider === "sarvam" && !SARVAM_LANGUAGE_CODES.has(language)) setLanguage(DEFAULT_SARVAM_LANGUAGE);
-                        }
-                      }}
+                      onStt={setSttProvider}
                       onVoice={setVoice}
                       language={language}
                       onLanguage={setLanguage}

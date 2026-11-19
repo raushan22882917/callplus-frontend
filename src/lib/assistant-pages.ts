@@ -19,7 +19,7 @@ const PAGE_ASK: { prefix: string; ask: string }[] = [
   { prefix: "/blocklist", ask: "Help me with the block list. Show it, add a number, or remove one when I ask." },
   { prefix: "/operations/appointments", ask: "Help me with appointments. Show upcoming ones, book one, or move one." },
   { prefix: "/operations", ask: "Help me with follow-ups, collections and appointments on this page." },
-  { prefix: "/telephony", ask: "Help me with call routing, queues and the dialer on this page." },
+  { prefix: "/telephony", ask: "Help me set up the dialer for my voice campaigns on this page." },
   { prefix: "/team", ask: "Help me understand who is on the team and what each role can do." },
   { prefix: "/settings", ask: "Help me with the settings on this page, in simple words." },
   { prefix: "/insights", ask: "Summarise what the numbers on this page mean and what I should do next." },

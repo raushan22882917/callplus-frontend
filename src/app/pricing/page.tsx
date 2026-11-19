@@ -4,7 +4,7 @@ import { PublicFrame } from "@/components/seo/public-frame"
 import { JsonLd } from "@/components/seo/json-ld"
 import { pageJsonLd } from "@/lib/seo"
 import { TIERS } from "@/lib/plans"
-import { ABROAD_RATE, GST, MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE } from "@/lib/rates"
+import { GST, MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE } from "@/lib/rates"
 
 const PRICING_DESCRIPTION =
   "CallPlus pricing: pay per minute or message from a prepaid wallet, or choose a monthly plan from Free to Scale. 10 free AI minutes, no card. Prices exclude 18% GST."
@@ -77,7 +77,7 @@ export default function PricingPage() {
           </table>
         </div>
         <p className="mt-3 text-[15px] text-zinc-700">
-          Browser calls and calls on a number connected through your own Exotel account are {rupee(OWN_LINE_RATE)} a minute. Calls to or from another country are {rupee(ABROAD_RATE)} a minute.
+          Browser calls and calls on a number connected through your own Exotel account are {rupee(OWN_LINE_RATE)} a minute.
         </p>
         <p className="mt-2 text-[15px] text-zinc-700">
           Messages: WhatsApp {rupee(MESSAGE_RATES.whatsapp)}, SMS {rupee(MESSAGE_RATES.sms)}, email to customers {rupee(MESSAGE_RATES.email)}, each.
@@ -113,7 +113,7 @@ export default function PricingPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>If your own keys do the hearing, the speaking and the reply, you pay those providers directly and that call is not charged again. If any one of the three is still ours, the minute is charged.</li>
           <li>Some premium voices that CallPlus supplies use extra minutes, shown before you switch.</li>
-          <li>Phone numbers come from your own Exotel or Twilio account. CallPlus does not sell them.</li>
+          <li>Phone numbers come from your own Exotel account. CallPlus does not sell them.</li>
         </ul>
         <p className="mt-4">
           <Link href="/signup" className="rounded-lg bg-[#2b84ff] px-3 py-1.5 font-medium text-white hover:bg-[#1f6fe0]">Start free</Link>{" "}

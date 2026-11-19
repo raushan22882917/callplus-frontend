@@ -170,6 +170,15 @@ describe("SidebarNav", () => {
     expect(screen.getByRole("button", { name: "WhatsApp" })).toHaveAttribute("aria-expanded", "false")
   })
 
+  it("keeps the Dialer under Automation, with no separate Telephony group", () => {
+    render(<SidebarNav sections={sectionsByProduct.calls} pathname="/telephony/dialer" onNavigate={() => {}} />)
+    expect(screen.getByRole("button", { name: "Automation" })).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByRole("link", { name: "Dialer" })).toHaveAttribute("aria-current", "page")
+    expect(screen.queryByRole("button", { name: "Telephony" })).not.toBeInTheDocument()
+    const hrefs = sectionsByProduct.calls.flatMap((s) => s.items.flatMap((i) => (i.children ?? [i]).map((c) => c.href)))
+    for (const gone of ["/telephony/ivr", "/telephony/queues", "/telephony/sip"]) expect(hrefs).not.toContain(gone)
+  })
+
   it("opens a menu beside the icon when the sidebar is collapsed", async () => {
     const user = userEvent.setup()
     render(<SidebarNav sections={sections} pathname="/dashboard" collapsed onNavigate={() => {}} />)

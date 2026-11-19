@@ -71,8 +71,8 @@ function BusinessHoursCard({ canEdit }: { canEdit: boolean }) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="bh-fb" className="text-xs">When nobody can take the call</Label>
-          <select id="bh-fb" className={selectClass} disabled={!canEdit} value={hours.fallback_action} onChange={(e) => edit({ fallback_action: e.target.value as BusinessHours["fallback_action"] })}>
-            <option value="voicemail">Take a voicemail</option>
+          {/* Voicemail recording was removed: an old "voicemail" setting shows, and saves, as a callback. */}
+          <select id="bh-fb" className={selectClass} disabled={!canEdit} value={hours.fallback_action === "voicemail" ? "callback" : hours.fallback_action} onChange={(e) => edit({ fallback_action: e.target.value as BusinessHours["fallback_action"] })}>
             <option value="callback">Promise a callback</option>
           </select>
         </div>

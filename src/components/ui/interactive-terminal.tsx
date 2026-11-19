@@ -42,7 +42,7 @@ const call = await client.calls.create({
   metadata: { tractorVin: "MH-12-X45-9042" }
 });
 
-console.log(\`SIP call dispatched: \${call.id}\`);`,
+console.log(\`Call dispatched: \${call.id}\`);`,
 }
 
 const SIMULATED_RESPONSE = `{
@@ -50,7 +50,7 @@ const SIMULATED_RESPONSE = `{
   "direction": "outbound",
   "status": "in_progress",
   "latency_ms": 218,
-  "carrier": "Twilio_SIP_Trunk",
+  "carrier": "exotel",
   "customer": {
     "name": "Arvind Deshmukh",
     "phone": "+919823044100"

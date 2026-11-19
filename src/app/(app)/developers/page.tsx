@@ -330,7 +330,7 @@ export default function DevelopersPage() {
           <Card className="p-5 space-y-3 border border-border">
             <h2 className="text-sm font-semibold text-stone-900">Inbound: customers call your number</h2>
             <ol className="list-decimal pl-4 text-xs text-stone-600 space-y-1">
-              <li>Get a number: <code className="font-mono">GET /phone-numbers/available</code> then <code className="font-mono">POST /phone-numbers/provision</code> (buys it), or <code className="font-mono">POST /phone-numbers</code> to register one you own.</li>
+              <li>Add your Exotel number: <code className="font-mono">POST /phone-numbers</code> registers it.</li>
               <li>Point it at an AI agent, and change it any time with <code className="font-mono">PATCH /phone-numbers/{"{id}"}</code>.</li>
               <li>Add a webhook for <code className="font-mono">call.started</code>, <code className="font-mono">call.ended</code> and <code className="font-mono">call.transcript_ready</code>.</li>
               <li>List inbound calls with <code className="font-mono">GET /calls?direction=inbound</code>.</li>

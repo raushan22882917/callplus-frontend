@@ -22,7 +22,6 @@ export interface HelpGuide {
   tips?: string[]
 }
 
-const TWILIO = { label: "Open Twilio Console", href: "https://console.twilio.com" }
 const META = { label: "Open Meta for Developers", href: "https://developers.facebook.com/apps" }
 const RAZORPAY = { label: "Open Razorpay Dashboard", href: "https://dashboard.razorpay.com/app/website-app-settings/api-keys" }
 
@@ -33,11 +32,6 @@ const exotelCreds: HelpCredential[] = [
   { name: "Region", where: "Same page, “Account region”: Singapore or Mumbai. Pick the same one here." },
   { name: "API key", where: "Same page, in the table under “API key (username)”. Press Create API key if there is none." },
   { name: "API token", where: "Same table, “API token (password)”. Click the eye icon to show it. Never share it in chat or email." },
-]
-
-const twilioCreds: HelpCredential[] = [
-  { name: "Account SID", where: "Twilio Console home page, under “Account Info”. Starts with AC.", link: TWILIO },
-  { name: "Auth Token", where: "Same place. Click the eye icon to show it. Keep it private; never share it in chat or email." },
 ]
 
 export const helpGuides: Record<string, HelpGuide> = {
@@ -61,16 +55,16 @@ export const helpGuides: Record<string, HelpGuide> = {
     title: "Calls",
     about: "All inbound and outbound calls with recordings, transcripts and summaries. You can also place a test call from here.",
     steps: [
-      { text: "To receive calls you need a phone number connected from Twilio.", link: { label: "Phone numbers", href: "/phone-numbers" } },
-      { text: "To call out, save your Twilio details first.", link: { label: "Integrations", href: "/integrations" } },
+      { text: "To receive calls, add your Exotel number and pick the AI agent that answers it.", link: { label: "Phone numbers", href: "/phone-numbers" } },
+      { text: "To call out, connect your Exotel account first. Calls go out from your Exotel number.", link: { label: "Integrations", href: "/integrations" } },
       { text: "Always write the phone number with the country code, like +919876543210." },
     ],
-    credentials: twilioCreds,
+    credentials: exotelCreds,
     tips: ["Your wallet pays for each minute. If calls are refused, check your balance.", "Callers are told it is an AI and, if recording is on, that the call may be recorded."],
   },
-  "/live": { title: "Live calls", about: "Calls happening right now. Listen in, whisper to the AI, or step in and take over.", tips: ["Nothing shows here unless a call is in progress."] },
+  "/live": { title: "Live calls", about: "Calls happening right now, with what is being said.", tips: ["Nothing shows here unless a call is in progress."] },
   "/workspace": { title: "Agent console", about: "The workspace for your human team: the conversations waiting for a person, with customer history beside each.", tips: ["A conversation lands here when the AI hands it off or when the customer asks for a person."] },
-  "/channels/missed": { title: "Missed calls", about: "Calls nobody answered. Call back, or let the AI follow up automatically.", tips: ["Set business hours so the AI knows when to answer."] },
+  "/channels/missed": { title: "Missed calls", about: "Calls nobody answered, so you can follow up or let the AI follow up automatically.", tips: ["Set business hours so the AI knows when to answer."] },
   "/tickets": { title: "Tickets", about: "Issues that need follow-up. Tickets can be created from a call, a chat or by hand, with an owner and a due time.", steps: [{ text: "Set response times (SLA) under Operations if you want overdue alerts.", link: { label: "SLA", href: "/operations/sla" } }] },
   "/customers": { title: "Customers", about: "Everyone who has called or chatted with you, with their full history. You can import or add people by hand.", tips: ["Phone numbers need the country code, like +919876543210.", "A customer can ask for their data to be deleted. Handle that under Settings → Privacy."] },
   "/agents": {
@@ -97,31 +91,25 @@ export const helpGuides: Record<string, HelpGuide> = {
   },
   "/phone-numbers": {
     title: "Phone numbers",
-    about: "The numbers your customers call. For India, use an Exotel number (+91). Twilio works too, mainly for numbers outside India.",
+    about: "The numbers your customers call. CallPlus works with your business's Exotel number (+91).",
     steps: [
       { text: "India (easiest): open an Exotel account, complete its KYC and get a number (ExoPhone).", link: EXOTEL },
       { text: "Connect Exotel under Integrations, copy the stream address it gives you, and paste it into a Voicebot step in your Exotel flow.", link: { label: "Integrations", href: "/integrations" } },
-      { text: "Come back here, press “Use my own number”, choose Exotel (India), enter the number and pick the AI agent." },
-      { text: "Twilio instead: create a Twilio account and add credit.", link: TWILIO },
-      { text: "For Twilio, buy a number in Twilio (Phone Numbers → Buy a number). Twilio doesn’t sell normal Indian numbers without a company document bundle." },
-      { text: "Come back here and save your Account SID and Auth Token under Integrations.", link: { label: "Integrations", href: "/integrations" } },
-      { text: "Press Import or Add number and pick the number. CallPlus sets up the call addresses for you." },
+      { text: "Come back here, press “Add Exotel number”, enter the number and pick the AI agent." },
     ],
-    credentials: [...exotelCreds, ...twilioCreds],
-    tips: ["Write numbers with the country code, like +919876543210.", "Never type your Exotel or Twilio details into any other website or send them in chat.", "Calls to an Exotel number can’t be transferred to a person yet; the AI can still take messages and create tickets."],
+    credentials: exotelCreds,
+    tips: ["Write numbers with the country code, like +919876543210.", "Never type your Exotel details into any other website or send them in chat.", "Calls to an Exotel number can’t be transferred to a person yet; the AI can still take messages and create tickets."],
   },
   "/integrations": {
     title: "Integrations",
     about: "Connect the outside services your workspace uses. Each client keeps their own keys; they are stored encrypted.",
     steps: [
       { text: "Indian phone numbers: connect Exotel with its API key and token. We then give you a private address to paste into your Exotel flow." },
-      { text: "Phone calls and SMS outside India: paste your Twilio Account SID and Auth Token." },
       { text: "WhatsApp: use the WhatsApp page; it walks you through Meta.", link: { label: "WhatsApp", href: "/whatsapp" } },
       { text: "Payments: add your Razorpay keys on the Payments page.", link: { label: "Payments", href: "/payments" } },
     ],
     credentials: [
       ...exotelCreds,
-      ...twilioCreds,
       { name: "Voice AI key (only if you bring your own)", where: "From your Sarvam AI account, API keys page. Skip this to use CallPlus's key, which is billed as plan minutes.", link: { label: "Open Sarvam dashboard", href: "https://dashboard.sarvam.ai" } },
     ],
     tips: ["After saving, the page tells you if the details work. If not, copy them again without extra spaces."],
@@ -172,10 +160,7 @@ export const helpGuides: Record<string, HelpGuide> = {
   "/insights": { title: "Insights", about: "What customers ask about, how happy they are and where calls go wrong.", tips: ["Results get better after about a week of real calls."] },
   "/insights/search": { title: "Search conversations", about: "Find any call or chat by what was said, not just by name or number.", tips: ["Try a topic like “refund” or “delivery date”."] },
   "/operations": { title: "Operations", about: "Appointments, follow-ups, collections and response-time rules.", steps: [{ text: "Add appointments by hand here, or let your AI agent book them when a caller asks." }, { text: "Callback requests from tickets, such as “today at 4 PM”, show on the appointments calendar at that time." }] },
-  "/telephony/sip": { title: "SIP trunks", about: "Use your own phone provider instead of Twilio, or connect an office phone system.", steps: [{ text: "Ask your phone provider for the SIP details below, then add the trunk." }], credentials: [{ name: "SIP server address", where: "From your provider’s welcome email or portal, like sip.provider.com." }, { name: "Username and password", where: "Same place. These are not your website login." }, { name: "Allowed IP address", where: "Some providers need you to allow our server address. Ask us for it if requested." }] },
-  "/telephony/ivr": { title: "Phone menu (IVR)", about: "“Press 1 for sales, 2 for support.” Build the menu callers hear before reaching the AI or a person.", tips: ["Forwarding numbers need the country code."] },
-  "/telephony/queues": { title: "Call queues", about: "Where callers wait for a person, with the order and music they hear.", tips: ["Add team members first so there is someone to answer."] },
-  "/telephony/dialer": { title: "Dialer", about: "Place calls from the browser using your microphone.", tips: ["Allow the microphone when your browser asks."] },
+  "/telephony/dialer": { title: "Dialer", about: "Choose how a voice campaign dials its list: pace, calling hours, retries and the do-not-call list.", tips: ["Calls go out from your business's Exotel number."] },
   "/team": { title: "Team", about: "Invite colleagues and choose what each person can see and do.", steps: [{ text: "Press Invite, enter their email and pick a role. They receive a link to set a password." }], tips: ["Give each person only the access they need. Keep at least two admins."] },
   "/developers": {
     title: "Developers",

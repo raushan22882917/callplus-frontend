@@ -150,8 +150,6 @@ export interface Call {
   ended_at: string | null
   duration_seconds: number | null
   recording_url: string | null
-  /** Twilio answering-machine verdict for outbound calls (human, machine_*, fax, unknown). */
-  answered_by?: string | null
   summary: string | null
   sentiment: "positive" | "neutral" | "negative" | null
   intent: string | null
@@ -189,9 +187,10 @@ export interface AIAgent {
   status: "draft" | "active" | "disabled"
   language: string
   voice: string | null
-  /** Who hears and who speaks. Sarvam for India; Deepgram and ElevenLabs (the workspace's own keys) elsewhere. */
-  stt_provider?: "sarvam" | "deepgram"
-  tts_provider?: "sarvam" | "elevenlabs"
+  /** Who hears callers: Sarvam, or Deepgram on the workspace's own key. */
+  stt_provider?: "sarvam" | "deepgram" | string
+  /** Who speaks. Always "sarvam" now; an older agent may still carry another value, which is shown as Sarvam. */
+  tts_provider?: "sarvam" | string
   greeting: string | null
   system_prompt: string
   max_call_duration_seconds: number
@@ -200,9 +199,6 @@ export interface AIAgent {
   no_response_prompt: string | null
   max_duration_message: string | null
   no_response_end_message: string | null
-  /** Hang up (or leave `voicemail_message`) when an answering machine picks up an outbound call. */
-  detect_voicemail?: boolean
-  voicemail_message?: string | null
   created_at: string
   updated_at?: string
 }
@@ -220,13 +216,6 @@ export interface PhoneNumber {
   provider: string
   ai_agent_id: string | null
   created_at: string
-}
-
-export interface AvailablePhoneNumber {
-  phone_number: string
-  friendly_name: string
-  locality: string
-  region: string
 }
 
 export interface BlockedCaller {
@@ -419,7 +408,7 @@ export interface CampaignContact {
 
 export interface Integration {
   id: string
-  provider: "twilio" | "sarvam" | string
+  provider: string
   status: "connected" | "disconnected" | "error"
   config: Record<string, unknown>
   created_at: string
@@ -772,7 +761,7 @@ export interface ScheduledCallback {
 
 /** One provider: CallPlus's own account vs the workspace's own, and which one a call will use. */
 export interface ProviderModeState {
-  provider: "sarvam" | "deepgram" | "elevenlabs" | "llm"
+  provider: "sarvam" | "deepgram" | "llm" | string
   label: string
   own_connected: boolean
   managed_available: boolean
@@ -785,23 +774,16 @@ export interface ProviderModeState {
 export interface ProviderCatalogue {
   stt: { id: string; label: string; connected: boolean }[]
   tts: { id: string; label: string; connected: boolean }[]
-  languages: { indian: Record<string, string>; international: Record<string, string> }
+  languages: { indian: Record<string, string> }
   llm_presets: Record<string, { label: string; model: string; url: string }>
   llm: { connected: boolean; label: string | null; model: string | null }
   modes: ProviderModeState[]
 }
 
-export interface ElevenLabsVoice {
-  voice_id: string
-  name: string
-  category: string | null
-  labels: Record<string, string>
-  preview_url: string | null
-}
-
 export interface VoiceClone {
   id: string
-  provider: "elevenlabs" | "sarvam"
+  /** "sarvam"; an older clone made with another provider can still be listed and deleted, not used. */
+  provider: "sarvam" | string
   provider_voice_id: string
   name: string
   speaker_name: string
@@ -816,8 +798,8 @@ export interface VoiceClone {
 }
 
 export interface VoiceCloneScript {
-  provider: "elevenlabs" | "sarvam"
-  /** Sarvam voices speak one of these languages; null for ElevenLabs. */
+  provider: "sarvam"
+  /** The languages a Sarvam voice can speak. */
   languages: Record<string, string> | null
   version: string
   consent_text: string

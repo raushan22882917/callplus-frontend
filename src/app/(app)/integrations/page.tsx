@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ExotelConnect } from "@/components/integrations/exotel-connect"
 import { WorldProviders } from "@/components/integrations/world-providers"
-import { SarvamCard, TwilioCard } from "@/components/integrations/hub/byo-cards"
+import { SarvamCard } from "@/components/integrations/hub/byo-cards"
 import { IntegrationCard, timeAgo } from "@/components/integrations/hub/integration-card"
 import { EmailSenderCard } from "@/components/integrations/hub/email-sender-card"
 import { OAuthProviderCard } from "@/components/integrations/hub/oauth-card"
@@ -69,8 +69,6 @@ export default function IntegrationsPage() {
       return p ? <OAuthProviderCard key={id} p={p} hub={hub.oauth} status={entry.status} verification={hub.healthOf(id)} /> : null
     }
     switch (id) {
-      case "twilio":
-        return <TwilioCard key={id} integration={hub.integrations.find((i) => i.provider === "twilio")} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
       case "exotel":
         return <ExotelConnect key={id} integration={hub.integrations.find((i) => i.provider === "exotel")} status={entry.status} verification={hub.healthOf(id)} />
       case "sarvam":
@@ -78,7 +76,6 @@ export default function IntegrationsPage() {
       case "email_sender":
         return <EmailSenderCard key={id} integration={hub.integrations.find((i) => i.provider === "email_sender")} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
       case "deepgram":
-      case "elevenlabs":
       case "llm":
         return <WorldProviders key={id} only={id} statusOf={hub.statusOf} verificationOf={hub.healthOf} />
       case "whatsapp":

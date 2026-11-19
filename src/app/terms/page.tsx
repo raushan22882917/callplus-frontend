@@ -35,7 +35,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     id: "your-numbers",
     heading: "Phone numbers and carriers",
     body: [
-      "CallPlus does not sell Indian phone numbers. Numbers come from your own Exotel account, after Exotel's KYC, or from a Twilio account you already have. You are responsible for your agreements with those providers and for any charges they make.",
+      "CallPlus does not sell Indian phone numbers. Numbers come from your own Exotel account, after Exotel's KYC. You are responsible for your agreement with Exotel and for any charges they make.",
     ],
   },
   {
@@ -51,7 +51,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     id: "recording-and-ai",
     heading: "Recording, transcripts and AI answers",
     body: [
-      "Call recording is off until you turn it on. Transcripts of conversations are kept so your team can take over a call and review it. You must tell people when a call is recorded and follow the laws that apply to recording in the places you and they are.",
+      "Call recording is off until you turn it on. Transcripts of conversations are kept so your team can review them. You must tell people when a call is recorded and follow the laws that apply to recording in the places you and they are.",
       "The AI agent can make mistakes. It is not a lawyer, doctor, financial adviser or an emergency service, and it must not be relied on for emergencies. You are responsible for checking the instructions you give it and for how you use what it says.",
     ],
   },
@@ -73,7 +73,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     id: "providers",
     heading: "Third-party services",
     body: [
-      "CallPlus works with providers such as Exotel, Twilio, Meta (WhatsApp), Sarvam, Deepgram, ElevenLabs, Resend, Brevo and Razorpay. Their terms apply to the part of the service they provide. We are not responsible for their outages or changes, though we try to tell you when we can.",
+      "CallPlus works with providers such as Exotel, Meta (WhatsApp), Sarvam, Deepgram, Resend, Brevo and Razorpay. Their terms apply to the part of the service they provide. We are not responsible for their outages or changes, though we try to tell you when we can.",
     ],
   },
   {

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FileText } from "lucide-react"
 import { toast } from "sonner"
@@ -9,19 +8,17 @@ import type { ApiErrorLike } from "@/lib/api/client"
 import {
   apiCheckoutInvoice,
   apiConfirmInvoice,
-  apiConfirmInvoicePayPal,
   apiGetBillingInvoices,
 } from "@/lib/api/endpoints"
 import { apiGetPackInvoice, apiListPackPurchases, type PackCode } from "@/lib/api/packs"
-import { apiGetTopupInvoice, apiGetWallet, apiListWalletTopups } from "@/lib/api/wallet"
+import { apiGetTopupInvoice, apiListWalletTopups } from "@/lib/api/wallet"
 import { openOrderCheckout } from "@/lib/razorpay"
 import { useAuthStore } from "@/lib/stores/auth-store"
-import { formatMoney, formatUsdFromPaise } from "@/lib/utils"
+import { formatMoney } from "@/lib/utils"
 import { EmptyNotice } from "@/components/app/empty-state"
 import { StatusBadge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PayPalCheckoutButton } from "@/components/billing/paypal-button"
 
 const PACK_NAMES: Record<PackCode, string> = { call: "Call", whatsapp: "WhatsApp", email_sms: "Email" }
 
@@ -52,35 +49,21 @@ async function showInvoice(load: () => Promise<string>) {
   }
 }
 
-/** Pay a plan invoice that is still open, with Razorpay or PayPal. */
+/** Pay a plan invoice that is still open, with Razorpay. */
 function PayInvoiceButton({
   invoiceId,
   amountPaise,
   currency,
-  dollarRate,
 }: {
   invoiceId: string
   amountPaise: number
   currency: string
-  dollarRate: number
 }) {
   const queryClient = useQueryClient()
-  const [paypal, setPaypal] = useState<{ id: string; url: string | null; dollars: string } | null>(null)
-  const previewDollars = currency === "USD" ? formatMoney(amountPaise, "USD") : dollarRate > 0 ? formatUsdFromPaise(amountPaise, dollarRate) : ""
   const pay = useMutation({
     mutationFn: async () => {
       const order = await apiCheckoutInvoice(invoiceId)
-      if (order.paypal_order_id) {
-        setPaypal({
-          id: order.paypal_order_id,
-          url: order.paypal_approve_url,
-          dollars: order.paypal_amount ? `$${order.paypal_amount}` : previewDollars,
-        })
-      }
-      if (!order.key_id || !order.order_id) {
-        if (order.paypal_approve_url) window.location.assign(order.paypal_approve_url)
-        return null
-      }
+      if (!order.key_id || !order.order_id) return null
       const paid = await openOrderCheckout({
         keyId: order.key_id,
         orderId: order.order_id,
@@ -97,42 +80,12 @@ function PayInvoiceButton({
     },
     onError: (err: ApiErrorLike) => toast.error("Payment did not finish", { description: getApiErrorMessage(err) }),
   })
-  const confirmPaypal = useMutation({
-    mutationFn: () => apiConfirmInvoicePayPal(invoiceId, paypal?.id || ""),
-    onSuccess: () => {
-      toast.success("Invoice paid")
-      setPaypal(null)
-      queryClient.invalidateQueries({ queryKey: ["billing-invoices"] })
-    },
-    onError: (err: ApiErrorLike) => toast.error("PayPal did not finish", { description: getApiErrorMessage(err) }),
-  })
-  const openPaypal = useMutation({
-    mutationFn: async () => {
-      const order = await apiCheckoutInvoice(invoiceId)
-      if (!order.paypal_approve_url) throw new Error("PayPal did not open a payment page")
-      setPaypal({
-        id: order.paypal_order_id || "",
-        url: order.paypal_approve_url,
-        dollars: order.paypal_amount ? `$${order.paypal_amount}` : previewDollars,
-      })
-      window.location.assign(order.paypal_approve_url)
-    },
-    onError: (err: ApiErrorLike) => toast.error("PayPal did not open", { description: getApiErrorMessage(err) }),
-  })
   return (
     <div className="flex min-w-44 flex-col items-stretch gap-2">
       {currency === "INR" ? (
         <Button size="sm" className="text-xs" disabled={pay.isPending} onClick={() => pay.mutate()}>
           {pay.isPending ? "Opening…" : `Pay ${formatMoney(amountPaise, currency)} with Razorpay`}
         </Button>
-      ) : null}
-      {previewDollars ? (
-        <PayPalCheckoutButton dollars={previewDollars} pending={openPaypal.isPending} onClick={() => openPaypal.mutate()} />
-      ) : null}
-      {paypal ? (
-        <button type="button" className="text-[13px] text-muted-foreground underline" disabled={confirmPaypal.isPending} onClick={() => confirmPaypal.mutate()}>
-          I approved it in PayPal
-        </button>
       ) : null}
     </div>
   )
@@ -146,7 +99,6 @@ export function InvoiceList() {
   const packs = useQuery({ queryKey: ["pack-purchases"], queryFn: apiListPackPurchases, enabled, retry: false })
   const topups = useQuery({ queryKey: ["wallet-topups"], queryFn: apiListWalletTopups, enabled, retry: false })
   const plans = useQuery({ queryKey: ["billing-invoices", tenantId], queryFn: () => apiGetBillingInvoices(50, 0), enabled, retry: false })
-  const wallet = useQuery({ queryKey: ["wallet"], queryFn: apiGetWallet, enabled, retry: false })
 
   if (!canManage) return null
   if (packs.isLoading || topups.isLoading || plans.isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />
@@ -212,7 +164,6 @@ export function InvoiceList() {
                   invoiceId={row.payInvoice.id}
                   amountPaise={row.payInvoice.amountPaise}
                   currency={row.payInvoice.currency}
-                  dollarRate={wallet.data?.paypal_inr_per_usd ?? 0}
                 />
               ) : row.open ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => showInvoice(row.open!)} aria-label={`Open invoice ${row.invoiceNumber ?? ""}`}>

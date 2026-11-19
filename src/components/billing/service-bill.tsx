@@ -17,7 +17,7 @@ import {
 } from "@/lib/api/wallet"
 import { getApiErrorMessage } from "@/lib/api/client"
 import { openOrderCheckout } from "@/lib/razorpay"
-import { formatMoney, formatUsdFromPaise } from "@/lib/utils"
+import { formatMoney } from "@/lib/utils"
 import { PaymentChoice } from "@/components/billing/payment-choice"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -25,21 +25,21 @@ import { useAuthStore } from "@/lib/stores/auth-store"
 
 const creditsOf = (paise: number) => Number((paise / 100).toFixed(2)).toLocaleString("en-IN")
 
-const CALL_LINES = new Set(["browser", "inbound", "outbound", "international"])
+const CALL_LINES = new Set(["browser", "inbound", "outbound"])
 
 type ServiceChoice = NonNullable<WalletSummary["services"]>
 
 const ALL_ON: ServiceChoice = { calls: true, whatsapp: true, sms: true, email: true }
 
 const SERVICE_CARDS: { key: keyof ServiceChoice; label: string; detail: string }[] = [
-  { key: "calls", label: "Calls", detail: "Browser, inbound, outbound, other countries" },
+  { key: "calls", label: "Calls", detail: "Browser, inbound and outbound calls in India" },
   { key: "whatsapp", label: "WhatsApp", detail: "Messages on WhatsApp" },
   { key: "sms", label: "SMS", detail: "Text messages" },
   { key: "email", label: "Email", detail: "Email to customers" },
 ]
 
-function rateFor(id: string, india: PriceRow[], messages: PriceRow[], abroad: PriceRow[]): string {
-  const row = [...india, ...messages, ...abroad].find((item) => item.id === id)
+function rateFor(id: string, india: PriceRow[], messages: PriceRow[]): string {
+  const row = [...india, ...messages].find((item) => item.id === id)
   if (!row) return "—"
   return `${creditsOf(row.paise)} credits / ${row.unit}`
 }
@@ -57,20 +57,10 @@ function serviceOf(id: string): keyof ServiceChoice {
 
 type QuoteRow = { id: string; label: string; unit: "minute" | "message"; paise: number; max: number; step: number }
 
-function quoteRows(chosen: ServiceChoice, india: PriceRow[], messages: PriceRow[], abroad: PriceRow | undefined): QuoteRow[] {
+function quoteRows(chosen: ServiceChoice, india: PriceRow[], messages: PriceRow[]): QuoteRow[] {
   const rows: QuoteRow[] = []
   if (chosen.calls) {
     for (const row of india) rows.push({ id: row.id, label: row.label, unit: "minute", paise: row.paise, max: 10_000, step: 10 })
-    if (abroad) {
-      rows.push({
-        id: "international",
-        label: abroad.label,
-        unit: "minute",
-        paise: abroad.paise,
-        max: 5_000,
-        step: 10,
-      })
-    }
   }
   for (const row of messages) {
     const key = serviceOf(row.id)
@@ -85,24 +75,20 @@ function UsageQuote({
   chosen,
   india,
   messages,
-  countries,
   wallet,
 }: {
   chosen: ServiceChoice
   india: PriceRow[]
   messages: PriceRow[]
-  countries: PriceRow[]
   wallet: WalletSummary
 }) {
   const gstPercent = wallet.gst_percent
-  const paypalInrPerUsd = wallet.paypal_enabled ? wallet.paypal_inr_per_usd : undefined
   const canManage = useAuthStore((s) => s.hasPermission("billing.manage"))
   const tenantName = useAuthStore((s) => s.currentTenant?.name ?? "")
   const qc = useQueryClient()
   const [qty, setQty] = useState<Record<string, number>>({})
   const [customRupees, setCustomRupees] = useState<number | null>(null)
-  const abroad = countries[0]
-  const rows = quoteRows(chosen, india, messages, abroad)
+  const rows = quoteRows(chosen, india, messages)
   const lines = rows.map((row) => {
     const count = Math.min(row.max, Math.max(0, qty[row.id] ?? 0))
     return { ...row, count, charge: count * row.paise }
@@ -115,7 +101,6 @@ function UsageQuote({
   const creditRupees = customRupees == null ? suggested : Math.min(maxRupees, Math.max(0, customRupees))
   const gst = creditRupees > 0 ? gstOn(creditRupees, gstPercent) : 0
   const payable = creditRupees * 100 + gst
-  const paypalDollars = payable > 0 && paypalInrPerUsd ? formatUsdFromPaise(payable, paypalInrPerUsd) : ""
   const anyOn = rows.length > 0
   const [invoiceName, setInvoiceName] = useState(wallet.billing_profile.billing_name ?? "")
   const hasName = !!(wallet.billing_profile.billing_name || invoiceName.trim().length >= 2)
@@ -153,16 +138,6 @@ function UsageQuote({
       refresh()
     },
     onError: (error) => toast.error("Razorpay payment did not finish", { description: getApiErrorMessage(error) }),
-  })
-
-  const payPayPal = useMutation({
-    mutationFn: async () => {
-      await ensureName()
-      const order = await apiCreateTopup(creditRupees, "paypal")
-      if (!order.approve_url) throw new Error("PayPal did not open a payment page")
-      window.location.assign(order.approve_url)
-    },
-    onError: (error) => toast.error("PayPal payment did not finish", { description: getApiErrorMessage(error) }),
   })
 
   return (
@@ -239,7 +214,6 @@ function UsageQuote({
             {quotedRupees > 0 && quotedRupees < minRupees ? (
               <p className="mt-2 text-[13px] text-muted-foreground">The smallest payment is {formatMoney(minRupees * 100).replace(".00", "")}, so the credit is raised to that.</p>
             ) : null}
-            {paypalInrPerUsd ? <p className="mt-2 text-[13px] text-muted-foreground">PayPal charges US dollars at today’s rate. The wallet is credited in rupees.</p> : null}
             {!wallet.billing_profile.billing_name ? (
               <div className="mt-3 space-y-1.5">
                 <label htmlFor="quote-invoice-name" className="text-[13px] font-medium text-stone-900">Name on the invoice</label>
@@ -251,13 +225,9 @@ function UsageQuote({
             ) : (
               <div className="mt-4">
                 <PaymentChoice
-                  paypalEnabled={!!wallet.paypal_enabled}
-                  dollars={paypalDollars}
                   disabled={!canPay}
                   razorpayPending={payRazorpay.isPending}
-                  paypalPending={payPayPal.isPending}
                   onRazorpay={() => payRazorpay.mutate()}
-                  onPaypal={() => payPayPal.mutate()}
                   razorpayLabel={`Pay ${creditRupees > 0 ? formatMoney(payable).replace(".00", "") : ""} with Razorpay`}
                 />
               </div>
@@ -296,7 +266,6 @@ export function ServiceBill() {
   const card = wallet.data.price_card
   const india = card?.india ?? []
   const messages = card?.messages ?? []
-  const countries = card?.international ?? []
   const lines = usage.data.services
   const chosen = { ...ALL_ON, ...wallet.data.services }
   const month = new Date(usage.data.period_start).toLocaleDateString("en-IN", { month: "long", year: "numeric" })
@@ -335,7 +304,6 @@ export function ServiceBill() {
         chosen={chosen}
         india={india}
         messages={messages}
-        countries={countries}
         wallet={wallet.data}
       />
       <details className="border-t border-border">
@@ -359,7 +327,7 @@ export function ServiceBill() {
                     {line.label}
                     {!on ? <span className="ml-2 text-xs text-stone-500">Off</span> : null}
                   </td>
-                  <td className="px-3 py-2.5 text-stone-500">{on ? rateFor(line.id, india, messages, countries) : "—"}</td>
+                  <td className="px-3 py-2.5 text-stone-500">{on ? rateFor(line.id, india, messages) : "—"}</td>
                   <td className="px-3 py-2.5 tabular-nums text-stone-600">{usedLabel(line.units, line.unit)}</td>
                   <td className="px-5 py-2.5 text-right tabular-nums text-stone-900">{formatMoney(line.paise)}</td>
                 </tr>

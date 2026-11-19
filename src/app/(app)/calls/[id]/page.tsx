@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SentimentBadge, humanizeOutcome } from "@/components/calls/call-insight";
 import { apiGetCall, apiGetCallTranscript, apiGetAIAgent, apiAnalyzeCall } from "@/lib/api/endpoints";
 import { formatDate, formatDuration } from "@/lib/utils";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,11 +67,6 @@ export default function CallDetailsPage() {
                 Call #{callId.slice(0, 8)}
               </h1>
               {call && <StatusBadge status={call.status} />}
-              {call?.answered_by && call.answered_by !== "human" && call.answered_by !== "unknown" && (
-                <Badge variant="warning" title={`Twilio reported: ${call.answered_by}`}>
-                  {call.answered_by === "fax" ? "Fax" : "Answering machine"}
-                </Badge>
-              )}
             </div>
             <p className="text-xs font-mono text-stone-500">
               Session Telemetry & Turn-by-Turn Audio Dialogue

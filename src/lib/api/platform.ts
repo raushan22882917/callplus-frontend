@@ -197,22 +197,6 @@ export const apiAdminSetPlan = async (
   data: { tier: string; overrides: Record<string, number | boolean>; reason?: string },
 ) => (await apiClient.put<AdminTenantRow>(`/platform/admin/tenants/${id}/plan`, data)).data
 
-export interface WebhookSyncRow {
-  tenant: string
-  number: string
-  status: string
-  error: string | null
-  changes: Record<string, { from: string | null; to: string }>
-}
-export interface WebhookSyncReport {
-  applied: boolean
-  target: string
-  counts: Record<string, number>
-  numbers: WebhookSyncRow[]
-}
-/** apply=false only reports what would change. */
-export const apiAdminSyncWebhooks = async (apply: boolean) =>
-  (await apiClient.post<WebhookSyncReport>("/platform/admin/numbers/sync-webhooks", null, { params: { apply } })).data
 export const apiAdminListTenants = async (params: { q?: string; status?: string }) =>
   (await apiClient.get<AdminTenantRow[]>("/platform/admin/tenants", { params })).data
 export const apiAdminTenantDetail = async (id: string) =>

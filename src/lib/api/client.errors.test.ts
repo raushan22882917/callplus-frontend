@@ -12,11 +12,9 @@ describe("getApiErrorMessage", () => {
   it("keeps a readable server message", () => {
     expect(getApiErrorMessage(err(400, { detail: "That phone number is already blocked." }))).toBe("That phone number is already blocked.")
   })
-  it("explains an inactive Twilio account in plain words", () => {
-    const detail = "HTTP 401 error: Unable to create record: authentication failed, account AC00000000000000000000000000000000 with status 4 is not active"
-    const msg = getApiErrorMessage(err(502, { detail }))
-    expect(msg).toMatch(/Twilio account/)
-    expect(msg).not.toMatch(/AC0000|HTTP 401/)
+  it("explains an invalid phone number in plain words", () => {
+    const msg = getApiErrorMessage(err(400, { detail: "The 'To' number 12345 is not a valid phone number." }))
+    expect(msg).toMatch(/country code/)
   })
   it("explains being offline", () => {
     expect(getApiErrorMessage(err(undefined, undefined, "Network Error"))).toMatch(/internet connection/)

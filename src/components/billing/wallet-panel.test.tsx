@@ -98,19 +98,19 @@ describe("WalletPanel", () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Wallet topped up", expect.anything()))
   })
 
-  it("shows both pay buttons, and PayPal creates a PayPal order", async () => {
-    mock({ paypal_enabled: true, paypal_inr_per_usd: 94 })
-    vi.mocked(api.apiCreateTopup).mockResolvedValue({
-      topup_id: "t3", order_id: "pp_1", key_id: null, amount_paise: 118_000, credit_paise: 100_000, gst_paise: 18_000,
-      inbound_rate_paise: 450, outbound_rate_paise: 800, currency: "INR", approve_url: "https://paypal.test/approve",
-    } as never)
-    const user = userEvent.setup()
-    renderWithQuery(<WalletPanel />)
+  it("has one Razorpay pay button, no PayPal, and no rate for calls outside India", async () => {
+    mock({
+      price_card: {
+        credit_paise: 100,
+        india: [{ id: "outbound", label: "You call an Indian mobile", paise: 800, unit: "minute" }],
+        messages: [{ id: "whatsapp", label: "WhatsApp", paise: 150, unit: "message" }],
+      },
+    })
+    const { container } = renderWithQuery(<WalletPanel />)
     await screen.findByTestId("wallet-balance")
     expect(screen.getByRole("button", { name: /Pay ₹1,180/ })).toBeEnabled()
-    await user.click(screen.getByRole("button", { name: /Pay with PayPal \$14\.03/ }))
-    await waitFor(() => expect(api.apiCreateTopup).toHaveBeenCalledWith(1000, "paypal"))
-    expect(razorpay.openOrderCheckout).not.toHaveBeenCalled()
+    expect(container).not.toHaveTextContent(/PayPal/)
+    expect(container).not.toHaveTextContent(/outside India/i)
   })
 
   it("does nothing more if the payment window is closed", async () => {

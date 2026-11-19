@@ -108,8 +108,8 @@ export function ThreadView({ conversationId, onBack, onOpenConversation }: { con
 
   const callMutation = useMutation({
     mutationFn: apiClickToCall,
-    onSuccess: (res) => {
-      toast.success(res.mode === "ai" ? "AI call started" : "Calling your phone first")
+    onSuccess: () => {
+      toast.success("AI call started")
       setCallOpen(false)
       queryClient.invalidateQueries({ queryKey: ["calls"] })
     },

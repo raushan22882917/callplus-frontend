@@ -1,55 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, PhoneCall, PhoneMissed, Play, RefreshCw, Undo2, Voicemail as VoicemailIcon } from "lucide-react";
+import { CheckCircle2, PhoneCall, RefreshCw, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CallDialog } from "@/components/channels/call-dialog";
 import {
   apiCallbackMissedCall,
   apiGetMissedCalls,
-  apiGetVoicemailRecording,
-  apiGetVoicemails,
   apiSetMissedCallHandled,
-  apiSetVoicemailHandled,
   type MissedCall,
-  type Voicemail,
 } from "@/lib/api/channels";
 import { getApiErrorMessage } from "@/lib/api/client";
 import { useAuthStore } from "@/lib/stores/auth-store";
-import { formatDate, formatDuration } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { PageTitle } from "@/components/app/page-header"
 
 const REASON_LABEL: Record<MissedCall["reason"], string> = {
   "no-answer": "No answer",
   busy: "Busy",
   failed: "Failed",
-  voicemail: "Voicemail left",
+  voicemail: "Not answered",
 };
-
-function VoicemailPlayer({ voicemail }: { voicemail: Voicemail }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const load = useMutation({
-    mutationFn: () => apiGetVoicemailRecording(voicemail.id),
-    onSuccess: (blob) => setUrl(URL.createObjectURL(blob)),
-    onError: (err) => toast.error("Could not load the recording", { description: getApiErrorMessage(err) }),
-  });
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
-
-  if (!voicemail.recording_url) return <p className="text-xs text-stone-500">Recording not available yet.</p>;
-  if (url) return <audio controls autoPlay src={url} className="h-9 w-full" aria-label="Voicemail recording" />;
-  return (
-    <Button size="sm" variant="outline" className="text-xs" disabled={load.isPending} onClick={() => load.mutate()}>
-      <Play className="mr-1.5 h-3.5 w-3.5" />
-      {load.isPending ? "Loading..." : "Play recording"}
-    </Button>
-  );
-}
 
 function QueryState({
   isLoading,
@@ -88,9 +64,9 @@ function QueryState({
   if (empty)
     return <Card className="p-10 text-center text-sm text-stone-500">{emptyText}</Card>;
   return null;
-}
+  }
 
-export default function MissedCallsPage() {
+  export default function MissedCallsPage() {
   const queryClient = useQueryClient();
   const { currentTenant, hasPermission } = useAuthStore();
   const [showHandled, setShowHandled] = useState(false);
@@ -103,16 +79,8 @@ export default function MissedCallsPage() {
     enabled: !!currentTenant?.id,
     refetchInterval: 30_000,
   });
-  const voicemailQuery = useQuery({
-    queryKey: ["voicemails", currentTenant?.id, showHandled],
-    queryFn: () => apiGetVoicemails(showHandled ? undefined : false),
-    enabled: !!currentTenant?.id,
-    refetchInterval: 30_000,
-  });
-
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["missed-calls"] });
-    queryClient.invalidateQueries({ queryKey: ["voicemails"] });
   };
 
   const missedHandled = useMutation({
@@ -120,16 +88,11 @@ export default function MissedCallsPage() {
     onSuccess: refresh,
     onError: (err) => toast.error("Could not update", { description: getApiErrorMessage(err) }),
   });
-  const voicemailHandled = useMutation({
-    mutationFn: ({ id, handled }: { id: string; handled: boolean }) => apiSetVoicemailHandled(id, handled),
-    onSuccess: refresh,
-    onError: (err) => toast.error("Could not update", { description: getApiErrorMessage(err) }),
-  });
   const callback = useMutation({
     mutationFn: ({ id, ...options }: { id: string } & Parameters<typeof apiCallbackMissedCall>[1]) =>
       apiCallbackMissedCall(id, options),
-    onSuccess: (res) => {
-      toast.success(res.mode === "ai" ? "AI callback started" : "Calling your phone first");
+    onSuccess: () => {
+      toast.success("AI callback started");
       setCallbackTarget(null);
       refresh();
       queryClient.invalidateQueries({ queryKey: ["calls"] });
@@ -138,7 +101,6 @@ export default function MissedCallsPage() {
   });
 
   const missed = missedQuery.data ?? [];
-  const voicemails = voicemailQuery.data ?? [];
 
   const who = (name: string | null, number: string | null) => name && name !== number ? `${name} (${number ?? "unknown"})` : (number ?? "Unknown caller");
 
@@ -162,7 +124,7 @@ export default function MissedCallsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
-          <PageTitle back={{ href: "/channels", label: "Channels" }} title="Missed calls and voicemail" description={<>Inbound calls nobody answered, and messages callers left. Enable voicemail under Channels.</>} />
+          <PageTitle back={{ href: "/channels", label: "Channels" }} title="Missed calls" description={<>Inbound calls nobody answered. Call back with an AI agent, or mark them handled.</>} />
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-xs text-stone-600">
@@ -181,100 +143,40 @@ export default function MissedCallsPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="missed">
-        <TabsList>
-          <TabsTrigger value="missed">
-            <PhoneMissed className="mr-1.5 h-3.5 w-3.5" />
-            Missed calls {missed.length > 0 && `(${missed.length})`}
-          </TabsTrigger>
-          <TabsTrigger value="voicemail">
-            <VoicemailIcon className="mr-1.5 h-3.5 w-3.5" />
-            Voicemail {voicemails.length > 0 && `(${voicemails.length})`}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="missed" className="mt-4 space-y-3">
-          <QueryState
-            isLoading={missedQuery.isLoading}
-            isError={missedQuery.isError}
-            error={missedQuery.error}
-            empty={missed.length === 0}
-            emptyText={showHandled ? "No missed calls recorded yet." : "No unhandled missed calls. Nice."}
-            onRetry={() => missedQuery.refetch()}
-          />
-          {missed.map((m) => (
-            <Card key={m.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-stone-900">
-                    {who(m.customer_name, m.from_number)}
-                  </p>
-                  <Badge variant={m.reason === "voicemail" ? "purple" : "warning"}>{REASON_LABEL[m.reason]}</Badge>
-                  {m.handled && <Badge variant="success">Handled</Badge>}
-                </div>
-                <p className="text-xs text-stone-500">
-                  {formatDate(m.created_at)}
-                  {m.to_number ? ` · to ${m.to_number}` : ""}
-                  {m.callback_call_id ? " · callback placed" : ""}
+      <div className="space-y-3">
+        <QueryState
+          isLoading={missedQuery.isLoading}
+          isError={missedQuery.isError}
+          error={missedQuery.error}
+          empty={missed.length === 0}
+          emptyText={showHandled ? "No missed calls recorded yet." : "No unhandled missed calls. Nice."}
+          onRetry={() => missedQuery.refetch()}
+        />
+        {missed.map((m) => (
+          <Card key={m.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate text-sm font-semibold text-stone-900">
+                  {who(m.customer_name, m.from_number)}
                 </p>
-                {m.voicemail?.transcription && (
-                  <p className="line-clamp-2 text-xs italic text-stone-600">
-                    &ldquo;{m.voicemail.transcription}&rdquo;
-                  </p>
-                )}
+                <Badge variant="warning">{REASON_LABEL[m.reason]}</Badge>
+                {m.handled && <Badge variant="success">Handled</Badge>}
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                {renderCallback(m.id, m.from_number)}
-                {handledButton(m.handled, missedHandled.isPending, () =>
-                  missedHandled.mutate({ id: m.id, handled: !m.handled })
-                )}
-              </div>
-            </Card>
-          ))}
-        </TabsContent>
-
-        <TabsContent value="voicemail" className="mt-4 space-y-3">
-          <QueryState
-            isLoading={voicemailQuery.isLoading}
-            isError={voicemailQuery.isError}
-            error={voicemailQuery.error}
-            empty={voicemails.length === 0}
-            emptyText={showHandled ? "No voicemails yet." : "No unhandled voicemails."}
-            onRetry={() => voicemailQuery.refetch()}
-          />
-          {voicemails.map((v: Voicemail) => (
-            <Card key={v.id} className="space-y-3 p-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate text-sm font-semibold text-stone-900">
-                      {who(v.customer_name, v.from_number)}
-                    </p>
-                    {v.handled && <Badge variant="success">Handled</Badge>}
-                  </div>
-                  <p className="text-xs text-stone-500">
-                    {formatDate(v.created_at)}
-                    {v.duration_seconds != null ? ` · ${formatDuration(v.duration_seconds)}` : ""}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {renderCallback(v.missed_call_id, v.from_number)}
-                  {handledButton(v.handled, voicemailHandled.isPending, () =>
-                    voicemailHandled.mutate({ id: v.id, handled: !v.handled })
-                  )}
-                </div>
-              </div>
-              <p className="rounded-md bg-stone-50 p-3 text-sm text-stone-700 ">
-                {v.transcription ??
-                  (v.transcription_status === "failed"
-                    ? "Transcription failed. Listen to the recording."
-                    : "Transcript is still being prepared.")}
+              <p className="text-xs text-stone-500">
+                {formatDate(m.created_at)}
+                {m.to_number ? ` · to ${m.to_number}` : ""}
+                {m.callback_call_id ? " · callback placed" : ""}
               </p>
-              <VoicemailPlayer voicemail={v} />
-            </Card>
-          ))}
-        </TabsContent>
-      </Tabs>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {renderCallback(m.id, m.from_number)}
+              {handledButton(m.handled, missedHandled.isPending, () =>
+                missedHandled.mutate({ id: m.id, handled: !m.handled })
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
 
       {callbackTarget && (
         <CallDialog
@@ -290,7 +192,6 @@ export default function MissedCallsPage() {
               id: callbackTarget.id,
               mode: opts.mode,
               ai_agent_id: opts.ai_agent_id,
-              agent_phone: opts.agent_phone,
             })
           }
         />

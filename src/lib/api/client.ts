@@ -158,15 +158,9 @@ function explainMeta(t: string): string | null {
   return null
 }
 
-/** Twilio answers in developer language; say what the owner can do about it. */
-function explainTwilio(t: string): string | null {
-  if (/account .* (is not active|suspended)|status 4 is not active|\b20003\b/i.test(t)) {
-    return "Phone calls and SMS are paused because the Twilio account behind them is not active. Sign in at twilio.com to reactivate or upgrade it, or call from an Exotel number instead (Integrations → Exotel → Outgoing calls, then pick that number under “Call from”)."
-  }
-  if (/\b21608\b|unverified|trial account/i.test(t) && /twilio|to number|verified/i.test(t)) {
-    return "Your Twilio trial account can only call numbers you have verified. Verify this number in Twilio, or upgrade the account."
-  }
-  if (/\b21211\b|not a valid phone number/i.test(t)) {
+/** A carrier's "invalid number" reply, said so the owner can fix it. */
+function explainPhone(t: string): string | null {
+  if (/not a valid phone number/i.test(t)) {
     return "That phone number does not look right. Include the country code, for example +91 98765 43210."
   }
   return null
@@ -177,8 +171,8 @@ function readable(text: unknown): string | null {
   const t = text.trim()
   const meta = explainMeta(t)
   if (meta) return meta
-  const twilio = explainTwilio(t)
-  if (twilio) return twilio
+  const phone = explainPhone(t)
+  if (phone) return phone
   if (!t || t.length > 300 || TECHNICAL.test(t)) return null
   return t
 }

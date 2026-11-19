@@ -37,7 +37,7 @@ const CONFIG_FIELDS: Record<string, Field[]> = {
     {
       key: "from_number",
       label: "Sending number",
-      placeholder: "+15551234567",
+      placeholder: "+919876543210",
       help: "Used for staff replies when a thread has no number yet. Leave blank to reply from the number the customer texted.",
     },
   ],
@@ -65,7 +65,7 @@ const CONFIG_FIELDS: Record<string, Field[]> = {
       key: "voice_enabled",
       label: "Let visitors talk to the AI agent by voice from their browser",
       kind: "checkbox",
-      help: "No phone needed, so callers anywhere in the world can reach you. Share the page /call/<your widget key> or link to it from your site. Each call uses your plan's AI minutes.",
+      help: "No phone needed, so visitors to your website can talk to your agent. Share the page /call/<your widget key> or link to it from your site. Each call uses your plan's AI minutes.",
     },
     {
       key: "lead_form",
@@ -119,14 +119,6 @@ const CONFIG_FIELDS: Record<string, Field[]> = {
       kind: "origins",
       placeholder: "https://www.example.com",
       help: "One origin per line. Leave empty to allow any website.",
-    },
-  ],
-  voicemail: [
-    {
-      key: "greeting",
-      label: "Voicemail greeting",
-      kind: "textarea",
-      placeholder: "Sorry, we cannot take your call right now. Please leave a message after the beep.",
     },
   ],
 }

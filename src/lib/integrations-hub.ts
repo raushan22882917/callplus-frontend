@@ -32,7 +32,7 @@ export const OAUTH_CATEGORY: Record<OAuthProviderKey, HubCategory> = {
 }
 
 export interface HubEntry {
-  /** "twilio", "whatsapp", "oauth:google" ... */
+  /** "exotel", "whatsapp", "oauth:google" ... */
   id: string
   name: string
   category: HubCategory

@@ -89,22 +89,6 @@ export interface Thread {
   whatsapp_window_open?: boolean | null
 }
 
-export interface Voicemail {
-  id: string
-  missed_call_id: string | null
-  customer_id: string | null
-  customer_name: string | null
-  from_number: string | null
-  to_number: string | null
-  recording_url: string | null
-  duration_seconds: number | null
-  transcription: string | null
-  transcription_status: "pending" | "completed" | "failed"
-  handled: boolean
-  handled_at: string | null
-  created_at: string
-}
-
 export interface MissedCall {
   id: string
   call_id: string | null
@@ -117,20 +101,18 @@ export interface MissedCall {
   handled_at: string | null
   callback_call_id: string | null
   created_at: string
-  voicemail: Voicemail | null
 }
 
 export interface CallRequestResult {
   call_id: string
   status: string
-  mode: "ai" | "bridge"
+  mode: "ai"
 }
 
 export interface CallOptions {
-  mode: "ai" | "bridge"
+  mode: "ai"
   ai_agent_id?: string | null
   from_number?: string | null
-  agent_phone?: string | null
 }
 
 export const apiGetChannelSettings = async (): Promise<ChannelSettings[]> =>
@@ -177,21 +159,10 @@ export const apiCallbackMissedCall = async (
 ): Promise<CallRequestResult> =>
   (await apiClient.post<CallRequestResult>(`/channels/missed-calls/${id}/callback`, options)).data
 
-export const apiGetVoicemails = async (handled?: boolean): Promise<Voicemail[]> =>
-  (await apiClient.get<Voicemail[]>("/channels/voicemails", { params: { handled, limit: 200 } }))
-    .data
-
-export const apiSetVoicemailHandled = async (id: string, handled: boolean): Promise<Voicemail> =>
-  (await apiClient.post<Voicemail>(`/channels/voicemails/${id}/handled`, { handled })).data
-
 export const apiClickToCall = async (
   payload: CallOptions & { to_number: string }
 ): Promise<CallRequestResult> =>
   (await apiClient.post<CallRequestResult>("/channels/click-to-call", payload)).data
-
-/** Twilio recordings need credentials, so the API proxies them; returns a blob for an <audio> element. */
-export const apiGetVoicemailRecording = async (id: string): Promise<Blob> =>
-  (await apiClient.get<Blob>(`/channels/voicemails/${id}/recording`, { responseType: "blob" })).data
 
 export interface KnowledgeMatch {
   title: string

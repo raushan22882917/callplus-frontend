@@ -133,16 +133,6 @@ export interface HandoffPackage {
   recording_url: string | null
 }
 
-export interface ControlResult {
-  call_id: string
-  state: HandlerState
-  on_hold: boolean
-  muted: boolean
-  detail: string | null
-}
-
-export type SupervisorMode = "listen" | "whisper" | "barge"
-
 export const apiGetMyProfile = async () => (await apiClient.get<AgentProfile>("/workspace/me")).data
 export const apiSetMyStatus = async (status: AgentStatus, phone_number?: string) =>
   (await apiClient.put<AgentProfile>("/workspace/me/status", { status, phone_number })).data
@@ -176,24 +166,6 @@ export const apiGetHandoff = async (callId: string) =>
   (await apiClient.get<HandoffPackage>(`/workspace/calls/${callId}/handoff`)).data
 export const apiSummarizeHandoff = async (callId: string) =>
   (await apiClient.post<HandoffPackage>(`/workspace/calls/${callId}/handoff/summarize`)).data
-
-const control = async (callId: string, action: string, body?: object) =>
-  (await apiClient.post<ControlResult>(`/workspace/calls/${callId}/${action}`, body ?? {})).data
-
-export const apiTakeOver = (callId: string) => control(callId, "takeover")
-export const apiReturnToAi = (callId: string) => control(callId, "return-to-ai")
-export const apiHold = (callId: string, hold: boolean) => control(callId, hold ? "hold" : "unhold")
-export const apiMute = (callId: string, mute: boolean) => control(callId, mute ? "mute" : "unmute")
-export const apiTransfer = (
-  callId: string,
-  body: { mode: "cold" | "warm"; user_id?: string; phone_number?: string }
-) => control(callId, "transfer", body)
-export const apiConferenceAdd = (callId: string, body: { user_id?: string; phone_number?: string }) =>
-  control(callId, "conference/add", body)
-export const apiRequestCallback = (callId: string, body: { note?: string; priority?: string }) =>
-  control(callId, "callback", body)
-export const apiSupervisor = (callId: string, mode: SupervisorMode) =>
-  control(callId, `supervisor/${mode}`)
 
 // ---------- classic transfer targets ----------
 // Numbers a transferred call rings when no team member has a phone number set. Lower priority rings first.

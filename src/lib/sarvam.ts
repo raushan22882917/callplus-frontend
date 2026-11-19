@@ -84,13 +84,3 @@ export function languageVoiceNote(code: string | null | undefined): string {
   const script = lang.voiceAs === "bn-IN" ? "Bengali script" : "Devanagari"
   return `Callers are heard in ${lang.label}. The phone says it with the ${voice} voice, written in ${script}.`
 }
-
-/** Languages an agent can use when Deepgram hears and ElevenLabs speaks. Mirrors INTERNATIONAL_LANGUAGES in the backend. */
-export const INTERNATIONAL_LANGUAGES: SarvamLanguage[] = [
-  ["en-US", "English (US)"], ["en-GB", "English (UK)"], ["en-AU", "English (Australia)"], ["es", "Spanish"], ["es-MX", "Spanish (Mexico)"],
-  ["fr", "French"], ["de", "German"], ["it", "Italian"], ["pt", "Portuguese"], ["pt-BR", "Portuguese (Brazil)"], ["nl", "Dutch"],
-  ["pl", "Polish"], ["ru", "Russian"], ["uk", "Ukrainian"], ["tr", "Turkish"], ["ar", "Arabic"], ["he", "Hebrew"], ["ja", "Japanese"],
-  ["ko", "Korean"], ["zh", "Chinese"], ["id", "Indonesian"], ["ms", "Malay"], ["vi", "Vietnamese"], ["th", "Thai"], ["fil", "Filipino"],
-  ["sv", "Swedish"], ["da", "Danish"], ["no", "Norwegian"], ["fi", "Finnish"], ["el", "Greek"], ["cs", "Czech"], ["ro", "Romanian"],
-  ["hu", "Hungarian"], ["bg", "Bulgarian"],
-].map(([value, label]) => ({ value, label, spoken: true }))

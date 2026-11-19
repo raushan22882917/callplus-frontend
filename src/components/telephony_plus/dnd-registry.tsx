@@ -61,7 +61,7 @@ export function DndRegistry() {
           error={list.error}
           isEmpty={(list.data ?? []).length === 0}
           emptyTitle="DND registry is empty"
-          emptyHint="Numbers here are never dialed by campaigns or masked bridges. Campaign contacts who answer 'do not call' are added automatically."
+          emptyHint="Numbers here are never dialed by campaigns. Campaign contacts who answer 'do not call' are added automatically."
         >
           <ul className="divide-y divide-stone-100">
             {(list.data ?? []).map((d) => (

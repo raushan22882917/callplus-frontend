@@ -80,6 +80,8 @@ const nextConfig: NextConfig = {
     }));
     return [
       { source: "/integrations/hub", destination: "/integrations", permanent: true },
+      // CallPlus is for Indian businesses; the answer about calls from other countries was removed.
+      { source: "/answers/call-from-abroad-in-the-browser", destination: "/answers", permanent: true },
       ...whatsapp,
       {
         source: "/campaigns",

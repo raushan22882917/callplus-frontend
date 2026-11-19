@@ -68,7 +68,7 @@ export function PostCallForm({ initial, business, canEdit }: { initial: PostCall
     >
       <Panel title="After each call" description="Send a thank-you to the customer and a summary to your team once a call ends.">
         <fieldset disabled={!canEdit} className="space-y-5">
-          <Row id="enabled" label="Send messages after calls" hint="Off by default. Nothing is sent after calls that were short, unanswered or reached voicemail." checked={form.enabled} onChange={(v) => set("enabled", v)} />
+          <Row id="enabled" label="Send messages after calls" hint="Off by default. Nothing is sent after calls that were short or unanswered." checked={form.enabled} onChange={(v) => set("enabled", v)} />
           <div className="space-y-1.5">
             <Label htmlFor="min-seconds" className="text-sm">Skip calls shorter than (seconds)</Label>
             <Input id="min-seconds" inputMode="numeric" value={seconds} onChange={(e) => setSeconds(e.target.value)} className="max-w-[10rem] tabular-nums" aria-invalid={Boolean(errors.seconds)} />

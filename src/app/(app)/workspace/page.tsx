@@ -10,7 +10,6 @@ import { useAuthStore } from "@/lib/stores/auth-store";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ControlsBar } from "@/components/workspace/controls-bar";
 import { HandoffPanel } from "@/components/workspace/handoff-panel";
 import { EmptyNote, HandlerBadge, SentimentBadge, WorkspaceTabs, formatElapsed, selectClass } from "@/components/workspace/common";
 
@@ -132,22 +131,9 @@ export default function WorkspaceConsolePage() {
               <div className="flex-1 overflow-y-auto">
                 <HandoffPanel callId={current.id} canSummarize={canAct} />
               </div>
-              {canAct ? (
-                <ControlsBar
-                  callId={current.id}
-                  handler={current.handler}
-                  handlerUserId={current.handler_user_id}
-                  myUserId={me?.user_id}
-                  live
-                />
-              ) : (
-                <p className="border-t border-border p-3 text-[12px] text-muted-foreground">
-                  You have read-only access to calls.
-                </p>
-              )}
             </>
           ) : (
-            <EmptyNote>Select a call to see its handoff package and controls.</EmptyNote>
+            <EmptyNote>Select a call to see its handoff package.</EmptyNote>
           )}
         </section>
       </div>

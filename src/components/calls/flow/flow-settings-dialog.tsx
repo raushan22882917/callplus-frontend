@@ -14,13 +14,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 type Form = Pick<
   AIAgent,
-  "name" | "language" | "voice" | "greeting" | "max_call_duration_seconds" | "no_response_timeout_seconds" | "max_no_response_retries" | "no_response_prompt" | "max_duration_message" | "no_response_end_message" | "detect_voicemail" | "voicemail_message"
+  "name" | "language" | "voice" | "greeting" | "max_call_duration_seconds" | "no_response_timeout_seconds" | "max_no_response_retries" | "no_response_prompt" | "max_duration_message" | "no_response_end_message"
 >;
 
 // The ⚙ button on the canvas: call-level settings that live on the agent, not in a node.
@@ -40,12 +39,10 @@ export function FlowSettingsDialog({ agent, open, onOpenChange }: { agent?: AIAg
         no_response_prompt: agent.no_response_prompt,
         max_duration_message: agent.max_duration_message,
         no_response_end_message: agent.no_response_end_message,
-        detect_voicemail: agent.detect_voicemail ?? false,
-        voicemail_message: agent.voicemail_message ?? null,
       });
   }, [open, agent]);
   const save = useMutation({
-    mutationFn: (data: Form) => apiUpdateAIAgent(agent!.id, { ...data, voicemail_message: data.voicemail_message?.trim() || null }),
+    mutationFn: (data: Form) => apiUpdateAIAgent(agent!.id, data),
     onSuccess: () => {
       toast.success("Agent settings saved");
       qc.invalidateQueries({ queryKey: ["ai-agent", agent!.id] });
@@ -114,21 +111,6 @@ export function FlowSettingsDialog({ agent, open, onOpenChange }: { agent?: AIAg
           <div className="grid gap-1.5">
             <Label htmlFor="s-md">When the call reaches its time limit</Label>
             <Input id="s-md" value={f.max_duration_message || ""} onChange={(e) => setF({ ...f, max_duration_message: e.target.value })} />
-          </div>
-          <div className="grid gap-3 rounded-lg border p-3">
-            <label className="flex items-center justify-between gap-4 text-sm">
-              <span>
-                <span className="font-medium">Detect answering machines</span>
-                <span className="block text-xs text-muted-foreground">On outbound calls, stop talking to a voicemail greeting instead of reading the script to it.</span>
-              </span>
-              <Switch checked={!!f.detect_voicemail} onCheckedChange={(v) => setF({ ...f, detect_voicemail: v })} aria-label="Detect answering machines" />
-            </label>
-            {f.detect_voicemail && (
-              <div className="grid gap-1.5">
-                <Label htmlFor="s-vm">Message to leave after the beep (optional)</Label>
-                <Textarea id="s-vm" rows={2} maxLength={500} value={f.voicemail_message || ""} onChange={(e) => setF({ ...f, voicemail_message: e.target.value })} placeholder="Leave empty to simply hang up. Spoken in a standard phone voice." />
-              </div>
-            )}
           </div>
         </div>
         <DialogFooter>

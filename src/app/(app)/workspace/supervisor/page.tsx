@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Ear, MessageSquareQuote, Mic, PhoneForwarded } from "lucide-react"
+import { useQuery } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner"
-import { SupervisorMode, apiGetLiveBoard, apiSupervisor, apiTakeOver } from "@/lib/api/workspace";
+import { apiGetLiveBoard } from "@/lib/api/workspace";
 import { getApiErrorMessage } from "@/lib/api/client";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { HandoffPanel } from "@/components/workspace/handoff-panel";
 import {
   EmptyNote,
@@ -33,9 +30,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: str
 }
 
 export default function SupervisorPage() {
-  const qc = useQueryClient();
   const { currentTenant, hasPermission } = useAuthStore();
-  const canControl = hasPermission("calls.manage");
   const [selected, setSelected] = useState<string | null>(null);
 
   const board = useQuery({
@@ -45,27 +40,13 @@ export default function SupervisorPage() {
     refetchInterval: POLL_MS,
   });
 
-  const join = useMutation({
-    mutationFn: (v: { id: string; mode: SupervisorMode }) => apiSupervisor(v.id, v.mode),
-    onSuccess: (res) => toast.success(res.detail ?? "Calling you now"),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Could not join the call")),
-  });
-  const takeOver = useMutation({
-    mutationFn: (id: string) => apiTakeOver(id),
-    onSuccess: (res) => {
-      toast.success(res.detail ?? "Call taken over");
-      qc.invalidateQueries({ queryKey: ["workspace"] });
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Could not take over")),
-  });
-
   const data = board.data;
   const selectedCall = data?.calls.find((c) => c.id === selected) ?? null;
 
   return (
     <div className="space-y-5">
       <div className="min-w-0 flex-1">
-        <PageTitle title="Supervisor board" description={<>Live calls, refreshed every {POLL_MS / 1000}s. Listen, whisper and barge ring your own phone into the call and need the call to be human-handled; take over an AI call first.</>} />
+        <PageTitle title="Supervisor board" description={<>Live calls, refreshed every {POLL_MS / 1000}s. Select a call to see what the AI agent has learned so far.</>} />
       </div>
 
       <WorkspaceTabs />
@@ -98,7 +79,6 @@ export default function SupervisorPage() {
                       <th className="px-3 py-2 font-medium">Handler</th>
                       <th className="px-3 py-2 font-medium">Sentiment</th>
                       <th className="px-3 py-2 font-medium">Duration</th>
-                      <th className="px-3 py-2 font-medium text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -117,32 +97,6 @@ export default function SupervisorPage() {
                         <td className="px-3 py-2"><HandlerBadge handler={c.handler} name={c.handler_name} /></td>
                         <td className="px-3 py-2"><SentimentBadge sentiment={c.sentiment} /></td>
                         <td className="px-3 py-2 font-mono">{formatElapsed(c.seconds_elapsed)}</td>
-                        <td className="px-3 py-2">
-                          <div className="flex justify-end gap-1.5">
-                            {(["listen", "whisper", "barge"] as SupervisorMode[]).map((mode) => (
-                              <Button
-                                key={mode}
-                                size="sm"
-                                variant="outline"
-                                className="h-7 text-[11px] capitalize"
-                                disabled={!canControl || c.handler !== "human" || join.isPending}
-                                title={c.handler !== "human" ? "Take over the AI call first" : `Ring your phone to ${mode}`}
-                                onClick={() => join.mutate({ id: c.id, mode })}
-                              >
-                                {mode === "listen" ? <Ear className="mr-1 h-3 w-3" /> : mode === "whisper" ? <MessageSquareQuote className="mr-1 h-3 w-3" /> : <Mic className="mr-1 h-3 w-3" />}
-                                {mode}
-                              </Button>
-                            ))}
-                            <Button
-                              size="sm"
-                              className="h-7 text-[11px]"
-                              disabled={!canControl || c.handler === "human" || takeOver.isPending}
-                              onClick={() => takeOver.mutate(c.id)}
-                            >
-                              <PhoneForwarded className="mr-1 h-3 w-3" /> Take over
-                            </Button>
-                          </div>
-                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -31,7 +31,7 @@ export default function AboutPage() {
             <li>Each business&apos;s data is kept in its own workspace, apart from every other.</li>
             <li>Call recording is off until the workspace turns it on.</li>
             <li>Marketing goes only to people who opted in, and replying STOP removes someone everywhere.</li>
-            <li>Phone numbers come from the business&apos;s own Exotel or Twilio account. CallPlus does not sell Indian numbers.</li>
+            <li>Phone numbers come from the business&apos;s own Exotel account. CallPlus does not sell Indian numbers.</li>
           </ul>
         </section>
         <section>

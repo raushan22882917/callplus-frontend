@@ -17,7 +17,6 @@ import {
   Megaphone,
   MessageSquare,
   MessageSquareText,
-  Network,
   PhoneCall,
   PhoneMissed,
   PhoneOutgoing,
@@ -26,7 +25,6 @@ import {
   Receipt,
   ScrollText,
   Send,
-  Server,
   Settings,
   Shield,
   ShieldAlert,
@@ -109,6 +107,7 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
           children: [
             { title: "AI agents", href: "/agents", icon: Bot, permission: "agents.read" },
             { title: "Voice campaigns", href: "/campaigns?channel=voice", icon: Megaphone, permission: "campaigns.read" },
+            { title: "Dialer", href: "/telephony/dialer", icon: PhoneOutgoing, permission: "campaigns.read" },
             { title: "Automations", href: "/workflows", icon: GitBranch, permission: "workflows.read" },
             { title: "Guardrails", href: "/guardrails", icon: ShieldCheck, permission: "agents.read" },
             { title: "Insights", href: "/insights", icon: BarChart3, permission: "analytics.read" },
@@ -121,16 +120,6 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
             { title: "Phone numbers", href: "/phone-numbers", icon: Hash, permission: "agents.read" },
             { title: "Channels", href: "/channels", icon: Waypoints, permission: "settings.manage" },
             { title: "Chat widget", href: "/channels/widget", icon: LayoutTemplate, permission: "settings.manage" },
-          ],
-        },
-        {
-          title: "Telephony",
-          icon: PhoneOutgoing,
-          children: [
-            { title: "IVR menus", href: "/telephony/ivr", icon: Network, permission: "agents.read" },
-            { title: "Queues and routing", href: "/telephony/queues", icon: Users, permission: "agents.read" },
-            { title: "Dialer", href: "/telephony/dialer", icon: PhoneOutgoing, permission: "campaigns.read" },
-            { title: "SIP trunks", href: "/telephony/sip", icon: Server, permission: "agents.read" },
           ],
         },
         {

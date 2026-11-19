@@ -18,11 +18,9 @@ const ENDPOINTS: [string, string, string][] = [
   ["POST", "/ai-agents", "Create an AI agent (prompt, language, voice)"],
   ["PATCH", "/ai-agents/{id}", "Update or activate an agent"],
   ["PUT", "/ai-agents/{id}/tools", "Enable tools such as transfer_call or create_ticket"],
-  ["GET", "/phone-numbers/available", "Search Twilio numbers you can buy on your own account"],
-  ["POST", "/phone-numbers/provision", "Buy a number on your own Twilio account and attach an agent (Twilio charges you)"],
-  ["POST", "/phone-numbers", "Register a number you already own"],
+  ["POST", "/phone-numbers", "Register a number from your Exotel account"],
   ["PATCH", "/phone-numbers/{id}", "Route inbound calls to another agent, or none"],
-  ["DELETE", "/phone-numbers/{id}", "Stop routing a number (does not release it at Twilio)"],
+  ["DELETE", "/phone-numbers/{id}", "Stop routing a number (it stays on your Exotel account)"],
   ["POST", "/customers", "Create a customer"],
   ["POST", "/campaigns", "Create a voice, WhatsApp, or email campaign"],
   ["POST", "/campaigns/{id}/contacts", "Add customers to a campaign"],
@@ -46,7 +44,7 @@ export default function DocsPage() {
         <p>
           Create AI agents, connect a number you already have, and place calls over REST. Get a key from the{" "}
           <Link href="/developers" className="underline">Developers</Link> page after you sign in.
-          Indian numbers are not sold here. They come from your Exotel account, or you connect Twilio.
+          Indian numbers are not sold here. They come from your Exotel account.
         </p>
       </header>
 
@@ -70,7 +68,7 @@ export default function DocsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-stone-900">Inbound calls</h2>
         <p>
-          Customers call a number you own; the AI agent attached to it answers. Provision or register a number, attach an agent, then
+          Customers call a number you own; the AI agent attached to it answers. Register your Exotel number, attach an agent, then
           subscribe to <code>call.started</code>, <code>call.ended</code> and <code>call.transcript_ready</code> webhooks to get each call and its
           transcript. Poll <code>GET /calls?direction=inbound</code> if you prefer. A number with no agent rejects calls cleanly.
         </p>

@@ -29,13 +29,12 @@ interface CallDialogProps {
   onSubmit: (options: CallOptions & { to_number: string }) => void
 }
 
-const E164 = /^\+[1-9]\d{4,18}$/
+// Indian mobile and landline numbers only: +91 and ten digits.
+const E164 = /^\+91[1-9]\d{9}$/
 
 export function CallDialog({ open, onOpenChange, title, toNumber, submitting, onSubmit }: CallDialogProps) {
   const { currentTenant } = useAuthStore()
-  const [mode, setMode] = useState<"ai" | "bridge">("ai")
   const [typedNumber, setTypedNumber] = useState("")
-  const [agentPhone, setAgentPhone] = useState("")
   const [agentId, setAgentId] = useState("")
 
   const agentsQuery = useQuery({
@@ -46,7 +45,6 @@ export function CallDialog({ open, onOpenChange, title, toNumber, submitting, on
 
   const number = (toNumber ?? typedNumber).trim()
   const numberValid = E164.test(number)
-  const bridgeValid = mode === "ai" || E164.test(agentPhone.trim())
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -54,44 +52,21 @@ export function CallDialog({ open, onOpenChange, title, toNumber, submitting, on
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Let an AI agent place the call, or ring your own phone first and connect you to the customer.
+            An AI agent calls the customer from your business&apos;s Exotel number.
           </DialogDescription>
         </DialogHeader>
         <form
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!numberValid || !bridgeValid) return
+            if (!numberValid) return
             onSubmit({
               to_number: number,
-              mode,
-              ai_agent_id: mode === "ai" && agentId ? agentId : null,
-              agent_phone: mode === "bridge" ? agentPhone.trim() : null,
+              mode: "ai",
+              ai_agent_id: agentId || null,
             })
           }}
         >
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Call mode">
-            {(["ai", "bridge"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                onClick={() => setMode(m)}
-                className={`rounded-md border px-3 py-2 text-left text-xs transition-colors ${
-                  mode === m
-                    ? "border-emerald-600 bg-emerald-600/10 text-stone-900"
-                    : "border-stone-200 text-stone-500 hover:bg-stone-50"
-                }`}
-              >
-                <span className="block font-semibold">{m === "ai" ? "AI agent calls" : "Bridge to my phone"}</span>
-                <span className="text-[11px]">
-                  {m === "ai" ? "Outbound AI conversation" : "We ring you, then the customer"}
-                </span>
-              </button>
-            ))}
-          </div>
-
           {toNumber ? (
             <p className="font-mono text-sm text-stone-700">Calling {toNumber}</p>
           ) : (
@@ -101,50 +76,38 @@ export function CallDialog({ open, onOpenChange, title, toNumber, submitting, on
                 id="ctc-number"
                 value={typedNumber}
                 onChange={(e) => setTypedNumber(e.target.value)}
-                placeholder="+15551234567"
+                placeholder="+919876543210"
               />
             </div>
           )}
           {!numberValid && (toNumber || typedNumber) && (
             <p className="text-xs text-red-600">
-              Number must be in international format, e.g. +15551234567.
+              Enter an Indian number with +91, e.g. +919876543210.
             </p>
           )}
 
-          {mode === "ai" ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="ctc-agent">AI agent</Label>
-              <select
-                id="ctc-agent"
-                value={agentId}
-                onChange={(e) => setAgentId(e.target.value)}
-                className="h-9 w-full rounded-md border border-stone-200 bg-card px-3 text-sm "
-              >
-                <option value="">Default (only active agent)</option>
-                {(agentsQuery.data ?? []).map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              <Label htmlFor="ctc-agent-phone">Your phone number (E.164)</Label>
-              <Input
-                id="ctc-agent-phone"
-                value={agentPhone}
-                onChange={(e) => setAgentPhone(e.target.value)}
-                placeholder="+15557654321"
-              />
-            </div>
-          )}
+          <div className="space-y-1.5">
+            <Label htmlFor="ctc-agent">AI agent</Label>
+            <select
+              id="ctc-agent"
+              value={agentId}
+              onChange={(e) => setAgentId(e.target.value)}
+              className="h-9 w-full rounded-md border border-stone-200 bg-card px-3 text-sm "
+            >
+              <option value="">Default (only active agent)</option>
+              {(agentsQuery.data ?? []).map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={submitting || !numberValid || !bridgeValid}>
+            <Button type="submit" size="sm" disabled={submitting || !numberValid}>
               {submitting ? (
                 <Spinner className="mr-1.5 h-3.5 w-3.5 animate-spin" />
               ) : (

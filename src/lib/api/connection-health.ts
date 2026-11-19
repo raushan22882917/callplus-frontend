@@ -4,7 +4,7 @@ import { apiClient } from "@/lib/api/client"
 export type HealthState = "working" | "failed" | "unknown"
 
 export interface HealthResult {
-  /** "twilio", "whatsapp", "oauth:google" ... */
+  /** "exotel", "whatsapp", "oauth:google" ... */
   id: string
   state: HealthState
   message: string

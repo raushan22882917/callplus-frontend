@@ -6,7 +6,7 @@ const entries: HubEntry[] = [
   e({ id: "whatsapp", name: "WhatsApp Business", category: "messaging", summary: "Official WhatsApp numbers", keywords: ["meta", "facebook"], status: "connected" }),
   e({ id: "oauth:google", name: "Google Calendar", category: "email", summary: "Sync appointments", keywords: ["sign in"], status: "available" }),
   e({ id: "oauth:slack", name: "Slack", category: "messaging", summary: "Alerts in a channel", status: "unavailable" }),
-  e({ id: "twilio", name: "Twilio", category: "phone", summary: "Your own Twilio account", keywords: ["voice", "sip"], status: "attention" }),
+  e({ id: "exotel", name: "Exotel (India)", category: "phone", summary: "Indian +91 numbers", keywords: ["voice", "carrier"], status: "attention" }),
   e({ id: "sarvam", name: "Sarvam AI", category: "ai", summary: "Indian-language speech", keywords: ["hindi"], status: "connected" }),
 ]
 const all = { query: "", category: "all", status: "all" } as const
@@ -28,7 +28,7 @@ describe("filterEntries", () => {
   it("narrows by group and by state", () => {
     expect(filterEntries(entries, { ...all, category: "messaging" }).map((x) => x.id)).toEqual(["whatsapp", "oauth:slack"])
     expect(filterEntries(entries, { ...all, status: "connected" }).map((x) => x.id)).toEqual(["whatsapp", "sarvam"])
-    expect(filterEntries(entries, { ...all, status: "attention" }).map((x) => x.id)).toEqual(["twilio"])
+    expect(filterEntries(entries, { ...all, status: "attention" }).map((x) => x.id)).toEqual(["exotel"])
     // "not connected" includes what the platform does not offer yet, so nothing is hidden from the person looking
     expect(filterEntries(entries, { ...all, status: "available" }).map((x) => x.id)).toEqual(["oauth:google", "oauth:slack"])
   })

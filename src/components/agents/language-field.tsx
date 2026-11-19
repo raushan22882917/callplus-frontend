@@ -1,6 +1,6 @@
 "use client"
 
-import { INTERNATIONAL_LANGUAGES, SARVAM_HEARD_LANGUAGES, SARVAM_SPOKEN_LANGUAGES, languageVoiceNote } from "@/lib/sarvam"
+import { SARVAM_HEARD_LANGUAGES, SARVAM_SPOKEN_LANGUAGES, languageVoiceNote } from "@/lib/sarvam"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 
@@ -11,7 +11,6 @@ export function LanguageField({
   label = "Language",
   labelClassName,
   className,
-  international = false,
 }: {
   id: string
   value: string
@@ -19,13 +18,10 @@ export function LanguageField({
   label?: string
   labelClassName?: string
   className?: string
-  /** The agent hears with Deepgram or speaks with ElevenLabs, so languages beyond India's can be chosen. */
-  international?: boolean
 }) {
   const noteId = `${id}-note`
   const known = SARVAM_SPOKEN_LANGUAGES.some((lang) => lang.value === value)
     || SARVAM_HEARD_LANGUAGES.some((lang) => lang.value === value)
-    || INTERNATIONAL_LANGUAGES.some((lang) => lang.value === value)
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className={labelClassName}>{label}</Label>
@@ -39,19 +35,13 @@ export function LanguageField({
           className,
         )}
       >
-        {!known && value ? <option value={value}>{value}</option> : null}
+        {/* An agent saved earlier with a language outside India still opens; the owner picks an Indian one. */}
+        {!known && value ? <option value={value}>{value} (not available, choose an Indian language)</option> : null}
         <optgroup label="Spoken on the phone">
           {SARVAM_SPOKEN_LANGUAGES.map((lang) => (
             <option key={lang.value} value={lang.value}>{lang.label}</option>
           ))}
         </optgroup>
-        {international ? (
-          <optgroup label="More languages (Deepgram and ElevenLabs)">
-            {INTERNATIONAL_LANGUAGES.map((lang) => (
-              <option key={lang.value} value={lang.value}>{lang.label}</option>
-            ))}
-          </optgroup>
-        ) : null}
         <optgroup label="Heard, said with a nearby voice">
           {SARVAM_HEARD_LANGUAGES.map((lang) => (
             <option key={lang.value} value={lang.value}>{lang.label}</option>
@@ -59,7 +49,7 @@ export function LanguageField({
         </optgroup>
       </select>
       <p id={noteId} className="text-[12.5px] leading-5 text-muted-foreground">
-        {international ? "Heard and spoken in this language by your own Deepgram and ElevenLabs accounts." : languageVoiceNote(value)}
+        {known || !value ? languageVoiceNote(value) : "CallPlus speaks Indian languages only. Choose one from the list."}
       </p>
     </div>
   )

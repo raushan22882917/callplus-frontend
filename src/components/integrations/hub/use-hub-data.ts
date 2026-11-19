@@ -12,11 +12,9 @@ type Spec = Omit<HubEntry, "status">
 
 /** The things you connect with a key or a link, not a sign-in. */
 const STATIC: Spec[] = [
-  { id: "twilio", name: "Twilio", category: "phone", summary: "Your own Twilio account for numbers, outbound calls and recordings.", keywords: ["voice", "sip", "trunk", "calls", "carrier", "sms"] },
-  { id: "exotel", name: "Exotel (India)", category: "phone", summary: "Indian +91 numbers answered by your AI agent.", keywords: ["india", "indian", "number", "ivr", "carrier", "virtual"] },
+  { id: "exotel", name: "Exotel (India)", category: "phone", summary: "Indian +91 numbers answered by your AI agent.", keywords: ["india", "indian", "number", "carrier", "virtual"] },
   { id: "sarvam", name: "Sarvam AI", category: "ai", summary: "Indian-language speech and replies, included in your plan or with your own key.", keywords: ["hindi", "speech", "voice", "tts", "stt", "indic", "language"] },
-  { id: "deepgram", name: "Deepgram", category: "ai", summary: "Understands callers in 30+ languages.", keywords: ["speech", "listen", "stt", "transcribe", "world", "abroad"] },
-  { id: "elevenlabs", name: "ElevenLabs", category: "ai", summary: "Natural voices, including your own cloned voice.", keywords: ["voice", "tts", "clone", "speak", "world"] },
+  { id: "deepgram", name: "Deepgram", category: "ai", summary: "Hears callers, with your own Deepgram key.", keywords: ["speech", "listen", "stt", "transcribe"] },
   { id: "llm", name: "Your language model", category: "ai", summary: "Claude, OpenAI, Gemini, Groq or any OpenAI-compatible model writes the replies.", keywords: ["claude", "anthropic", "openai", "gpt", "gemini", "groq", "llm", "model", "chatgpt"] },
   { id: "email_sender", name: "Email sending key", category: "email", summary: "Send campaign and follow-up email from your own Resend or Brevo account.", keywords: ["resend", "brevo", "smtp", "api key", "sender", "newsletter", "domain"] },
   { id: "whatsapp", name: "WhatsApp Business", category: "messaging", summary: "Official WhatsApp numbers, messages and reminders.", keywords: ["meta", "facebook", "waba", "chat", "message"] },
@@ -48,7 +46,6 @@ export function useHubData() {
 
   const statusOf = (id: string): HubStatus => {
     switch (id) {
-      case "twilio":
       case "exotel":
       case "email_sender":
         return status(id, !!find(id))
@@ -56,7 +53,6 @@ export function useHubData() {
         if (find("sarvam")) return status("sarvam", true)
         return modeOf("sarvam")?.using === "managed" ? "included" : "available"
       case "deepgram":
-      case "elevenlabs":
         return status(id, !!modeOf(id)?.own_connected)
       case "llm":
         return status("llm", !!providers.data?.llm?.connected)

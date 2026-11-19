@@ -56,7 +56,7 @@ describe("IntegrationsPage", () => {
     mock({ providers: [provider({}), provider({ provider: "slack", label: "Slack", category: "Notifications", description: "Post alerts.", resources_kind: "channels" })] })
     renderWithQuery(<IntegrationsPage />)
     expect(await screen.findByRole("heading", { name: "Phone lines" })).toBeInTheDocument()
-    for (const name of ["Twilio", "Exotel (India)", "Sarvam AI", "Deepgram", "ElevenLabs", "Your language model", "Email sending key", "WhatsApp Business", "Google Calendar", "Slack", "API and webhooks"]) {
+    for (const name of ["Exotel (India)", "Sarvam AI", "Deepgram", "Your language model", "Email sending key", "WhatsApp Business", "Google Calendar", "Slack", "API and webhooks"]) {
       expect(await screen.findByRole("article", { name })).toBeInTheDocument()
     }
   })
@@ -99,42 +99,42 @@ describe("IntegrationsPage", () => {
     expect(within(screen.getByRole("alert", { name: "Needs attention" })).getByRole("button", { name: "HubSpot" })).toBeInTheDocument()
   })
 
-  it("flags a saved Twilio account that Twilio no longer accepts, with Twilio's own reason", async () => {
-    mock({ integrations: [{ id: "i1", provider: "twilio", status: "connected", config: {}, created_at: "" }], results: [ok("twilio", { state: "failed", message: "Your Twilio account is suspended or closed." })] })
+  it("flags a saved Exotel account that Exotel no longer accepts, with Exotel's own reason", async () => {
+    mock({ integrations: [{ id: "i1", provider: "exotel", status: "connected", config: {}, created_at: "" }], results: [ok("exotel", { state: "failed", message: "Exotel did not accept these API details." })] })
     renderWithQuery(<IntegrationsPage />)
-    const twilio = await screen.findByRole("article", { name: "Twilio" })
-    await waitFor(() => expect(within(twilio).getByText("Needs attention")).toBeInTheDocument())
-    expect(within(twilio).getByRole("alert")).toHaveTextContent("Your Twilio account is suspended or closed.")
+    const exotel = await screen.findByRole("article", { name: "Exotel (India)" })
+    await waitFor(() => expect(within(exotel).getByText("Needs attention")).toBeInTheDocument())
+    expect(within(exotel).getByRole("alert")).toHaveTextContent("Exotel did not accept these API details.")
   })
 
   it("never calls a saved key connected until the provider confirms it", async () => {
-    const saved = { id: "i1", provider: "twilio", status: "connected", config: {}, created_at: "" }
+    const saved = { id: "i1", provider: "exotel", status: "connected", config: {}, created_at: "" }
     // the provider could not be reached: saved, not verified (and not "connected")
-    mock({ integrations: [saved], results: [ok("twilio", { state: "unknown", message: "Twilio took too long to answer." })] })
+    mock({ integrations: [saved], results: [ok("exotel", { state: "unknown", message: "Exotel took too long to answer." })] })
     const first = renderWithQuery(<IntegrationsPage />)
-    let twilio = await screen.findByRole("article", { name: "Twilio" })
-    await waitFor(() => expect(within(twilio).getByText("Saved, not verified")).toBeInTheDocument())
-    expect(within(twilio).queryByText("Connected")).not.toBeInTheDocument()
+    let exotel = await screen.findByRole("article", { name: "Exotel (India)" })
+    await waitFor(() => expect(within(exotel).getByText("Saved, not verified")).toBeInTheDocument())
+    expect(within(exotel).queryByText("Connected")).not.toBeInTheDocument()
     first.unmount()
 
     // the check itself failed to run: still not connected
     mock({ integrations: [saved], healthFails: true })
     renderWithQuery(<IntegrationsPage />)
-    twilio = await screen.findByRole("article", { name: "Twilio" })
-    await waitFor(() => expect(within(twilio).getByText("Saved, not verified")).toBeInTheDocument())
+    exotel = await screen.findByRole("article", { name: "Exotel (India)" })
+    await waitFor(() => expect(within(exotel).getByText("Saved, not verified")).toBeInTheDocument())
     expect(screen.getByText(/Last checked|only after its provider accepts it/)).toBeInTheDocument()
   })
 
   it("shows Checking while it asks, and counts only confirmed connections as connected", async () => {
-    mock({ integrations: [{ id: "i1", provider: "twilio", status: "connected", config: {}, created_at: "" }] })
+    mock({ integrations: [{ id: "i1", provider: "exotel", status: "connected", config: {}, created_at: "" }] })
     let release: (v: health.ConnectionHealth) => void = () => {}
     vi.mocked(health.apiGetConnectionHealth).mockReturnValue(new Promise((resolve) => (release = resolve)))
     renderWithQuery(<IntegrationsPage />)
-    const twilio = await screen.findByRole("article", { name: "Twilio" })
-    expect(within(twilio).getByText("Checking...")).toBeInTheDocument()
+    const exotel = await screen.findByRole("article", { name: "Exotel (India)" })
+    expect(within(exotel).getByText("Checking...")).toBeInTheDocument()
     expect(screen.getByText("Checking each connection with its provider...")).toBeInTheDocument()
-    release({ checked_at: new Date().toISOString(), cached: false, results: [ok("twilio")] })
-    await waitFor(() => expect(within(twilio).getByText("Connected")).toBeInTheDocument())
+    release({ checked_at: new Date().toISOString(), cached: false, results: [ok("exotel")] })
+    await waitFor(() => expect(within(exotel).getByText("Connected")).toBeInTheDocument())
     const connectedTile = screen.getByText("Connected", { selector: "p" }).closest("div")!.parentElement!
     expect(within(connectedTile).getByText("1")).toBeInTheDocument()
   })
@@ -151,7 +151,7 @@ describe("IntegrationsPage", () => {
     mock()
     const user = userEvent.setup()
     renderWithQuery(<IntegrationsPage />)
-    await screen.findByRole("article", { name: "Twilio" })
+    await screen.findByRole("article", { name: "Exotel (India)" })
     await user.click(screen.getByRole("button", { name: "Check again" }))
     await waitFor(() => expect(health.apiGetConnectionHealth).toHaveBeenCalledWith(true))
   })
@@ -160,11 +160,11 @@ describe("IntegrationsPage", () => {
     mock({ providers: [provider({}), provider({ provider: "hubspot", label: "HubSpot", category: "CRM", description: "Upsert contacts.", resources_kind: null, features: ["crm_push"] })] })
     const user = userEvent.setup()
     renderWithQuery(<IntegrationsPage />)
-    await screen.findByRole("article", { name: "Twilio" })
+    await screen.findByRole("article", { name: "Exotel (India)" })
 
     await user.type(screen.getByRole("searchbox", { name: "Search integrations" }), "hindi")
     expect(screen.getByRole("article", { name: "Sarvam AI" })).toBeInTheDocument()
-    expect(screen.queryByRole("article", { name: "Twilio" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("article", { name: "Exotel (India)" })).not.toBeInTheDocument()
 
     await user.clear(screen.getByRole("searchbox", { name: "Search integrations" }))
     await user.click(within(screen.getByRole("group", { name: "Filter by group" })).getByRole("button", { name: "CRM" }))
@@ -176,11 +176,11 @@ describe("IntegrationsPage", () => {
     mock()
     const user = userEvent.setup()
     renderWithQuery(<IntegrationsPage />)
-    await screen.findByRole("article", { name: "Twilio" })
+    await screen.findByRole("article", { name: "Exotel (India)" })
     await user.type(screen.getByRole("searchbox", { name: "Search integrations" }), "zzzz")
     expect(await screen.findByText("Nothing matches that")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Clear filters" }))
-    expect(await screen.findByRole("article", { name: "Twilio" })).toBeInTheDocument()
+    expect(await screen.findByRole("article", { name: "Exotel (India)" })).toBeInTheDocument()
   })
 
   it("points a brand-new workspace at three places to start", async () => {

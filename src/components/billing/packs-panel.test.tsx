@@ -43,7 +43,7 @@ function mock(over: Partial<PackCatalogue> = {}) {
   vi.mocked(api.apiListPackPurchases).mockResolvedValue([])
   vi.mocked(api.apiGetPackQuote).mockImplementation(async (items) => quoteFor(items))
   vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-    billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false,
+    billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null },
   } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
 }
 
@@ -80,9 +80,9 @@ describe("PacksPanel", () => {
   it("orders, opens checkout and confirms the payment, sending no amount", async () => {
     mock()
     vi.mocked(api.apiCreatePackPurchase).mockResolvedValue({
-      purchase_id: "p1", provider: "razorpay", order_id: "order_1", key_id: "rzp_test", client_id: null, approve_url: null,
+      purchase_id: "p1", provider: "razorpay", order_id: "order_1", key_id: "rzp_test",
       items: ["whatsapp"], bundle: false, list_price_paise: 89_900, discount_paise: 0, price_paise: 89_900,
-      gst_paise: 16_182, amount_paise: 106_082, currency: "INR", paypal_amount: null, paypal_currency: null,
+      gst_paise: 16_182, amount_paise: 106_082, currency: "INR",
     })
     vi.mocked(razorpay.openOrderCheckout).mockResolvedValue({ paymentId: "pay_1", signature: "sig" })
     vi.mocked(api.apiVerifyPackPurchase).mockResolvedValue({ status: "paid", invoice_number: "CPK/26-27/000001", held: {} })
@@ -97,57 +97,16 @@ describe("PacksPanel", () => {
     expect(razorpay.openOrderCheckout).toHaveBeenCalledWith(expect.objectContaining({ orderId: "order_1", amountPaise: 106_082 }))
   })
 
-  it("shows both pay buttons when PayPal is on, and PayPal buys with provider paypal", async () => {
+  it("offers Razorpay only, with every price in rupees and nothing in dollars", async () => {
     mock()
-    vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-      billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: true, paypal_inr_per_usd: 94,
-    } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue({
-      purchase_id: "p3", provider: "paypal", order_id: "pp_1", key_id: null, client_id: "c", approve_url: "https://paypal.test/approve",
-      items: ["call"], bundle: false, list_price_paise: 219_900, discount_paise: 0, price_paise: 219_900, gst_paise: 39_582,
-      amount_paise: 259_482, currency: "INR", paypal_amount: "26.37", paypal_currency: "USD",
-    })
     const user = userEvent.setup()
-    renderWithQuery(<PacksPanel />)
-    // Before anything is chosen both buttons are there, but off.
+    const { container } = renderWithQuery(<PacksPanel />)
     expect(await screen.findByText(/Choose a pack above/)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Pay with Razorpay/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Pay with PayPal/ })).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Choose Call pack" }))
     expect(await screen.findByRole("button", { name: "Pay ₹2,594.82 with Razorpay" })).toBeEnabled()
-    await user.click(screen.getByRole("button", { name: /Pay with PayPal \$30\.40/ }))
-    await waitFor(() =>
-      expect(api.apiCreatePackPurchase).toHaveBeenCalledWith({ items: ["call"], provider: "paypal", billing_name: "Demo Pvt Ltd", gstin: null }),
-    )
-    expect(razorpay.openOrderCheckout).not.toHaveBeenCalled()
-  })
-
-  it("shows every price in dollars as well as rupees, and the total in both", async () => {
-    mock()
-    vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-      billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false, paypal_inr_per_usd: 88,
-    } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    const user = userEvent.setup()
-    renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText("PayPal $27.55")).toBeInTheDocument() // Call, ₹2,199
-    expect(screen.getByText("PayPal $11.49")).toBeInTheDocument() // WhatsApp, ₹899
-    expect(screen.getByText("PayPal $10.25")).toBeInTheDocument() // Email, ₹799
-    expect(screen.getByText("PayPal $43.72")).toBeInTheDocument() // the bundle, ₹3,507.30
-    expect(screen.getByText(/cover PayPal’s charges/)).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Choose Call pack" }))
     expect(await screen.findByTestId("pack-total")).toHaveTextContent("₹2,594.82")
-    expect(screen.getByTestId("pack-total-usd")).toHaveTextContent("PayPal $32.44")
-  })
-
-  it("leaves dollars out rather than guessing when the exchange rate is unknown", async () => {
-    mock()
-    vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-      billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false, paypal_inr_per_usd: 0,
-    } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText("₹2,199.00")).toBeInTheDocument()
-    expect(screen.queryByText(/PayPal \$/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/= \$1 today/)).not.toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/PayPal|\$\d/)
   })
 
   it("keeps the invoice name to one line once it is saved, and lets it be edited", async () => {
@@ -164,9 +123,8 @@ describe("PacksPanel", () => {
   it("does not confirm anything when the buyer closes the payment window", async () => {
     mock()
     vi.mocked(api.apiCreatePackPurchase).mockResolvedValue({
-      purchase_id: "p2", provider: "razorpay", order_id: "order_2", key_id: "k", client_id: null, approve_url: null, items: ["call"],
+      purchase_id: "p2", provider: "razorpay", order_id: "order_2", key_id: "k", items: ["call"],
       bundle: false, list_price_paise: 1, discount_paise: 0, price_paise: 1, gst_paise: 0, amount_paise: 1, currency: "INR",
-      paypal_amount: null, paypal_currency: null,
     })
     vi.mocked(razorpay.openOrderCheckout).mockResolvedValue(null)
     const user = userEvent.setup()

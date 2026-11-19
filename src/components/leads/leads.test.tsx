@@ -139,9 +139,9 @@ describe("LeadDetail", () => {
   })
 
   it("shows the last problem and handles a lead that failed to load", async () => {
-    vi.mocked(api.apiGetWidgetLead).mockResolvedValue(lead({ call_status: "failed", last_call_error: "Twilio could not reach it" }))
+    vi.mocked(api.apiGetWidgetLead).mockResolvedValue(lead({ call_status: "failed", last_call_error: "Exotel could not reach it" }))
     const { unmount } = renderWithQuery(<LeadDetail id="l1" onClose={() => {}} />)
-    expect(await screen.findByText("Twilio could not reach it")).toBeInTheDocument()
+    expect(await screen.findByText("Exotel could not reach it")).toBeInTheDocument()
     unmount()
 
     vi.mocked(api.apiGetWidgetLead).mockRejectedValue(new Error("boom"))

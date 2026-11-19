@@ -56,7 +56,7 @@ export function homeJsonLd(plans: PlanFact[], faqs: FaqGroup[]) {
         email: SUPPORT_EMAIL,
         contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, areaServed: "IN" }],
         sameAs: SAME_AS,
-        knowsAbout: ["AI receptionist", "WhatsApp", "Indian languages", "Exotel", "Twilio"],
+        knowsAbout: ["AI receptionist", "WhatsApp", "Indian languages", "Exotel"],
       },
       {
         "@type": "WebSite",
@@ -83,7 +83,7 @@ export function homeJsonLd(plans: PlanFact[], faqs: FaqGroup[]) {
           "Books and reschedules appointments",
           "Calls people back when they ask",
           "Hands over to your team with a full transcript",
-          "Works with Twilio and Exotel numbers",
+          "Works with your Exotel number",
         ],
         offers: plans.map((p) => ({
           "@type": "Offer",

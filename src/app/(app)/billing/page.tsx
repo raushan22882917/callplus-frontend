@@ -2,7 +2,7 @@
 
 import { getApiErrorMessage } from "@/lib/api/client";
 import type { ApiErrorLike } from "@/lib/api/client";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   apiGetBillingSubscription,
@@ -14,7 +14,6 @@ import {
 import { useEntitlements } from "@/components/billing/plan-usage";
 import { InvoiceList } from "@/components/billing/invoice-list";
 import { SupportCard } from "@/components/billing/support-card";
-import { PayPalReturn } from "@/components/billing/paypal-return";
 import { PacksPanel } from "@/components/billing/packs-panel";
 import { WalletPanel } from "@/components/billing/wallet-panel";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -194,9 +193,6 @@ export default function BillingPage() {
 
   return (
     <div>
-      <Suspense fallback={null}>
-        <PayPalReturn />
-      </Suspense>
       <PageHeader
         title="Billing"
         description="Choose your packs, pay securely, and keep every GST invoice in one place."

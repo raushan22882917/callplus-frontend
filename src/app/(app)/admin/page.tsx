@@ -25,7 +25,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SetupStatusPanel } from "@/components/admin/setup-status-panel"
-import { WebhookSyncPanel } from "@/components/admin/webhook-sync-panel"
 import { PlanDialog } from "@/components/admin/plan-dialog"
 
 function money(v: number, c: string) {
@@ -302,8 +301,6 @@ export default function AdminPage() {
           )}
         </CardContent>
       </Card>
-
-      <WebhookSyncPanel />
 
       <TenantDetailDialog tenantId={detailId} onClose={() => setDetailId(null)} />
       <PlanDialog tenant={planFor} onClose={() => setPlanFor(null)} />

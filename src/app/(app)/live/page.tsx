@@ -5,15 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import { apiGetCalls, apiGetCallTranscript } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Radio, Headphones, PhoneForwarded, PhoneIncoming, PhoneOutgoing } from "lucide-react"
+import { Radio, PhoneIncoming, PhoneOutgoing } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { StatusDot } from "@/components/ui/badge"
 
 import { PageTitle } from "@/components/app/page-header"
-// Near-real-time view built on existing endpoints (polling). True live audio
-// listen-in / takeover needs a backend stream; those buttons stay disabled
-// until docs/backend-requirements.md section 3 is implemented.
+// Near-real-time view built on existing endpoints (polling).
 const POLL_MS = 3000;
 
 function elapsed(startedAt: string | null): string {
@@ -126,14 +123,6 @@ export default function LiveCallsPage() {
               ) : (
                 <p className="mt-0.5 text-[12px] text-muted-foreground">The turns appear here as the call is spoken.</p>
               )}
-            </div>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" disabled title="Needs a backend audio stream">
-                <Headphones className="h-3.5 w-3.5" /> Listen in
-              </Button>
-              <Button size="sm" variant="outline" disabled title="Needs backend takeover support">
-                <PhoneForwarded className="h-3.5 w-3.5" /> Take over
-              </Button>
             </div>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto p-5">

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Mic, AudioLines, Brain } from "lucide-react";
+import { Mic, Brain } from "lucide-react";
 import { IntegrationCard } from "@/components/integrations/hub/integration-card";
 import type { HealthResult } from "@/lib/api/connection-health";
 import type { HubStatus } from "@/lib/integrations-hub";
@@ -11,7 +11,6 @@ import { getApiErrorMessage } from "@/lib/api/client";
 import type { ApiErrorLike } from "@/lib/api/client";
 import {
   apiConnectDeepgram,
-  apiConnectElevenLabs,
   apiConnectLlm,
   apiDeleteIntegration,
   apiGetProviders,
@@ -23,19 +22,17 @@ import { Label } from "@/components/ui/label";
 import { ModeSwitch } from "@/components/integrations/mode-switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-type Which = "deepgram" | "elevenlabs" | "llm" | null;
+type Which = "deepgram" | "llm" | null;
 
 /**
- * Bring your own providers for customers outside India. Sarvam covers India; for other countries a workspace
- * connects Deepgram (hears callers in dozens of languages), ElevenLabs (speaks in thousands of voices) and any
- * OpenAI-compatible model (writes the replies). The workspace pays those providers directly, with its own keys.
+ * Bring-your-own providers beside Sarvam: Deepgram (hears callers) and any OpenAI-compatible model (writes the
+ * replies). The workspace pays those providers directly, with its own keys. Agents always speak with Sarvam.
  */
 export function WorldProviders({ only, statusOf: hubStatusOf, verificationOf }: { only?: Exclude<Which, null>; statusOf?: (id: string) => HubStatus; verificationOf?: (id: string) => HealthResult | undefined } = {}) {
   const queryClient = useQueryClient();
   const { currentTenant } = useAuthStore();
   const [open, setOpen] = useState<Which>(null);
   const [key, setKey] = useState("");
-  const [elModel, setElModel] = useState("");
   const [preset, setPreset] = useState("openai");
   const [llmModel, setLlmModel] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
@@ -60,10 +57,9 @@ export function WorldProviders({ only, statusOf: hubStatusOf, verificationOf }: 
     toast.error(title, { description: getApiErrorMessage(err, "Please check the key and try again.") });
 
   const connectDeepgram = useMutation({ mutationFn: apiConnectDeepgram, onSuccess: () => done("Deepgram connected"), onError: failed("Could not connect Deepgram") });
-  const connectEleven = useMutation({ mutationFn: apiConnectElevenLabs, onSuccess: () => done("ElevenLabs connected"), onError: failed("Could not connect ElevenLabs") });
   const connectLlm = useMutation({ mutationFn: apiConnectLlm, onSuccess: () => done("Language model connected"), onError: failed("Could not connect the language model") });
   const disconnect = useMutation({
-    mutationFn: (p: "deepgram" | "elevenlabs" | "llm") => apiDeleteIntegration(p),
+    mutationFn: (p: "deepgram" | "llm") => apiDeleteIntegration(p),
     onSuccess: () => done("Disconnected"),
     onError: failed("Could not disconnect"),
   });
@@ -75,18 +71,10 @@ export function WorldProviders({ only, statusOf: hubStatusOf, verificationOf }: 
     {
       id: "deepgram" as const,
       title: "Deepgram",
-      tag: "Hears callers worldwide",
+      tag: "Hears callers, with your own key",
       Icon: Mic,
       on: stateOf("deepgram")?.own_connected ?? false,
-      text: "Understands callers in more than 30 languages, with accents and mixed speech. Use it for agents that serve customers outside India.",
-    },
-    {
-      id: "elevenlabs" as const,
-      title: "ElevenLabs",
-      tag: "Natural voices, 30+ languages",
-      Icon: AudioLines,
-      on: stateOf("elevenlabs")?.own_connected ?? false,
-      text: "Speaks in thousands of lifelike voices, including your own cloned voice. Pick it for an agent, then choose its voice.",
+      text: "Understands callers with accents and mixed speech. Pick it for an agent under \"Hears callers with\"; the agent still speaks with Sarvam.",
     },
     {
       id: "llm" as const,
@@ -98,7 +86,7 @@ export function WorldProviders({ only, statusOf: hubStatusOf, verificationOf }: 
     },
   ];
 
-  const TINT = { deepgram: "bg-emerald-100 text-emerald-700", elevenlabs: "bg-amber-100 text-amber-700", llm: "bg-indigo-100 text-indigo-700" } as const
+  const TINT = { deepgram: "bg-emerald-100 text-emerald-700", llm: "bg-indigo-100 text-indigo-700" } as const
   const shown = only ? cards.filter((c) => c.id === only) : cards
 
   return (
@@ -151,33 +139,6 @@ export function WorldProviders({ only, statusOf: hubStatusOf, verificationOf }: 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(null)} className="text-xs">Cancel</Button>
               <Button type="submit" disabled={connectDeepgram.isPending} className="bg-primary text-xs text-white hover:bg-primary/85">{connectDeepgram.isPending ? "Checking…" : "Save key"}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* ElevenLabs */}
-      <Dialog open={open === "elevenlabs"} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="sm:max-w-md">
-          <form onSubmit={(e) => { e.preventDefault(); connectEleven.mutate({ api_key: key.trim(), model: elModel.trim() || undefined }); }}>
-            <DialogHeader>
-              <DialogTitle>Connect ElevenLabs</DialogTitle>
-              <DialogDescription className="text-xs">Paste an API key from your ElevenLabs account. It needs text-to-speech access; permission to list voices is optional.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-stone-700">API key *</Label>
-                <Input type="password" value={key} onChange={(e) => setKey(e.target.value)} className="font-mono text-xs" required />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs text-stone-700">Model (optional)</Label>
-                <Input value={elModel} onChange={(e) => setElModel(e.target.value)} placeholder="eleven_flash_v2_5" className="font-mono text-xs" />
-                <p className="text-[11px] text-stone-500">Flash is the fastest, which suits a live call. Leave empty to use it.</p>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(null)} className="text-xs">Cancel</Button>
-              <Button type="submit" disabled={connectEleven.isPending} className="bg-primary text-xs text-white hover:bg-primary/85">{connectEleven.isPending ? "Checking…" : "Save key"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

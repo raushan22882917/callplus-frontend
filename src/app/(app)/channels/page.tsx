@@ -64,19 +64,20 @@ export default function ChannelsPage() {
     onError: (err) => toast.error("Could not assign the agent", { description: getApiErrorMessage(err) }),
   });
 
-  const channels = settingsQuery.data ?? [];
+  // Voicemail recording was removed; an old voicemail row from the API is not shown.
+  const channels = (settingsQuery.data ?? []).filter((c) => c.channel !== "voicemail");
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
-          <PageTitle title="Channels" description={<>Connect SMS, email, website chat, web forms and voicemail. WhatsApp and voice are configured on their own pages.</>} />
+          <PageTitle title="Channels" description={<>Connect SMS, email, website chat and web forms. WhatsApp and voice are configured on their own pages.</>} />
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline" size="sm" className="text-xs">
             <Link href="/channels/missed">
               <PhoneMissed className="mr-1.5 h-3.5 w-3.5" />
-              Missed calls and voicemail
+              Missed calls
             </Link>
           </Button>
           <Button asChild size="sm" className="text-xs">

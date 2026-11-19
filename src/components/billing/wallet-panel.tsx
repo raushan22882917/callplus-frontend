@@ -3,10 +3,8 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, FileText, Wallet } from "lucide-react"
-import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 import {
-  apiCaptureTopup,
   apiCreateTopup,
   apiGetTopupInvoice,
   apiGetWallet,
@@ -22,8 +20,7 @@ import {
 import { getApiErrorMessage } from "@/lib/api/client"
 import { openOrderCheckout } from "@/lib/razorpay"
 import { useAuthStore } from "@/lib/stores/auth-store"
-import { formatDate, formatMoney, formatUsdFromPaise } from "@/lib/utils"
-import { PayPalCheckoutButton } from "@/components/billing/paypal-button"
+import { formatDate, formatMoney } from "@/lib/utils"
 import { PaymentChoice } from "@/components/billing/payment-choice"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -135,7 +132,6 @@ export function WalletPanel() {
   const [amount, setAmount] = useState(1000)
   const [invoiceName, setInvoiceName] = useState<string | null>(null)
   const [editingProfile, setEditingProfile] = useState(false)
-  const [paypalOrder, setPaypalOrder] = useState<{ topupId: string; approveUrl: string; usd: string } | null>(null)
   const savedName = wallet.data?.billing_profile.billing_name ?? ""
   const nameShown = invoiceName ?? savedName
   const refresh = () => {
@@ -174,35 +170,6 @@ export function WalletPanel() {
     onError: (e) => toast.error("Top-up failed", { description: getApiErrorMessage(e) }),
   })
 
-  const payPal = useMutation({
-    mutationFn: async () => {
-      await ensureName()
-      const order = await apiCreateTopup(amount, "paypal")
-      if (!order.approve_url) throw new Error("PayPal did not open a payment page")
-      return order
-    },
-    onSuccess: (order) => {
-      const usd = order.paypal_amount ? `$${order.paypal_amount}` : ""
-      setPaypalOrder({
-        topupId: order.topup_id,
-        approveUrl: order.approve_url!,
-        usd,
-      })
-      window.location.assign(order.approve_url!)
-    },
-    onError: (e) => toast.error("PayPal top-up failed", { description: getApiErrorMessage(e) }),
-  })
-
-  const confirmPayPal = useMutation({
-    mutationFn: () => apiCaptureTopup(paypalOrder!.topupId),
-    onSuccess: (result) => {
-      toast.success("Wallet topped up", { description: `Balance ${formatMoney(result.balance_paise)}` })
-      setPaypalOrder(null)
-      refresh()
-    },
-    onError: (e) => toast.error("PayPal payment was not captured", { description: getApiErrorMessage(e) }),
-  })
-
   const openInvoice = async (id: string) => {
     try {
       const html = await apiGetTopupInvoice(id)
@@ -224,8 +191,6 @@ export function WalletPanel() {
   const tier = rateFor(w.rate_table, valid ? amount : w.min_topup_paise / 100)
   const gst = valid ? gstOn(amount, w.gst_percent) : 0
   const payable = valid ? amount * 100 + gst : 0
-  const dollarRate = w.paypal_inr_per_usd ?? 0
-  const paypalDollars = payable > 0 && dollarRate > 0 ? formatUsdFromPaise(payable, dollarRate) : ""
   const nameReady = nameShown.trim().length >= 2
 
   return (
@@ -341,31 +306,14 @@ export function WalletPanel() {
               ) : null}
               <div id="wallet-pay" className="mt-4">
                 <PaymentChoice
-                  paypalEnabled={!!w.paypal_enabled}
-                  dollars={paypalDollars}
                   disabled={!valid || !nameReady}
                   razorpayPending={topUp.isPending}
-                  paypalPending={payPal.isPending}
                   onRazorpay={() => topUp.mutate()}
-                  onPaypal={() => payPal.mutate()}
                   razorpayLabel={valid ? `Pay ${formatMoney(payable)} with UPI or card` : "Pay"}
                 />
               </div>
             </div>
           </div>
-          {paypalOrder && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3 text-sm">
-              <p className="text-muted-foreground">
-                PayPal should have opened{paypalOrder.usd ? ` for ${paypalOrder.usd}` : ""}.
-                If the credits are missing after you approved it, add them here.
-              </p>
-              <PayPalCheckoutButton dollars={paypalOrder.usd} onClick={() => window.open(paypalOrder.approveUrl, "_blank", "noopener,noreferrer")} className="w-auto px-6" />
-              <Button type="button" size="sm" onClick={() => confirmPayPal.mutate()} disabled={confirmPayPal.isPending}>
-                {confirmPayPal.isPending && <Spinner className="mr-2 h-4 w-4 animate-spin" />}
-                I paid — add the credits
-              </Button>
-            </div>
-          )}
         </>
       )}
 
@@ -398,11 +346,11 @@ export function WalletPanel() {
           </table>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          India phone rates fall as you add more credit. A browser call, your own Exotel number, messages, and calls outside India stay on the list below.
+          India phone rates fall as you add more credit. A browser call, your own Exotel number and messages stay on the list below.
         </p>
         {w.price_card && (
           <div className="mt-4 space-y-3">
-            <h3 className="text-sm font-medium">Credits, India and everywhere else</h3>
+            <h3 className="text-sm font-medium">Credits for each service</h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <p className="mb-1 text-xs font-medium text-muted-foreground">India</p>
@@ -422,11 +370,11 @@ export function WalletPanel() {
                 </ul>
               </div>
               <p className="text-xs text-muted-foreground">
-                Calls outside India are {creditsOf(w.price_card.international[0]?.paise ?? (w.own_line_paise ?? 250) + 1500)} credits a minute, for every country. A browser call or your own Exotel number stays at {creditsOf(w.own_line_paise ?? 250)} credits a minute. If the agent uses your own speech account, the voice part is not charged.
+                A browser call or your own Exotel number is {creditsOf(w.own_line_paise ?? 250)} credits a minute. If the agent uses your own speech account, the voice part is not charged.
               </p>
             </div>
             <CreditEstimate
-              rows={[...w.price_card.india, ...w.price_card.international, ...w.price_card.messages]}
+              rows={[...w.price_card.india, ...w.price_card.messages]}
               balancePaise={w.balance_paise}
             />
           </div>
@@ -446,7 +394,6 @@ export function WalletPanel() {
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
                   {formatDate(t.paid_at)} · {formatMoney(t.amount_paise)} credit · paid {formatMoney(t.total_paise)}
-                  {t.charged_cents ? ` (PayPal ${formatMoney(t.charged_cents, "USD")})` : ""}
                 </span>
                 <Button size="sm" variant="ghost" onClick={() => openInvoice(t.id)} aria-label={`Open invoice ${t.invoice_number ?? ""}`}>
                   <FileText className="mr-1.5 h-3.5 w-3.5" /> {t.invoice_number}

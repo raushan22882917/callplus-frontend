@@ -1,4 +1,4 @@
-// Browser side of a Flow Studio "Test Audio" call. Speaks the Twilio Media Streams
+// Browser side of a Flow Studio "Test Audio" call. Speaks the media stream protocol
 // protocol to the realtime gateway (/ws/browser-test), so the call runs through the
 // exact phone pipeline: Sarvam STT, the agent's real voice (TTS), barge-in and
 // silence handling. Audio is 8 kHz mu-law in 20 ms frames, like a phone line.
@@ -96,7 +96,7 @@ export class BrowserVoiceCall {
       if (!this.closed) this.onEvent({ type: "closed" });
       this.stop();
     };
-    // Same opening message Twilio sends; the gateway takes the session from the URL.
+    // Same opening message a phone carrier sends in the media stream protocol; the gateway takes the session from the URL.
     this.send({ event: "start", start: { streamSid: `MZbrowser${Date.now()}`, customParameters: {}, mediaFormat: { encoding: "audio/x-mulaw", sampleRate: RATE, channels: 1 } } });
   }
 
@@ -154,7 +154,7 @@ export class BrowserVoiceCall {
     }
     if (m.event === "media" && m.media) this.play(fromB64(m.media.payload));
     else if (m.event === "mark" && m.mark) {
-      // Twilio acks a mark once everything sent before it has played.
+      // The media stream protocol acks a mark once everything sent before it has played.
       const name = m.mark.name;
       const wait = Math.max(0, (this.playhead - (this.ctx?.currentTime || 0)) * 1000);
       setTimeout(() => this.send({ event: "mark", mark: { name } }), wait);

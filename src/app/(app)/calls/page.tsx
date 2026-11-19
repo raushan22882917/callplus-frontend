@@ -101,14 +101,14 @@ export default function CallsPage() {
       toast.error("The call could not start", {
         description: message,
         // The usual cause is a carrier that is not set up: take them straight to the fix.
-        action: /Twilio|Exotel/i.test(message) ? { label: "Fix this", onClick: () => router.push("/integrations") } : undefined,
+        action: /Exotel/i.test(message) ? { label: "Fix this", onClick: () => router.push("/integrations") } : undefined,
       });
     },
   });
 
   const openDialer = (prefill?: string) => {
     if (phoneNumbersQuery.data?.length && !fromNumber) {
-      // Prefer an Indian carrier (Exotel) number: it does not depend on a Twilio account.
+      // Calls go out from the business's Exotel number.
       const preferred = phoneNumbersQuery.data.find((pn) => pn.provider === "exotel") ?? phoneNumbersQuery.data[0];
       setFromNumber(preferred.e164_number);
     }
@@ -447,7 +447,7 @@ Please analyze this call session based on the telemetry above, and suggest stand
                 </label>
                 {phoneNumbersQuery.data?.length && !phoneNumbersQuery.data.some((pn) => pn.provider === "exotel") ? (
                   <p className="text-[11px] leading-snug text-stone-500">
-                    Calling from a Twilio number needs an active Twilio account. To call from an Indian number, connect Exotel and add your number under{" "}
+                    Calls go out from your Exotel number. Connect Exotel and add your number under{" "}
                     <Link href="/phone-numbers" className="underline">Phone numbers</Link>.
                   </p>
                 ) : null}
@@ -462,7 +462,7 @@ Please analyze this call session based on the telemetry above, and suggest stand
                     {phoneNumbersQuery.data.map((pn) => (
                       <option key={pn.id} value={pn.e164_number}>
                         {pn.e164_number}
-                        {pn.provider === "exotel" ? " · Exotel" : pn.provider === "twilio" ? " · Twilio" : ""}
+                        {pn.provider === "exotel" ? " · Exotel" : ""}
                       </option>
                     ))}
                   </select>

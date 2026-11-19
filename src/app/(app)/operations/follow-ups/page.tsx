@@ -234,7 +234,7 @@ export default function FollowUpsPage() {
             <DialogHeader>
               <DialogTitle>Schedule follow-up</DialogTitle>
               <DialogDescription className="text-xs">
-                SMS needs Twilio and email needs a mailbox or provider connected; otherwise it is marked failed with the reason.
+                SMS needs an SMS provider and email needs a mailbox or provider connected; otherwise it is marked failed with the reason.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">

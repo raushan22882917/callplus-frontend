@@ -9,7 +9,7 @@ import { InvoiceList } from "./invoice-list"
 
 vi.mock("@/lib/api/endpoints", async (orig) => {
   const real = await orig<typeof import("@/lib/api/endpoints")>()
-  return { ...real, apiGetBillingInvoices: vi.fn(), apiCheckoutInvoice: vi.fn(), apiConfirmInvoice: vi.fn(), apiConfirmInvoicePayPal: vi.fn() }
+  return { ...real, apiGetBillingInvoices: vi.fn(), apiCheckoutInvoice: vi.fn(), apiConfirmInvoice: vi.fn() }
 })
 vi.mock("@/lib/api/packs", async (orig) => {
   const real = await orig<typeof import("@/lib/api/packs")>()
@@ -17,7 +17,7 @@ vi.mock("@/lib/api/packs", async (orig) => {
 })
 vi.mock("@/lib/api/wallet", async (orig) => {
   const real = await orig<typeof import("@/lib/api/wallet")>()
-  return { ...real, apiListWalletTopups: vi.fn(), apiGetTopupInvoice: vi.fn(), apiGetWallet: vi.fn() }
+  return { ...real, apiListWalletTopups: vi.fn(), apiGetTopupInvoice: vi.fn() }
 })
 vi.mock("@/lib/razorpay", () => ({ openOrderCheckout: vi.fn() }))
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -31,7 +31,6 @@ function mock({ purchases = [purchase()], topups = [] as wallet.WalletTopup[], i
   vi.mocked(packs.apiListPackPurchases).mockResolvedValue(purchases)
   vi.mocked(wallet.apiListWalletTopups).mockResolvedValue(topups)
   vi.mocked(endpoints.apiGetBillingInvoices).mockResolvedValue(invoices)
-  vi.mocked(wallet.apiGetWallet).mockResolvedValue({ paypal_inr_per_usd: 94 } as never)
 }
 
 beforeEach(() => {
@@ -76,7 +75,7 @@ describe("InvoiceList", () => {
     })
     renderWithQuery(<InvoiceList />)
     expect(await screen.findByRole("button", { name: /Pay ₹999.00 with Razorpay/ })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /Pay with PayPal/ })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /PayPal/ })).not.toBeInTheDocument()
   })
 
   it("opens the invoice in a new window", async () => {

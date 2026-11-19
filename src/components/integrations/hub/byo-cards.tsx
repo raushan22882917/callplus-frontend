@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { ExternalLink, Phone, Sparkles } from "lucide-react"
+import { ExternalLink, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ModeSwitch } from "@/components/integrations/mode-switch"
 import { IntegrationCard } from "@/components/integrations/hub/integration-card"
-import { apiConnectSarvam, apiConnectTwilio, apiDeleteIntegration } from "@/lib/api/endpoints"
+import { apiConnectSarvam, apiDeleteIntegration } from "@/lib/api/endpoints"
 import { getApiErrorMessage } from "@/lib/api/client"
 import type { ApiErrorLike } from "@/lib/api/client"
 import type { Integration, ProviderModeState } from "@/lib/types/api"
@@ -22,90 +22,6 @@ const HelpLink = ({ href, children }: { href: string; children: React.ReactNode 
     {children} <ExternalLink className="h-3 w-3" aria-hidden />
   </a>
 )
-
-/** Twilio, with your own account: phone numbers, outbound dialling and recordings. */
-export function TwilioCard({ integration, status, verification, canManage }: { integration?: Integration; status: HubStatus; verification?: HealthResult; canManage: boolean }) {
-  const qc = useQueryClient()
-  const [open, setOpen] = useState(false)
-  const [sid, setSid] = useState("")
-  const [token, setToken] = useState("")
-  const refresh = () => {
-    qc.invalidateQueries({ queryKey: ["integrations"] })
-    qc.invalidateQueries({ queryKey: ["connection-health"] })
-  }
-  const connect = useMutation({
-    mutationFn: apiConnectTwilio,
-    onSuccess: () => {
-      toast.success("Twilio linked")
-      refresh()
-      setOpen(false)
-      setSid("")
-      setToken("")
-    },
-    onError: (err: ApiErrorLike) => toast.error("Could not connect Twilio", { description: getApiErrorMessage(err, "Those Twilio details didn't work. Please check and try again.") }),
-  })
-  const disconnect = useMutation({
-    mutationFn: () => apiDeleteIntegration("twilio"),
-    onSuccess: () => {
-      toast.success("Twilio disconnected")
-      refresh()
-    },
-    onError: (err: ApiErrorLike) => toast.error("Could not disconnect", { description: getApiErrorMessage(err) }),
-  })
-  return (
-    <>
-      <IntegrationCard
-        id="twilio"
-        icon={Phone}
-        tint="bg-red-100 text-red-700"
-        name="Twilio"
-        tag="Phone numbers and SIP"
-        status={status}
-        verification={verification}
-        note="Your Twilio account, your Twilio bill."
-        actions={
-          !canManage ? null : integration ? (
-            <Button variant="outline" size="sm" className="border-red-200 text-xs text-red-600 hover:bg-red-50" disabled={disconnect.isPending} onClick={() => confirm("Disconnect Twilio? Calls placed through your own Twilio account will stop.") && disconnect.mutate()}>
-              Disconnect
-            </Button>
-          ) : (
-            <Button size="sm" className="text-xs" onClick={() => setOpen(true)}>
-              Connect Twilio
-            </Button>
-          )
-        }
-      >
-        <p>Use your own Twilio account for high-volume outbound calling, numbers you already own, and call recordings.</p>
-        <HelpLink href="https://console.twilio.com/">Find your SID and token in the Twilio Console</HelpLink>
-      </IntegrationCard>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <form onSubmit={(e) => { e.preventDefault(); connect.mutate({ account_sid: sid.trim(), auth_token: token.trim() }) }}>
-            <DialogHeader>
-              <DialogTitle>Connect Twilio</DialogTitle>
-              <DialogDescription className="text-xs">Open the Twilio Console home page. The Account SID and Auth Token are in the box called Account Info. We check them before saving.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="tw-sid" className="text-xs">Account SID *</Label>
-                <Input id="tw-sid" placeholder="AC..." value={sid} onChange={(e) => setSid(e.target.value)} className="font-mono text-xs" required />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="tw-token" className="text-xs">Auth Token *</Label>
-                <Input id="tw-token" type="password" value={token} onChange={(e) => setToken(e.target.value)} className="font-mono text-xs" required />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" className="text-xs" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" className="text-xs" disabled={connect.isPending}>{connect.isPending ? "Checking..." : "Save"}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </>
-  )
-}
 
 /** Sarvam: included in the plan, or your own key. */
 export function SarvamCard({ integration, mode, status, verification, canManage }: { integration?: Integration; mode?: ProviderModeState; status: HubStatus; verification?: HealthResult; canManage: boolean }) {
