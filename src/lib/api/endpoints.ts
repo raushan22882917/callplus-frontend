@@ -34,8 +34,6 @@ import {
   CampaignPlan,
   CampaignPlanReply,
   Integration,
-  ProviderCatalogue,
-  ProviderModeState,
   VoiceClone,
   VoiceCloneScript,
   AnalyticsOverview,
@@ -709,21 +707,6 @@ export async function apiConnectEmailSender(data: {
   return res.data
 }
 
-export async function apiConnectSarvam(data: { api_key: string }): Promise<Integration> {
-  const res = await apiClient.post<Integration>("/integrations/sarvam", data)
-  return res.data
-}
-
-export async function apiGetProviders(): Promise<ProviderCatalogue> {
-  const res = await apiClient.get<ProviderCatalogue>("/integrations/providers")
-  return res.data
-}
-
-export async function apiSetProviderMode(provider: string, mode: "own" | "managed" | null): Promise<ProviderModeState[]> {
-  const res = await apiClient.put<ProviderModeState[]>("/integrations/modes", { provider, mode })
-  return res.data
-}
-
 export async function apiGetVoiceCloneScript(): Promise<VoiceCloneScript> {
   const res = await apiClient.get<VoiceCloneScript>("/voice-clones/script", { params: { provider: "sarvam" } })
   return res.data
@@ -748,16 +731,6 @@ export async function apiPreviewVoiceClone(id: string, text?: string): Promise<B
 
 export async function apiDeleteVoiceClone(id: string): Promise<void> {
   await apiClient.delete(`/voice-clones/${id}`)
-}
-
-export async function apiConnectDeepgram(data: { api_key: string }): Promise<Integration> {
-  const res = await apiClient.post<Integration>("/integrations/deepgram", data)
-  return res.data
-}
-
-export async function apiConnectLlm(data: { preset: string; api_key: string; model?: string; base_url?: string }): Promise<Integration> {
-  const res = await apiClient.post<Integration>("/integrations/llm", data)
-  return res.data
 }
 
 /** What every workspace gets without connecting anything (the platform's Sarvam AI key). */
@@ -794,7 +767,7 @@ export async function apiNewExotelAddress(): Promise<ExotelSetup> {
   return res.data
 }
 
-export async function apiDeleteIntegration(provider: "sarvam" | "exotel" | "deepgram" | "llm" | "email_sender"): Promise<void> {
+export async function apiDeleteIntegration(provider: "exotel" | "email_sender"): Promise<void> {
   await apiClient.delete(`/integrations/${provider}`)
 }
 

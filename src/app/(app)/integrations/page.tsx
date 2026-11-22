@@ -7,7 +7,6 @@ import { PageTitle } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ExotelConnect } from "@/components/integrations/exotel-connect"
-import { WorldProviders } from "@/components/integrations/world-providers"
 import { SarvamCard } from "@/components/integrations/hub/byo-cards"
 import { IntegrationCard, timeAgo } from "@/components/integrations/hub/integration-card"
 import { EmailSenderCard } from "@/components/integrations/hub/email-sender-card"
@@ -72,12 +71,9 @@ export default function IntegrationsPage() {
       case "exotel":
         return <ExotelConnect key={id} integration={hub.integrations.find((i) => i.provider === "exotel")} status={entry.status} verification={hub.healthOf(id)} />
       case "sarvam":
-        return <SarvamCard key={id} integration={hub.integrations.find((i) => i.provider === "sarvam")} mode={hub.modeOf("sarvam")} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
+        return <SarvamCard key={id} status={entry.status} verification={hub.healthOf(id)} />
       case "email_sender":
         return <EmailSenderCard key={id} integration={hub.integrations.find((i) => i.provider === "email_sender")} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
-      case "deepgram":
-      case "llm":
-        return <WorldProviders key={id} only={id} statusOf={hub.statusOf} verificationOf={hub.healthOf} />
       case "whatsapp":
         return <WhatsAppCard key={id} accounts={hub.whatsappAccounts} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
       case "api":

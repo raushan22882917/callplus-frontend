@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SetupStatusPanel } from "@/components/admin/setup-status-panel"
 import { PlanDialog } from "@/components/admin/plan-dialog"
+import { PhoneNumbersPanel } from "@/components/admin/phone-numbers-panel"
 
 function money(v: number, c: string) {
   try {
@@ -223,7 +224,7 @@ export default function AdminPage() {
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
           <Activity className="h-6 w-6" /> Platform admin
         </h1>
-        <p className="text-sm text-muted-foreground">All workspaces, their usage this month, and system health. Actions here are audit-logged.</p>
+        <p className="text-sm text-muted-foreground">All workspaces, their usage this month, CallPlus phone numbers and system health. Actions here are audit-logged.</p>
       </div>
 
       <HealthPanel />
@@ -301,6 +302,8 @@ export default function AdminPage() {
           )}
         </CardContent>
       </Card>
+
+      <PhoneNumbersPanel />
 
       <TenantDetailDialog tenantId={detailId} onClose={() => setDetailId(null)} />
       <PlanDialog tenant={planFor} onClose={() => setPlanFor(null)} />

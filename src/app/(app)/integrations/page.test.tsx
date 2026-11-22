@@ -20,7 +20,7 @@ vi.mock("@/lib/api/endpoints", async (orig) => {
   const real = await orig<typeof import("@/lib/api/endpoints")>()
   return {
     ...real,
-    apiGetIntegrations: vi.fn(), apiGetProviders: vi.fn(), apiGetWhatsAppAccounts: vi.fn(),
+    apiGetIntegrations: vi.fn(), apiGetWhatsAppAccounts: vi.fn(),
     apiGetExotelNumbers: vi.fn(), apiConnectEmailSender: vi.fn(), apiDeleteIntegration: vi.fn(),
   }
 })
@@ -35,11 +35,10 @@ const provider = (over: Partial<OAuthProvider>): OAuthProvider => ({
 
 const ok = (id: string, over: Partial<HealthResult> = {}): HealthResult => ({ id, state: "working", message: "ok", checked_at: new Date().toISOString(), ...over })
 
-function mock({ providers = [provider({})], integrations = [] as unknown[], results = [] as HealthResult[], healthFails = false, modes = [] as unknown[] } = {}) {
+function mock({ providers = [provider({})], integrations = [] as unknown[], results = [] as HealthResult[], healthFails = false } = {}) {
   vi.mocked(oauth.apiOAuthProviders).mockResolvedValue(providers)
   vi.mocked(oauth.apiWhatsAppSignupConfig).mockResolvedValue({ configured: false, app_id: "", config_id: "", graph_api_version: "v21.0" })
   vi.mocked(endpoints.apiGetIntegrations).mockResolvedValue(integrations as Awaited<ReturnType<typeof endpoints.apiGetIntegrations>>)
-  vi.mocked(endpoints.apiGetProviders).mockResolvedValue({ modes, llm: { connected: false }, llm_presets: {} } as unknown as Awaited<ReturnType<typeof endpoints.apiGetProviders>>)
   vi.mocked(endpoints.apiGetWhatsAppAccounts).mockResolvedValue([])
   vi.mocked(endpoints.apiGetExotelNumbers).mockResolvedValue({ numbers: [] } as unknown as Awaited<ReturnType<typeof endpoints.apiGetExotelNumbers>>)
   if (healthFails) vi.mocked(health.apiGetConnectionHealth).mockRejectedValue(new Error("down"))
@@ -56,8 +55,12 @@ describe("IntegrationsPage", () => {
     mock({ providers: [provider({}), provider({ provider: "slack", label: "Slack", category: "Notifications", description: "Post alerts.", resources_kind: "channels" })] })
     renderWithQuery(<IntegrationsPage />)
     expect(await screen.findByRole("heading", { name: "Phone lines" })).toBeInTheDocument()
-    for (const name of ["Exotel (India)", "Sarvam AI", "Deepgram", "Your language model", "Email sending key", "WhatsApp Business", "Google Calendar", "Slack", "API and webhooks"]) {
+    for (const name of ["Exotel (India)", "Sarvam AI", "Email sending key", "WhatsApp Business", "Google Calendar", "Slack", "API and webhooks"]) {
       expect(await screen.findByRole("article", { name })).toBeInTheDocument()
+    }
+    // Speech is CallPlus's Sarvam only: no own-key providers are offered.
+    for (const name of ["Deepgram", "Your language model"]) {
+      expect(screen.queryByRole("article", { name })).not.toBeInTheDocument()
     }
   })
 
@@ -140,7 +143,7 @@ describe("IntegrationsPage", () => {
   })
 
   it("does not count a plan-included service as your own connection", async () => {
-    mock({ modes: [{ provider: "sarvam", using: "managed", own_connected: false, managed_available: true, preferred: null }] })
+    mock()
     renderWithQuery(<IntegrationsPage />)
     const sarvam = await screen.findByRole("article", { name: "Sarvam AI" })
     expect(within(sarvam).getByText("Included in your plan")).toBeInTheDocument()

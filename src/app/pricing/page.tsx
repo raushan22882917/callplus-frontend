@@ -111,9 +111,8 @@ export default function PricingPage() {
       <section className="mt-10 text-[15px] leading-relaxed text-zinc-700" aria-labelledby="notes">
         <h2 id="notes" className="text-xl font-semibold tracking-tight text-zinc-900">Good to know</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>If your own keys do the hearing, the speaking and the reply, you pay those providers directly and that call is not charged again. If any one of the three is still ours, the minute is charged.</li>
-          <li>Some premium speech or AI providers that CallPlus supplies use extra minutes, shown before you switch.</li>
-          <li>Phone numbers come from your own Exotel account. CallPlus does not sell them.</li>
+          <li>Every call hears and speaks with CallPlus&apos;s Sarvam, included in the minute. There are no speech keys to bring.</li>
+          <li>Phone numbers: on a paid plan, request one from CallPlus in the app, or connect your own Exotel account and add your own number.</li>
         </ul>
         <p className="mt-4">
           <Link href="/signup" className="rounded-lg bg-[#2b84ff] px-3 py-1.5 font-medium text-white hover:bg-[#1f6fe0]">Start free</Link>{" "}

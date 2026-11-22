@@ -12,7 +12,7 @@ export const FAQS: FaqGroup[] = [
     ["Can it call people back later?", "Yes. If someone says “call me in 5 minutes”, it calls at that time and tries again if nobody answers."],
   ] },
   { group: "Setup", items: [
-    ["Do we need to buy numbers from you?", "No. CallPlus does not sell numbers. Connect a number from your own Exotel account. Calls go through your business's Exotel number, and Exotel bills your Exotel account for the line."],
+    ["Where do we get a phone number?", "Either way works. On a paid plan you can request a number from CallPlus in the app, and CallPlus assigns you one from its own Exotel account. Or connect your own Exotel account and add your own number; Exotel then bills your Exotel account for the line."],
     ["How does it know our business?", "You upload your prices, timings and policies. It answers from them."],
     ["Does it work in Indian languages?", "It hears 22 Indian languages and English. It speaks English and 10 of them aloud. For the others, such as Nepali, Urdu and Assamese, it still understands the caller and answers with the nearest voice."],
   ] },

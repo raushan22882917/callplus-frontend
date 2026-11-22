@@ -24,7 +24,9 @@ describe("public answers", () => {
     expect(starter?.monthly).toBe(2999)
     expect(getAnswer("hindi-ai-voice-agent")?.direct).toContain("Hindi")
     expect(getAnswer("hindi-ai-voice-agent")?.direct).toContain("Urdu")
-    expect(getAnswer("connect-your-own-number")?.direct).toContain("does not")
+    // Both ways to get a number: request one from CallPlus, or connect your own Exotel account.
+    expect(getAnswer("connect-your-own-number")?.direct).toContain("Request a number")
+    expect(getAnswer("connect-your-own-number")?.direct).toContain("your own Exotel account")
   })
 
   it("gives answer engines the official site and every answer", () => {

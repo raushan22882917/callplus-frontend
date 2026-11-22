@@ -43,7 +43,6 @@ export default function AgentDetailsPage() {
   const [status, setStatus] = useState<"draft" | "active" | "disabled">("active");
   const [language, setLanguage] = useState(DEFAULT_SARVAM_LANGUAGE);
   const [voice, setVoice] = useState(DEFAULT_SARVAM_VOICE);
-  const [sttProvider, setSttProvider] = useState<"sarvam" | "deepgram">("sarvam");
   const [greeting, setGreeting] = useState("");
   const [systemPrompt, setSystemPrompt] = useState("");
   const [maxCallDuration, setMaxCallDuration] = useState(600);
@@ -58,10 +57,10 @@ export default function AgentDetailsPage() {
       setDescription(data.description || "");
       setStatus(data.status);
       setLanguage(data.language);
-      // Every agent speaks with Sarvam. One saved with another speech provider opens on a Sarvam voice.
+      // Every agent hears and speaks with CallPlus's Sarvam. One saved with another provider (for example
+      // Deepgram) opens on a Sarvam voice and is saved back as Sarvam.
       const otherSpeaker = !!data.tts_provider && data.tts_provider !== "sarvam";
       setVoice(otherSpeaker || !data.voice ? DEFAULT_SARVAM_VOICE : data.voice);
-      setSttProvider(data.stt_provider === "deepgram" ? "deepgram" : "sarvam");
       setGreeting(data.greeting || "");
       setSystemPrompt(data.system_prompt);
       setMaxCallDuration(data.max_call_duration_seconds);
@@ -114,7 +113,7 @@ export default function AgentDetailsPage() {
       status,
       language,
       voice,
-      stt_provider: sttProvider,
+      stt_provider: "sarvam",
       tts_provider: "sarvam",
       greeting: greeting || null,
       system_prompt: systemPrompt,
@@ -245,9 +244,7 @@ export default function AgentDetailsPage() {
                     />
 
                     <SpeechProviderFields
-                      stt={sttProvider}
                       voice={voice}
-                      onStt={setSttProvider}
                       onVoice={setVoice}
                       language={language}
                       onLanguage={setLanguage}

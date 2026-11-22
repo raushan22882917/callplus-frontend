@@ -55,7 +55,7 @@ export const helpGuides: Record<string, HelpGuide> = {
     title: "Calls",
     about: "All inbound and outbound calls with recordings, transcripts and summaries. You can also place a test call from here.",
     steps: [
-      { text: "To receive calls, add your Exotel number and pick the AI agent that answers it.", link: { label: "Phone numbers", href: "/phone-numbers" } },
+      { text: "To receive calls, request a number from CallPlus or add your own Exotel number, then pick the AI agent that answers it.", link: { label: "Phone numbers", href: "/phone-numbers" } },
       { text: "To call out, connect your Exotel account first. Calls go out from your Exotel number.", link: { label: "Integrations", href: "/integrations" } },
       { text: "Always write the phone number with the country code, like +919876543210." },
     ],
@@ -77,7 +77,7 @@ export const helpGuides: Record<string, HelpGuide> = {
     ],
     tips: [
       "Eleven languages are spoken aloud. The other twelve are still understood, and the phone uses the nearest voice.",
-      "CallPlus Sarvam is included: those minutes come out of your plan. Your own key means you pay Sarvam and CallPlus does not charge them.",
+      "Every agent hears and speaks with CallPlus's Sarvam. Those minutes come out of your plan or wallet; there is no key to add.",
     ],
   },
   "/guardrails": {
@@ -91,14 +91,21 @@ export const helpGuides: Record<string, HelpGuide> = {
   },
   "/phone-numbers": {
     title: "Phone numbers",
-    about: "The numbers your customers call. CallPlus works with your business's Exotel number (+91).",
+    about: "The numbers your customers call (+91). Request a number from CallPlus, or connect your own Exotel account and add your own number.",
     steps: [
-      { text: "India (easiest): open an Exotel account, complete its KYC and get a number (ExoPhone).", link: EXOTEL },
+      { text: "Easiest: press “Request a number” and add a note if you want a city or purpose. CallPlus assigns you a number from its own Exotel account and it appears here, marked “Provided by CallPlus”. Paid plans only." },
+      { text: "Or use your own: open an Exotel account, complete its KYC and get a number (ExoPhone).", link: EXOTEL },
       { text: "Connect Exotel under Integrations, copy the stream address it gives you, and paste it into a Voicebot step in your Exotel flow.", link: { label: "Integrations", href: "/integrations" } },
-      { text: "Come back here, press “Add Exotel number”, enter the number and pick the AI agent." },
+      { text: "Come back here, press “Add your own Exotel number”, enter the number and pick the AI agent." },
     ],
     credentials: exotelCreds,
-    tips: ["Write numbers with the country code, like +919876543210.", "Never type your Exotel details into any other website or send them in chat.", "Calls to an Exotel number can’t be transferred to a person yet; the AI can still take messages and create tickets."],
+    tips: [
+      "Your requests show here: Pending, Assigned (with the number), Declined (with CallPlus's note) or Cancelled. You can cancel a pending request.",
+      "“Give back” returns a CallPlus number. You may not get the same number again.",
+      "Write numbers with the country code, like +919876543210.",
+      "Never type your Exotel details into any other website or send them in chat.",
+      "Calls to an Exotel number can’t be transferred to a person yet; the AI can still take messages and create tickets.",
+    ],
   },
   "/integrations": {
     title: "Integrations",

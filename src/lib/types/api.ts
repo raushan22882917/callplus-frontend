@@ -187,7 +187,7 @@ export interface AIAgent {
   status: "draft" | "active" | "disabled"
   language: string
   voice: string | null
-  /** Who hears callers: Sarvam, or Deepgram on the workspace's own key. */
+  /** Who hears callers. Always "sarvam" now; older agents may still carry "deepgram" and are saved back as Sarvam. */
   stt_provider?: "sarvam" | "deepgram" | string
   /** Who speaks. Always "sarvam" now; an older agent may still carry another value, which is shown as Sarvam. */
   tts_provider?: "sarvam" | string
@@ -216,6 +216,8 @@ export interface PhoneNumber {
   provider: string
   ai_agent_id: string | null
   created_at: string
+  /** True when CallPlus provided the number from its own Exotel account (a super admin assigned it). */
+  platform_owned?: boolean
 }
 
 export interface BlockedCaller {

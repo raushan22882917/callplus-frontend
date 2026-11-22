@@ -76,7 +76,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "What CallPlus does not do",
         paragraphs: [
-          "CallPlus does not sell Indian mobile or landline numbers. A number is issued by Exotel after their KYC. CallPlus also does not claim to be a TRAI registrar. Commercial calling still needs the business's own consent and DLT registration.",
+          "CallPlus is not a telecom operator and does not claim to be a TRAI registrar. Numbers are issued by Exotel: a business can request one from CallPlus's own Exotel account, or connect its own Exotel account. Commercial calling still needs the business's own consent and DLT registration.",
           "Other companies use similar names. callplus.in sells its own voice product. callplusai.com is a SIP dialer. Neither of those is this product.",
         ],
       },
@@ -218,16 +218,14 @@ export const ANSWERS: Answer[] = [
   {
     slug: "your-own-sarvam-key",
     question: "Can we use our own Sarvam key, or CallPlus voice?",
-    description: "Use CallPlus voice and a plan or wallet minute is used. Use your own key for hearing, speaking, and the reply, and that call is not charged again.",
+    description: "CallPlus voice only. Every call hears and speaks with CallPlus's Sarvam account, and a plan or wallet minute is used.",
     direct:
-      "Both. If CallPlus supplies the Sarvam voice, the call uses one plan minute or one wallet minute per call minute. If the workspace's own key does the hearing, the speaking, and the reply, that call is not charged against the plan or the wallet again.",
+      "Every call uses CallPlus's own Sarvam account to hear and speak, so there is no key to bring. The call uses one plan minute or one wallet minute per call minute.",
     sections: [
       {
-        heading: "The two prices",
+        heading: "The price",
         paragraphs: [
-          "CallPlus voice is available when the platform Sarvam key is set. You do not have to bring a key to start.",
-          "Your own key means you pay Sarvam yourself. The saving applies only when all three parts, hearing, speaking, and the reply, are on your keys. If any one of them is still on CallPlus, the call minute is charged.",
-          "Deepgram supplied by CallPlus is extra on top of the minute.",
+          "Sarvam is included. You do not have to set anything up, and own keys for Sarvam or other speech providers are not offered.",
         ],
       },
     ],
@@ -236,12 +234,18 @@ export const ANSWERS: Answer[] = [
   {
     slug: "connect-your-own-number",
     question: "How do we connect an Indian phone number?",
-    description: "Connect a number already on your Exotel account. CallPlus does not sell Indian numbers.",
+    description: "Request a number from CallPlus, or connect a number already on your own Exotel account.",
     direct:
-      "CallPlus does not sell Indian numbers. Connect one that is already on your Exotel account. CallPlus can list the numbers on that Exotel account so you can add one. Buying the number happens in Exotel, after their KYC.",
+      "Two ways. On a paid plan, press Request a number on the Phone numbers page and CallPlus assigns you a number from its own Exotel account. Or connect your own Exotel account and add a number that is already on it. Buying a number of your own happens in Exotel, after their KYC.",
     sections: [
       {
-        heading: "Exotel",
+        heading: "A number from CallPlus",
+        paragraphs: [
+          "Send a request with an optional note, such as a city or what the number is for. A CallPlus admin assigns a free number, and it shows on your Phone numbers page as provided by CallPlus. You can give it back at any time.",
+        ],
+      },
+      {
+        heading: "Your own Exotel number",
         paragraphs: [
           "Add the Exotel API key, token, account SID, and subdomain for the workspace. CallPlus then reads the incoming numbers on that account. Choose one and it is used here. The number stays on your Exotel account.",
         ],
@@ -367,14 +371,14 @@ export const ANSWERS: Answer[] = [
   {
     slug: "bring-your-own-ai-providers",
     question: "Can we use our own Sarvam, Deepgram, or LLM keys?",
-    description: "Yes. Connect your own Sarvam, Deepgram, or any OpenAI-compatible model, or use the accounts CallPlus supplies.",
+    description: "No. Every call uses CallPlus's own Sarvam account, included in your plan or wallet.",
     direct:
-      "Yes. Each workspace chooses, per provider, between accounts CallPlus supplies and its own keys. Own keys can be Sarvam for speaking, Deepgram or Sarvam for hearing, and any OpenAI-compatible model for the reply.",
+      "No. CallPlus runs every call on its own Sarvam account for hearing and speaking. Own keys for Sarvam, Deepgram or other models are not offered, so there is nothing to connect.",
     sections: [
       {
         heading: "Which is charged",
         paragraphs: [
-          "On your own key you pay that provider directly. When CallPlus supplies a premium provider, the call uses extra plan or wallet minutes, shown before you switch.",
+          "Each call minute uses one plan or wallet minute.",
         ],
       },
     ],
@@ -402,11 +406,11 @@ export function llmsText(full: boolean): string {
     "",
     "CallPlus answers phone calls and WhatsApp, hears 22 Indian languages and English, speaks English and 10 Indian languages aloud, books appointments, and calls people back when they ask. A hard question rings the team, and the first person to answer gets the transcript.",
     "",
-    "It does not sell Indian phone numbers. Those come from the workspace's own Exotel account after Exotel's KYC. Commercial calling still needs the business's own consent and DLT registration. Call recording is off until the workspace turns it on. An extra-usage invoice is paid by a person. The card is not charged by itself.",
+    "Phone numbers come from Exotel: a workspace can request one from CallPlus's own Exotel account, or connect its own Exotel account. Commercial calling still needs the business's own consent and DLT registration. Call recording is off until the workspace turns it on. An extra-usage invoice is paid by a person. The card is not charged by itself.",
     "",
     `Pay as you go: answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month is heavy. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number connected through Exotel are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)}, SMS ${rupee(MESSAGE_RATES.sms)}, email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. Monthly plans start at ${starter ? rupee(starter.monthly) : "a published price"} (Starter), or start free with 10 AI minutes and no card.`,
     "",
-    "If CallPlus supplies Sarvam, one plan or wallet minute is used per call minute. If the workspace's own key does the hearing, the speaking, and the reply, that call is not charged again.",
+    "Every call hears and speaks with CallPlus's own Sarvam account. One plan or wallet minute is used per call minute.",
     "",
     `Updated: ${ANSWERS_UPDATED}`,
     "",

@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useState } from "react";
 import { Mic } from "lucide-react";
 import { VoiceCloneDialog } from "@/components/agents/voice-clone-dialog";
-import { apiGetProviders, apiListVoiceClones } from "@/lib/api/endpoints";
+import { apiListVoiceClones } from "@/lib/api/endpoints";
 import type { VoiceClone } from "@/lib/types/api";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { SARVAM_LANGUAGES, SARVAM_VOICES } from "@/lib/sarvam";
@@ -15,20 +14,16 @@ const SELECT =
   "h-8 w-full rounded-md border border-stone-200 bg-card px-2.5 text-xs text-stone-900 focus:border-emerald-600 focus:outline-none";
 
 /**
- * Who hears callers for an agent, and the Sarvam voice it speaks with. Sarvam is built in; Deepgram becomes
- * available once the workspace connects its own key.
+ * The Sarvam voice an agent speaks with. CallPlus's Sarvam both hears and speaks on every call, so there is
+ * no provider choice here.
  */
 export function SpeechProviderFields({
-  stt,
   voice,
-  onStt,
   onVoice,
   language,
   onLanguage,
 }: {
-  stt: "sarvam" | "deepgram";
   voice: string;
-  onStt: (v: "sarvam" | "deepgram") => void;
   onVoice: (v: string) => void;
   /** The agent's language, so choosing a Sarvam cloned voice can move it to one that voice speaks. */
   language?: string;
@@ -36,8 +31,6 @@ export function SpeechProviderFields({
 }) {
   const { currentTenant } = useAuthStore();
   const [cloneOpen, setCloneOpen] = useState(false);
-  const catalogue = useQuery({ queryKey: ["providers", currentTenant?.id], queryFn: apiGetProviders, enabled: !!currentTenant?.id });
-  const ok = (list: "stt" | "tts", id: string) => !!catalogue.data?.[list].find((p) => p.id === id)?.connected;
 
   const clones = useQuery({ queryKey: ["voice-clones", currentTenant?.id], queryFn: apiListVoiceClones, enabled: !!currentTenant?.id, retry: false });
   const sarvamClones = (clones.data ?? []).filter((c) => c.provider === "sarvam");
@@ -50,22 +43,6 @@ export function SpeechProviderFields({
 
   return (
     <>
-      <div className="space-y-1.5">
-        <Label className="text-xs text-stone-700">Hears callers with</Label>
-        <select value={stt} onChange={(e) => onStt(e.target.value as "sarvam" | "deepgram")} className={SELECT}>
-          <option value="sarvam">Sarvam (India, 22 languages)</option>
-          <option value="deepgram" disabled={!ok("stt", "deepgram") && stt !== "deepgram"}>
-            Deepgram (your own key){ok("stt", "deepgram") ? "" : " – connect first"}
-          </option>
-        </select>
-        {!ok("stt", "deepgram") && stt !== "deepgram" && (
-          <p className="text-[11px] text-stone-500">
-            To hear callers with Deepgram, connect your Deepgram account under{" "}
-            <Link href="/integrations" className="underline underline-offset-2">Integrations</Link>.
-          </p>
-        )}
-      </div>
-
       <div className="space-y-1.5">
         <Label className="text-xs text-stone-700">Voice</Label>
         <select value={voice} onChange={(e) => onVoice(e.target.value)} className={`${SELECT} capitalize font-mono`}>

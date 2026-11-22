@@ -206,6 +206,56 @@ export const apiAdminSetTenantStatus = async (id: string, action: "suspend" | "a
 export const apiAdminHealth = async () =>
   (await apiClient.get<AdminHealth>("/platform/admin/health")).data
 
+// ---------- super admin: phone numbers ----------
+
+/** One number on the platform's own Exotel account, and the business that has it, if any. */
+export interface AdminPlatformNumber {
+  e164: string
+  assigned: boolean
+  tenant_id: string | null
+  tenant_name: string | null
+  phone_number_id: string | null
+}
+export interface AdminExotelSetup {
+  configured: boolean
+  /** Names of the settings that still need a value. */
+  missing: string[]
+  stream_url: string | null
+  setup_steps: string[]
+  numbers: AdminPlatformNumber[]
+  /** Set when Exotel could not be reached. */
+  error: string | null
+}
+export type AdminNumberRequestFilter = "pending" | "assigned" | "declined" | "cancelled" | "all"
+export interface AdminNumberRequest {
+  id: string
+  tenant_id: string
+  tenant_name: string
+  tenant_slug: string
+  plan_tier: string | null
+  requested_by_email: string | null
+  note: string | null
+  status: string
+  admin_note: string | null
+  phone_number: string | null
+  created_at: string
+  resolved_at: string | null
+}
+
+export const apiAdminExotel = async () =>
+  (await apiClient.get<AdminExotelSetup>("/platform/admin/exotel")).data
+export const apiAdminListNumberRequests = async (status: AdminNumberRequestFilter = "pending") =>
+  (await apiClient.get<AdminNumberRequest[]>("/platform/admin/number-requests", { params: { status } })).data
+export const apiAdminAssignNumberRequest = async (id: string, data: { e164: string; ai_agent_id: string | null }) =>
+  (await apiClient.post<AdminNumberRequest>(`/platform/admin/number-requests/${id}/assign`, data)).data
+export const apiAdminDeclineNumberRequest = async (id: string, admin_note: string | null) =>
+  (await apiClient.post<AdminNumberRequest>(`/platform/admin/number-requests/${id}/decline`, { admin_note })).data
+export const apiAdminAssignNumber = async (tenantId: string, data: { e164: string; ai_agent_id: string | null }) =>
+  (await apiClient.post(`/platform/admin/tenants/${tenantId}/numbers`, data)).data
+export const apiAdminUnassignNumber = async (phoneNumberId: string) => {
+  await apiClient.delete(`/platform/admin/numbers/${phoneNumberId}`)
+}
+
 // ---------- integrations hub ----------
 
 export interface ConnectorField {
