@@ -12,7 +12,6 @@ import {
   apiDeletePricingPlan,
   apiGetUsageSummary,
   apiListPricingPlans,
-  apiRecordUsageEvent,
   apiUpdatePricingPlan,
   type PricingPlan,
   type PricingPlanInput,
@@ -83,8 +82,6 @@ export default function UsagePage() {
   const [month, setMonth] = useState(currentMonth())
   const [editing, setEditing] = useState<PricingPlan | "new" | null>(null)
   const [form, setForm] = useState<PlanForm>(emptyForm())
-  const [eventMetric, setEventMetric] = useState<UsageMetric>("sms")
-  const [eventQty, setEventQty] = useState("")
 
   const usage = useQuery({ queryKey: ["platform-usage", month], queryFn: () => apiGetUsageSummary(month) })
   const plans = useQuery({ queryKey: ["pricing-plans"], queryFn: apiListPricingPlans })
@@ -118,16 +115,6 @@ export default function UsagePage() {
     onSuccess: refresh,
     onError: (e) => toast.error(getApiErrorMessage(e)),
   })
-  const record = useMutation({
-    mutationFn: () => apiRecordUsageEvent(eventMetric, parseFloat(eventQty)),
-    onSuccess: () => {
-      toast.success("Usage recorded")
-      setEventQty("")
-      refresh()
-    },
-    onError: (e) => toast.error(getApiErrorMessage(e)),
-  })
-
   const openEditor = (plan: PricingPlan | "new") => {
     setEditing(plan)
     if (plan === "new") return setForm(emptyForm())
@@ -284,40 +271,6 @@ export default function UsagePage() {
           ))}
         </CardContent>
       </Card>
-
-      {canManage && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Record usage</CardTitle>
-            <CardDescription>Log SMS or storage consumed (bytes), or adjust any metric (negative values allowed).</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="ev-metric">Metric</Label>
-              <select
-                id="ev-metric"
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-                value={eventMetric}
-                onChange={(e) => setEventMetric(e.target.value as UsageMetric)}
-              >
-                {USAGE_METRICS.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ev-qty">{eventMetric === "storage_bytes" ? "Bytes" : "Quantity"}</Label>
-              <Input id="ev-qty" type="number" value={eventQty} onChange={(e) => setEventQty(e.target.value)} className="w-40" />
-            </div>
-            <Button onClick={() => record.mutate()} disabled={!eventQty || Number.isNaN(parseFloat(eventQty)) || record.isPending}>
-              {record.isPending && <Spinner className="mr-2 h-4 w-4 animate-spin" />}
-              Record
-            </Button>
-          </CardContent>
-        </Card>
-      )}
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">

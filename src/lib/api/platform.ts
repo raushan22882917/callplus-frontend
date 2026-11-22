@@ -134,8 +134,6 @@ export const apiGetUsageSummary = async (month?: string) =>
   (await apiClient.get<UsageSummary>("/platform/usage", { params: month ? { month } : {} })).data
 export const apiListUsageEvents = async () =>
   (await apiClient.get<UsageEvent[]>("/platform/usage/events", { params: { limit: 25 } })).data
-export const apiRecordUsageEvent = async (metric: UsageMetric, quantity: number) =>
-  (await apiClient.post<UsageEvent>("/platform/usage/events", { metric, quantity })).data
 export const apiListPricingPlans = async () =>
   (await apiClient.get<PricingPlan[]>("/platform/pricing-plans")).data
 export const apiCreatePricingPlan = async (data: PricingPlanInput) =>
