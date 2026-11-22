@@ -112,7 +112,7 @@ export default function PricingPage() {
         <h2 id="notes" className="text-xl font-semibold tracking-tight text-zinc-900">Good to know</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>If your own keys do the hearing, the speaking and the reply, you pay those providers directly and that call is not charged again. If any one of the three is still ours, the minute is charged.</li>
-          <li>Some premium voices that CallPlus supplies use extra minutes, shown before you switch.</li>
+          <li>Some premium speech or AI providers that CallPlus supplies use extra minutes, shown before you switch.</li>
           <li>Phone numbers come from your own Exotel account. CallPlus does not sell them.</li>
         </ul>
         <p className="mt-4">

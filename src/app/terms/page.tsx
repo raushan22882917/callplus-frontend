@@ -27,7 +27,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     heading: "Plans, wallet and billing",
     body: [
       "You can start free with 10 AI minutes and no card. After that you either pay per use from a prepaid wallet or choose a monthly plan. Prices are shown on the pricing section of our home page and are before GST of 18%.",
-      "Calls and messages are charged by the unit shown there (for example, whole minutes for calls). Some premium voice, speech or AI providers that we supply use extra minutes, and the app shows this before you switch. If your own keys do the hearing, the speaking and the reply, you pay those providers directly and that call is not charged by us again. If any one of the three is still ours, the minute is charged.",
+      "Calls and messages are charged by the unit shown there (for example, whole minutes for calls). Some premium speech or AI providers that we supply use extra minutes, and the app shows this before you switch. If your own keys do the hearing, the speaking and the reply, you pay those providers directly and that call is not charged by us again. If any one of the three is still ours, the minute is charged.",
       "If your usage goes beyond a plan, we may issue an invoice for the extra usage. A person in your business pays it. We do not charge your card by ourselves. A top-up to your wallet is not refundable once used. Taxes and the invoice we issue follow Indian GST rules.",
     ],
   },
