@@ -3,6 +3,7 @@
    Everything is deterministic (no randomness), so server and client render the same markup. */
 
 import * as React from "react"
+import { motion, useTransform, type MotionValue } from "motion/react"
 import type { LucideIcon } from "lucide-react"
 
 /* ------------------------------------------------------------------ the receptionist's face */
@@ -129,9 +130,21 @@ function cell(i: number, j: number, salt = 0) {
   return v - Math.floor(v)
 }
 
+/** A building that rises out of the ground as `grow` goes from its `start` to `start + 0.3`. */
+function Rising({ grow, start, children }: { grow: MotionValue<number>; start: number; children: React.ReactNode }) {
+  const scaleY = useTransform(grow, [start, start + 0.3], [0, 1])
+  const opacity = useTransform(grow, [start, start + 0.08], [0, 1])
+  return (
+    <motion.g style={{ scaleY, opacity, transformBox: "fill-box", transformOrigin: "50% 100%" }}>
+      {children}
+    </motion.g>
+  )
+}
+
 /** An isometric city of shops, clinics and offices around a glowing CallPlus hub, with calls
- *  travelling along the roads. `muted` draws it as a quiet grey backdrop. */
-export function IsoCity({ muted = false, className = "" }: { muted?: boolean; className?: string }) {
+ *  travelling along the roads. `muted` draws it as a quiet grey backdrop. With `grow`, the
+ *  buildings rise from the hub outwards as that value goes from 0 to 1. */
+export function IsoCity({ muted = false, className = "", grow }: { muted?: boolean; className?: string; grow?: MotionValue<number> }) {
   const s = 60
   const blocks: { i: number; j: number; h: number; color: string; kind: number }[] = []
   for (let i = 0; i < N; i++) {
@@ -195,12 +208,21 @@ export function IsoCity({ muted = false, className = "" }: { muted?: boolean; cl
         ) : null,
       )}
       {/* buildings, back to front */}
-      {blocks.map((b, k) => (
-        <g key={k}>
-          <Box x={b.i + 0.08} y={b.j + 0.08} w={0.84} d={0.84} h={b.h} s={s} color={muted ? "#c9ced7" : b.color} windows={Math.max(1, Math.round(b.h * 2.2))} />
-          {b.kind === 1 && b.h < 1.2 && <Box x={b.i + 0.3} y={b.j + 0.3} w={0.4} d={0.4} h={b.h + 0.35} s={s} color={muted ? "#bfc5cf" : b.color} />}
-        </g>
-      ))}
+      {blocks.map((b, k) => {
+        const building = (
+          <>
+            <Box x={b.i + 0.08} y={b.j + 0.08} w={0.84} d={0.84} h={b.h} s={s} color={muted ? "#c9ced7" : b.color} windows={Math.max(1, Math.round(b.h * 2.2))} />
+            {b.kind === 1 && b.h < 1.2 && <Box x={b.i + 0.3} y={b.j + 0.3} w={0.4} d={0.4} h={b.h + 0.35} s={s} color={muted ? "#bfc5cf" : b.color} />}
+          </>
+        )
+        if (!grow) return <g key={k}>{building}</g>
+        const start = (Math.hypot(b.i - HUB, b.j - HUB) / 8) * 0.55
+        return (
+          <Rising key={k} grow={grow} start={start}>
+            {building}
+          </Rising>
+        )
+      })}
       {/* the hub itself: a glass dome with the CallPlus ring */}
       <g transform={`translate(${hub[0]} ${hub[1]})`}>
         <ellipse rx={s * 1.25} ry={s * 0.72} fill={muted ? "#d9dde3" : "#ffffff"} opacity="0.9" />

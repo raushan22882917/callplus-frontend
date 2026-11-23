@@ -13,6 +13,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react"
@@ -162,6 +163,12 @@ function Dock({ signedIn }: { signedIn: boolean }) {
   )
 }
 
+function ScrollBar() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
+  return <motion.div className="lp4-progress" style={{ scaleX }} aria-hidden />
+}
+
 function TopBar({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="lp4-top">
@@ -188,30 +195,129 @@ function Hero() {
   )
 }
 
+/** Words that rise into place one after another when the page opens. */
+function Reveal({ words, delay = 0, className }: { words: string; delay?: number; className?: string }) {
+  const reduced = React.useContext(ReducedContext)
+  return (
+    <>
+      {words.split(" ").map((w, i) => (
+        <React.Fragment key={i}>
+          <motion.span
+            className={`inline-block ${className ?? ""}`}
+            initial={reduced ? false : { opacity: 0, y: 28, filter: "blur(10px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.7, delay: delay + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {w}
+          </motion.span>{" "}
+        </React.Fragment>
+      ))}
+    </>
+  )
+}
+
+const LIVE_EVENTS = [
+  { who: "Neha · Hindi", what: "Booked spa, tomorrow 2 pm", icon: CalendarCheck, side: "left" },
+  { who: "Ravi · Tamil", what: "Table for 4 at 8 pm", icon: UtensilsCrossed, side: "right" },
+  { who: "Priya · English", what: "WhatsApp confirmation sent", icon: MessageCircle, side: "left" },
+  { who: "Arjun · Hinglish", what: "Callback set for 11 am", icon: PhoneCall, side: "right" },
+  { who: "Meera · Marathi", what: "Demo class booked", icon: BookOpen, side: "left" },
+  { who: "Kabir · Bengali", what: "Lab pickup at 7 am", icon: FlaskConical, side: "right" },
+] as const
+
+/** Call results popping up beside the headline, one at a time, as if calls were landing now. */
+function LiveToasts() {
+  const reduced = React.useContext(ReducedContext)
+  const [i, setI] = React.useState(0)
+  React.useEffect(() => {
+    if (reduced) return
+    const t = setInterval(() => setI((v) => (v + 1) % LIVE_EVENTS.length), 2600)
+    return () => clearInterval(t)
+  }, [reduced])
+  const e = LIVE_EVENTS[i]
+  const Icon = e.icon
+  return (
+    <div className="lp4-toasts" aria-hidden>
+      <AnimatePresence mode="popLayout">
+        <motion.div
+          key={i}
+          className={`lp4-toast lp4-toast-${e.side}`}
+          initial={{ opacity: 0, y: 20, scale: 0.92 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -16, scale: 0.96 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span className="lp4-toast-icon">
+            <Icon className="h-4 w-4" />
+          </span>
+          <span className="min-w-0">
+            <b>{e.what}</b>
+            <small>
+              <span className="lp4-live" /> {e.who} · just now
+            </small>
+          </span>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function HeroStage({ p }: { p: MotionValue<number> }) {
+  const reduced = React.useContext(ReducedContext)
   const bgScale = useTransform(p, [0, 1], [1.12, 1])
   const titleY = useTransform(p, [0, 0.6], [0, -60])
   const titleOpacity = useTransform(p, [0.25, 0.65], [1, 0])
   const cueOpacity = useTransform(p, [0, 0.15], [1, 0])
+  // The city leans toward the pointer, softly.
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const rotY = useSpring(useTransform(mx, [-1, 1], [-7, 7]), { stiffness: 60, damping: 18 })
+  const rotX = useSpring(useTransform(my, [-1, 1], [6, -6]), { stiffness: 60, damping: 18 })
+  const onMove = (e: React.PointerEvent) => {
+    if (reduced || e.pointerType !== "mouse") return
+    mx.set((e.clientX / window.innerWidth) * 2 - 1)
+    my.set((e.clientY / window.innerHeight) * 2 - 1)
+  }
   return (
-    <>
-      <motion.div className="lp4-hero-bg" style={{ scale: bgScale }} aria-hidden>
+    <div className="lp4-hero" onPointerMove={onMove}>
+      <motion.div className="lp4-hero-bg" style={{ scale: bgScale, rotateX: rotX, rotateY: rotY }} aria-hidden>
         <IsoCity muted className="h-full w-full" />
       </motion.div>
       <div className="lp4-hero-fade" aria-hidden />
       <motion.div style={{ y: titleY, opacity: titleOpacity }} className="relative z-10 px-4 text-center">
-        <p className="lp4-kicker">
+        <motion.p
+          className="lp4-kicker"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
           <span className="lp4-live" /> AI receptionist for Indian businesses
-        </p>
+        </motion.p>
         <h1 className="lp4-h1">
-          Answer every call
+          <Reveal words="Answer every call" delay={0.1} />
           <br />
-          with <span className="lp4-brand-word">AI</span>, in{" "}
-          <span className="lp4-accent">your language.</span> <AgentChip size={52} />
+          <Reveal words="with" delay={0.4} />
+          <Reveal words="AI," delay={0.48} className="lp4-brand-word" />
+          <Reveal words="in" delay={0.56} />
+          <Reveal words="your language." delay={0.64} className="lp4-accent" />
+          <motion.span
+            className="inline-block"
+            initial={reduced ? false : { opacity: 0, scale: 0.4, rotate: -20 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.95 }}
+          >
+            <AgentChip size={52} />
+          </motion.span>
         </h1>
-        <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-[var(--muted)]">
+        <motion.p
+          className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-[var(--muted)]"
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1.1 }}
+        >
           It picks up in Hindi, English and 9 more languages, books the visit, and sends the WhatsApp. Day and night.
-        </p>
+        </motion.p>
+        <LiveToasts />
       </motion.div>
       <motion.div style={{ opacity: cueOpacity }} className="lp4-cue" aria-hidden>
         <span className="lp4-mouse">
@@ -219,7 +325,7 @@ function HeroStage({ p }: { p: MotionValue<number> }) {
         </span>
         Scroll down
       </motion.div>
-    </>
+    </div>
   )
 }
 
@@ -306,6 +412,38 @@ const AGENTS: Agent[] = [
 ]
 const CATEGORIES = ["Popular", "Health", "Services", "Real estate", "Education", "Food", "Retail", "Finance"]
 
+/** A card that leans toward the pointer with a soft glare, written straight to CSS variables so
+ *  moving the mouse never re-renders React. */
+function TiltCard({ tint, children }: { tint: string; children: React.ReactNode }) {
+  const ref = React.useRef<HTMLElement>(null)
+  const reduced = React.useContext(ReducedContext)
+  const move = (e: React.PointerEvent) => {
+    const el = ref.current
+    if (!el || reduced || e.pointerType !== "mouse") return
+    const r = el.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width
+    const y = (e.clientY - r.top) / r.height
+    el.style.setProperty("--rx", `${(0.5 - y) * 12}deg`)
+    el.style.setProperty("--ry", `${(x - 0.5) * 14}deg`)
+    el.style.setProperty("--gx", `${x * 100}%`)
+    el.style.setProperty("--gy", `${y * 100}%`)
+    el.dataset.tilt = "on"
+  }
+  const leave = () => {
+    const el = ref.current
+    if (!el) return
+    el.style.setProperty("--rx", "0deg")
+    el.style.setProperty("--ry", "0deg")
+    delete el.dataset.tilt
+  }
+  return (
+    <article ref={ref} className="lp4-card" style={{ "--tint": tint } as React.CSSProperties} onPointerMove={move} onPointerLeave={leave}>
+      {children}
+      <span className="lp4-card-glare" aria-hidden />
+    </article>
+  )
+}
+
 function Agents() {
   return (
     <Scene id="agents" height="300vh" className="lp4-soft">
@@ -349,7 +487,7 @@ function AgentsStage({ p }: { p: MotionValue<number> }) {
       <div ref={view} className="lp4-rail-view">
         <motion.div ref={rail} className="lp4-rail" style={reduced ? undefined : { x }}>
           {cards.map((a) => (
-            <article key={a.role} className="lp4-card" style={{ "--tint": a.tint } as React.CSSProperties}>
+            <TiltCard key={a.role} tint={a.tint}>
               <div className="lp4-card-photo">
                 <BizScene icon={a.icon} tint={a.tint} line={a.line} />
                 {a.badge && <span className="lp4-card-badge">{a.badge}</span>}
@@ -365,7 +503,7 @@ function AgentsStage({ p }: { p: MotionValue<number> }) {
                   ))}
                 </div>
               </div>
-            </article>
+            </TiltCard>
           ))}
         </motion.div>
       </div>
@@ -619,7 +757,19 @@ function Wire({ o, i, p }: { o: (typeof OUTCOMES)[number]; i: number; p: MotionV
   const start = 0.16 + i * 0.08
   const length = useTransform(p, [start, start + 0.1], [0, 1])
   const fromX = o.x < 50 ? o.x + 9 : o.x - 9
-  return <motion.path d={`M${fromX} ${o.y} C ${(fromX + 50) / 2} ${o.y}, ${(fromX + 50) / 2} 50, 50 50`} style={{ pathLength: length }} />
+  const d = `M${fromX} ${o.y} C ${(fromX + 50) / 2} ${o.y}, ${(fromX + 50) / 2} 50, 50 50`
+  const reduced = React.useContext(ReducedContext)
+  const packet = useTransform(p, [start + 0.1, start + 0.14], [0, 1])
+  return (
+    <>
+      <motion.path d={d} style={{ pathLength: length }} />
+      {!reduced && (
+        <motion.circle r="0.9" className="lp4-packet" style={{ opacity: packet }}>
+          <animateMotion dur={`${1.6 + i * 0.25}s`} repeatCount="indefinite" path={d} />
+        </motion.circle>
+      )}
+    </>
+  )
 }
 
 function WorkDoneStage({ p }: { p: MotionValue<number> }) {
@@ -641,6 +791,7 @@ function WorkDoneStage({ p }: { p: MotionValue<number> }) {
         ))}
         <motion.div className="lp4-summary" style={{ y: cardY }}>
           <motion.span className="lp4-summary-glow" style={{ opacity: glow }} aria-hidden />
+          <div className="lp4-summary-inner">
           <div className="flex items-center gap-3">
             <span className="lp4-summary-avatar">NS</span>
             <div className="min-w-0">
@@ -658,6 +809,7 @@ function WorkDoneStage({ p }: { p: MotionValue<number> }) {
                 {t}
               </span>
             ))}
+          </div>
           </div>
         </motion.div>
       </div>
@@ -679,12 +831,13 @@ function FinaleStage({ p, signedIn }: { p: MotionValue<number>; signedIn: boolea
   const filter = useTransform(p, [0.05, 0.7], ["grayscale(1) brightness(1.15)", "grayscale(0) brightness(1)"])
   const veil = useTransform(p, [0.05, 0.7], [0.75, 0.1])
   const cityScale = useTransform(p, [0, 1], [1.15, 1])
+  const grow = useTransform(p, [0, 0.75], [0, 1])
   const textY = useTransform(p, [0, 0.5], [0, -30])
 
   return (
     <>
       <motion.div className="absolute inset-0" style={{ filter, scale: cityScale }} aria-hidden>
-        <IsoCity className="h-full w-full" />
+        <IsoCity className="h-full w-full" grow={grow} />
       </motion.div>
       <motion.div className="absolute inset-0 bg-[var(--paper)]" style={{ opacity: veil }} aria-hidden />
       <div className="lp4-finale-fade" aria-hidden />
@@ -720,6 +873,7 @@ export function LandingV4({ signedIn }: { signedIn: boolean }) {
     // theme-paper keeps headings dark when the visitor's system is in dark mode (see globals).
     <ReducedContext.Provider value={reduced}>
       <div className="lp4 theme-paper" data-reduced={reduced || undefined}>
+        <ScrollBar />
         <TopBar signedIn={signedIn} />
         <main>
           <Hero />
