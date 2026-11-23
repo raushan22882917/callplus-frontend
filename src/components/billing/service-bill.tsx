@@ -17,7 +17,7 @@ import {
 } from "@/lib/api/wallet"
 import { getApiErrorMessage } from "@/lib/api/client"
 import { openOrderCheckout } from "@/lib/razorpay"
-import { formatMoney } from "@/lib/utils"
+import { formatMoney, formatUsdFromPaise } from "@/lib/utils"
 import { PaymentChoice } from "@/components/billing/payment-choice"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -83,6 +83,7 @@ function UsageQuote({
   wallet: WalletSummary
 }) {
   const gstPercent = wallet.gst_percent
+  const paypalInrPerUsd = wallet.paypal_enabled ? wallet.paypal_inr_per_usd : undefined
   const canManage = useAuthStore((s) => s.hasPermission("billing.manage"))
   const tenantName = useAuthStore((s) => s.currentTenant?.name ?? "")
   const qc = useQueryClient()
@@ -101,6 +102,7 @@ function UsageQuote({
   const creditRupees = customRupees == null ? suggested : Math.min(maxRupees, Math.max(0, customRupees))
   const gst = creditRupees > 0 ? gstOn(creditRupees, gstPercent) : 0
   const payable = creditRupees * 100 + gst
+  const paypalDollars = payable > 0 && paypalInrPerUsd ? formatUsdFromPaise(payable, paypalInrPerUsd) : ""
   const anyOn = rows.length > 0
   const [invoiceName, setInvoiceName] = useState(wallet.billing_profile.billing_name ?? "")
   const hasName = !!(wallet.billing_profile.billing_name || invoiceName.trim().length >= 2)
@@ -138,6 +140,16 @@ function UsageQuote({
       refresh()
     },
     onError: (error) => toast.error("Razorpay payment did not finish", { description: getApiErrorMessage(error) }),
+  })
+
+  const payPayPal = useMutation({
+    mutationFn: async () => {
+      await ensureName()
+      const order = await apiCreateTopup(creditRupees, "paypal")
+      if (!order.approve_url) throw new Error("PayPal did not open a payment page")
+      window.location.assign(order.approve_url)
+    },
+    onError: (error) => toast.error("PayPal payment did not finish", { description: getApiErrorMessage(error) }),
   })
 
   return (
@@ -214,6 +226,7 @@ function UsageQuote({
             {quotedRupees > 0 && quotedRupees < minRupees ? (
               <p className="mt-2 text-[13px] text-muted-foreground">The smallest payment is {formatMoney(minRupees * 100).replace(".00", "")}, so the credit is raised to that.</p>
             ) : null}
+            {paypalInrPerUsd ? <p className="mt-2 text-[13px] text-muted-foreground">PayPal charges US dollars at today’s rate. The wallet is credited in rupees.</p> : null}
             {!wallet.billing_profile.billing_name ? (
               <div className="mt-3 space-y-1.5">
                 <label htmlFor="quote-invoice-name" className="text-[13px] font-medium text-stone-900">Name on the invoice</label>
@@ -225,9 +238,13 @@ function UsageQuote({
             ) : (
               <div className="mt-4">
                 <PaymentChoice
+                  paypalEnabled={!!wallet.paypal_enabled}
+                  dollars={paypalDollars}
                   disabled={!canPay}
                   razorpayPending={payRazorpay.isPending}
+                  paypalPending={payPayPal.isPending}
                   onRazorpay={() => payRazorpay.mutate()}
+                  onPaypal={() => payPayPal.mutate()}
                   razorpayLabel={`Pay ${creditRupees > 0 ? formatMoney(payable).replace(".00", "") : ""} with Razorpay`}
                 />
               </div>

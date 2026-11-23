@@ -26,7 +26,7 @@ import { apiGetWallet } from "@/lib/api/wallet"
 import { getApiErrorMessage } from "@/lib/api/client"
 import { openOrderCheckout } from "@/lib/razorpay"
 import { useAuthStore } from "@/lib/stores/auth-store"
-import { cn, formatMoney } from "@/lib/utils"
+import { cn, formatMoney, formatUsdFromPaise } from "@/lib/utils"
 
 const shortDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
 
@@ -70,13 +70,14 @@ function PackMeters({ meters, bar }: { meters: PackMeter[]; bar: string }) {
 }
 
 /** One pack as one line of the price list: what it is, what it includes, its price, and a button to pick it. */
-/** One pack as a card: what it is, what it includes, its price in rupees, and a button to pick it. */
+/** One pack as a card: what it is, what it includes, its price in rupees and dollars, and a button to pick it. */
 function PackCard({
   pack,
   selected,
   expiresAt,
   meters,
   disabled,
+  usd,
   onToggle,
 }: {
   pack: PackInfo
@@ -84,6 +85,8 @@ function PackCard({
   expiresAt?: string
   meters: PackMeter[]
   disabled: boolean
+  /** The same price in dollars, or "" when the exchange rate is not known. */
+  usd: string
   onToggle: () => void
 }) {
   const { Icon, tint, bar } = LOOK[pack.code]
@@ -117,6 +120,11 @@ function PackCard({
 
       <div className="mt-5 rounded-xl bg-foreground/[0.03] px-3.5 py-3">
         <p className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{formatMoney(pack.price_paise)}</p>
+        {usd ? (
+          <p className="mt-2 inline-flex rounded-full bg-[#fff4d6] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[#6b4e00]" aria-label={`About ${usd} US dollars`}>
+            PayPal {usd}
+          </p>
+        ) : null}
         <p className="mt-2 text-[12px] text-muted-foreground">30 days. GST is added when you pay.</p>
       </div>
 
@@ -211,6 +219,16 @@ export function PacksPanel() {
     onError: (e) => toast.error("Payment failed", { description: getApiErrorMessage(e) }),
   })
 
+  const payPal = useMutation({
+    mutationFn: async () => {
+      const order = await apiCreatePackPurchase({ ...body(), provider: "paypal" })
+      if (!order.approve_url) throw new Error("PayPal did not open a payment page")
+      return order
+    },
+    onSuccess: (order) => window.location.assign(order.approve_url!),
+    onError: (e) => toast.error("PayPal payment failed", { description: getApiErrorMessage(e) }),
+  })
+
   if (!canManage) return null
   if (catalogue.isLoading || mine.isLoading) return <Skeleton className="h-[34rem] w-full rounded-2xl" />
   if (catalogue.isError || !catalogue.data) {
@@ -221,8 +239,11 @@ export function PacksPanel() {
   const meters = mine.data?.meters ?? []
   const toggle = (code: PackCode) => setChosen((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]))
   const q = quote.data
+  const dollarRate = wallet.data?.paypal_inr_per_usd ?? 0
+  const usd = (paise: number) => (dollarRate > 0 ? formatUsdFromPaise(paise, dollarRate) : "")
   const nameReady = billingName.trim().length >= 2
   const ready = cat.can_buy && items.length > 0 && !!q && nameReady
+  const fmtUsd = q && dollarRate > 0 ? formatUsdFromPaise(q.total_paise, dollarRate) : ""
   const showInvoiceForm = !savedName || editingInvoice
 
   return (
@@ -230,7 +251,7 @@ export function PacksPanel() {
       <header className="p-5 pb-0">
         <h2 id="packs-heading" className="text-[19px] font-semibold tracking-[-0.02em]">Choose your pack</h2>
         <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">
-          Pay for one pack, or take all three and save {cat.bundle.discount_percent}%. Prices are before GST.
+          Pay for one pack, or take all three and save {cat.bundle.discount_percent}%. Prices are before GST. Dollar amounts follow the live rate and cover PayPal’s charges.
         </p>
         {!cat.can_buy && cat.why_not ? (
           <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900" role="status">
@@ -248,6 +269,7 @@ export function PacksPanel() {
             expiresAt={held[pack.code]?.expires_at}
             meters={meters.filter((m) => m.pack === pack.code && held[pack.code])}
             disabled={!cat.can_buy}
+            usd={usd(pack.price_paise)}
             onToggle={() => toggle(pack.code)}
           />
         ))}
@@ -286,7 +308,8 @@ export function PacksPanel() {
                 <span className="text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{formatMoney(cat.bundle.price_paise)}</span>
               </p>
               <p className="mt-1 text-[13px] text-muted-foreground">
-                {cat.period_days} days, GST at checkout
+                {usd(cat.bundle.price_paise) ? <span className="font-semibold text-[#6b4e00]">PayPal {usd(cat.bundle.price_paise)}</span> : null}
+                <span className={usd(cat.bundle.price_paise) ? "ml-1.5" : ""}>{cat.period_days} days, GST at checkout</span>
               </p>
             </div>
             <Button
@@ -332,6 +355,7 @@ export function PacksPanel() {
                   <dt className="font-semibold">Total</dt>
                   <dd className="text-right">
                     <span className="block text-[22px] font-semibold tracking-[-0.02em] tabular-nums" data-testid="pack-total">{formatMoney(q.total_paise)}</span>
+                    {fmtUsd ? <span className="mt-1 inline-flex rounded-full bg-[#fff4d6] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[#6b4e00]" data-testid="pack-total-usd">PayPal {fmtUsd}</span> : null}
                   </dd>
                 </div>
               </dl>
@@ -366,9 +390,13 @@ export function PacksPanel() {
 
         {items.length > 0 ? (
           <PaymentChoice
+            paypalEnabled={!!wallet.data?.paypal_enabled}
+            dollars={fmtUsd}
             disabled={!ready}
             razorpayPending={pay.isPending}
+            paypalPending={payPal.isPending}
             onRazorpay={() => pay.mutate()}
+            onPaypal={() => payPal.mutate()}
             razorpayLabel={q ? `Pay ${formatMoney(q.total_paise)} with Razorpay` : "Pay with Razorpay"}
           />
         ) : null}
@@ -376,7 +404,7 @@ export function PacksPanel() {
 
         <p className="flex items-start gap-2 border-t border-border pt-4 text-[11.5px] leading-snug text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden />
-          Secure payment by Razorpay. Your GST invoice appears under Invoices.
+          Secure payment by Razorpay or PayPal. Your GST invoice appears under Invoices.
         </p>
       </div>
     </section>

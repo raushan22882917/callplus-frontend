@@ -502,6 +502,11 @@ export interface InvoiceCheckout {
   amount_paise: number
   currency: string
   description: string
+  paypal_order_id: string | null
+  paypal_approve_url: string | null
+  /** Dollars PayPal charges for this invoice. An INR invoice is converted; a USD invoice is unchanged. */
+  paypal_amount?: string | null
+  paypal_currency?: string | null
 }
 
 export async function apiCheckoutInvoice(invoiceId: string): Promise<InvoiceCheckout> {
@@ -515,6 +520,11 @@ export async function apiConfirmInvoice(invoiceId: string, orderId: string, paym
     payment_id: paymentId,
     signature,
   })
+  return res.data
+}
+
+export async function apiConfirmInvoicePayPal(invoiceId: string, orderId: string): Promise<Invoice> {
+  const res = await apiClient.post<Invoice>(`/billing/invoices/${invoiceId}/paypal`, { order_id: orderId })
   return res.data
 }
 
