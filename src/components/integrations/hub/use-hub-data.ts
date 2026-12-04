@@ -12,7 +12,7 @@ type Spec = Omit<HubEntry, "status">
 
 /** The things you connect with a key or a link, not a sign-in. */
 const STATIC: Spec[] = [
-  { id: "exotel", name: "Exotel (India)", category: "phone", summary: "Indian +91 numbers answered by your AI agent.", keywords: ["india", "indian", "number", "carrier", "virtual"] },
+  { id: "vobiz", name: "Vobiz (India)", category: "phone", summary: "Indian +91 numbers answered by your AI agent via Vobiz.", keywords: ["vobiz", "india", "indian", "number", "carrier", "virtual"] },
   { id: "sarvam", name: "Sarvam AI", category: "ai", summary: "Indian-language speech on every call, included by CallPlus.", keywords: ["hindi", "speech", "voice", "tts", "stt", "indic", "language"] },
   { id: "email_sender", name: "Email sending key", category: "email", summary: "Send campaign and follow-up email from your own Resend or Brevo account.", keywords: ["resend", "brevo", "smtp", "api key", "sender", "newsletter", "domain"] },
   { id: "whatsapp", name: "WhatsApp Business", category: "messaging", summary: "Official WhatsApp numbers, messages and reminders.", keywords: ["meta", "facebook", "waba", "chat", "message"] },
@@ -41,7 +41,7 @@ export function useHubData() {
 
   const statusOf = (id: string): HubStatus => {
     switch (id) {
-      case "exotel":
+      case "vobiz":
       case "email_sender":
         return status(id, !!find(id))
       case "sarvam":
@@ -58,7 +58,9 @@ export function useHubData() {
 
   const entries: HubEntry[] = [
     ...STATIC.map((s) => ({ ...s, status: statusOf(s.id) })),
-    ...(oauth.providers.data ?? []).map((p): HubEntry => ({
+    ...(oauth.providers.data ?? [])
+      .filter((p) => p.connected || p.configured)
+      .map((p): HubEntry => ({
       id: `oauth:${p.provider}`,
       name: oauthName(p),
       category: OAUTH_CATEGORY[p.provider] ?? "email",

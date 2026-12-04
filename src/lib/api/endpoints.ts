@@ -372,7 +372,7 @@ export async function apiGetPhoneNumbers(): Promise<PhoneNumber[]> {
 export async function apiRegisterPhoneNumber(data: {
   e164_number: string
   ai_agent_id?: string | null
-  provider?: "exotel"
+  provider?: "vobiz" | "exotel"
 }): Promise<PhoneNumber> {
   const res = await apiClient.post<PhoneNumber>("/phone-numbers", data)
   return res.data
@@ -777,7 +777,29 @@ export async function apiNewExotelAddress(): Promise<ExotelSetup> {
   return res.data
 }
 
-export async function apiDeleteIntegration(provider: "exotel" | "email_sender"): Promise<void> {
+export interface VobizSetup {
+  integration: Integration
+  stream_url: string
+  answer_url: string
+  steps: string[]
+}
+
+export async function apiGetVobizNumbers(): Promise<{ numbers: { e164: string; name: string }[] }> {
+  const res = await apiClient.get("/integrations/vobiz/numbers")
+  return res.data
+}
+
+export async function apiConnectVobiz(data: { auth_id: string; auth_token: string }): Promise<VobizSetup> {
+  const res = await apiClient.post<VobizSetup>("/integrations/vobiz", data)
+  return res.data
+}
+
+export async function apiNewVobizAddress(): Promise<VobizSetup> {
+  const res = await apiClient.post<VobizSetup>("/integrations/vobiz/stream-address")
+  return res.data
+}
+
+export async function apiDeleteIntegration(provider: "vobiz" | "exotel" | "email_sender"): Promise<void> {
   await apiClient.delete(`/integrations/${provider}`)
 }
 

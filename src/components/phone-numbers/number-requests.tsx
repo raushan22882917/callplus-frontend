@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 const NOTE_MAX = 500
 
-/** Asks CallPlus for a number. A super admin assigns one from CallPlus's Exotel account, or declines. */
+/** Asks CallPlus for a number. A super admin assigns one from CallPlus's Vobiz account, or declines. */
 export function RequestNumberDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -49,7 +49,7 @@ function RequestNumberForm({ onDone }: { onDone: () => void }) {
       <DialogHeader>
         <DialogTitle>Request a number</DialogTitle>
         <DialogDescription>
-          CallPlus will assign you an Indian number from its own Exotel account. There is nothing to set up in Exotel.
+          CallPlus will assign you an Indian number from its own Vobiz account. There is nothing to set up in Vobiz.
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-1.5 py-4">

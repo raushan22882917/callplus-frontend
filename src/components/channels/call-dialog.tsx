@@ -52,7 +52,7 @@ export function CallDialog({ open, onOpenChange, title, toNumber, submitting, on
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            An AI agent calls the customer from your business&apos;s Exotel number.
+            An AI agent calls the customer from your business&apos;s Vobiz number.
           </DialogDescription>
         </DialogHeader>
         <form

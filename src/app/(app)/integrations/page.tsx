@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Code2, Plug, RefreshCw, Search
 import { PageTitle } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ExotelConnect } from "@/components/integrations/exotel-connect"
+import { VobizConnect } from "@/components/integrations/vobiz-connect"
 import { SarvamCard } from "@/components/integrations/hub/byo-cards"
 import { IntegrationCard, timeAgo } from "@/components/integrations/hub/integration-card"
 import { EmailSenderCard } from "@/components/integrations/hub/email-sender-card"
@@ -27,7 +27,7 @@ const STATUS_FILTERS: { value: HubFilter["status"]; label: string }[] = [
 const START_HERE = [
   { id: "whatsapp", label: "WhatsApp", why: "Answer customers where they already write" },
   { id: "oauth:google", label: "Google Calendar", why: "Let agents book real appointments" },
-  { id: "exotel", label: "A phone line", why: "A +91 number your AI agent answers" },
+  { id: "vobiz", label: "A phone line (Vobiz)", why: "A +91 number your AI agent answers" },
 ]
 
 function Tile({ label, value, hint, tone, Icon }: { label: string; value: number; hint: string; tone: string; Icon: typeof Plug }) {
@@ -68,8 +68,8 @@ export default function IntegrationsPage() {
       return p ? <OAuthProviderCard key={id} p={p} hub={hub.oauth} status={entry.status} verification={hub.healthOf(id)} /> : null
     }
     switch (id) {
-      case "exotel":
-        return <ExotelConnect key={id} integration={hub.integrations.find((i) => i.provider === "exotel")} status={entry.status} verification={hub.healthOf(id)} />
+      case "vobiz":
+        return <VobizConnect key={id} integration={hub.integrations.find((i) => i.provider === "vobiz")} status={entry.status} verification={hub.healthOf(id)} />
       case "sarvam":
         return <SarvamCard key={id} status={entry.status} verification={hub.healthOf(id)} />
       case "email_sender":
@@ -156,7 +156,7 @@ export default function IntegrationsPage() {
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Start with these three</h2>
           <p className="mt-0.5 text-[13px] text-muted-foreground">Most businesses connect these first. You can add the rest any time.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {START_HERE.map((s) => (
+            {START_HERE.filter((s) => hub.entries.some((e) => e.id === s.id)).map((s) => (
               <button key={s.id} type="button" onClick={() => jump(s.id)} className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition hover:border-primary/50 hover:shadow-[var(--shadow-card-hover)]">
                 <span>
                   <span className="block text-[14px] font-semibold text-foreground">{s.label}</span>
