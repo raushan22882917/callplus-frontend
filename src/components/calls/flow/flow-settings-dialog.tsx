@@ -8,7 +8,7 @@ import { apiUpdateAIAgent } from "@/lib/api/endpoints";
 import { getApiErrorMessage } from "@/lib/api/client";
 import type { ApiErrorLike } from "@/lib/api/client";
 import type { AIAgent } from "@/lib/types/api";
-import { SARVAM_VOICES } from "@/lib/sarvam";
+import { DEFAULT_SARVAM_VOICE, SARVAM_VOICES } from "@/lib/sarvam";
 import { LanguageField } from "@/components/agents/language-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -72,7 +72,7 @@ export function FlowSettingsDialog({ agent, open, onOpenChange }: { agent?: AIAg
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label>Voice</Label>
-              <Select value={f.voice || "priya"} onValueChange={(v) => setF({ ...f, voice: v })}>
+              <Select value={f.voice || DEFAULT_SARVAM_VOICE} onValueChange={(v) => setF({ ...f, voice: v })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

@@ -46,9 +46,9 @@ export const SARVAM_HEARD_LANGUAGES = HEARD
 // subset of the 30+ available; the backend accepts any valid Sarvam speaker
 // name even if it's not in this shortlist.
 export const SARVAM_VOICES: { value: string; label: string }[] = [
+  { value: "ritu", label: "Ritu (Female, Warm)" },
   { value: "priya", label: "Priya (Female, Neutral)" },
   { value: "shubh", label: "Shubh (Male, Neutral)" },
-  { value: "ritu", label: "Ritu (Female, Warm)" },
   { value: "rahul", label: "Rahul (Male, Warm)" },
   { value: "kavya", label: "Kavya (Female, Expressive)" },
   { value: "aditya", label: "Aditya (Male, Professional)" },
@@ -57,7 +57,7 @@ export const SARVAM_VOICES: { value: string; label: string }[] = [
 ]
 
 export const DEFAULT_SARVAM_LANGUAGE = "en-IN"
-export const DEFAULT_SARVAM_VOICE = "priya"
+export const DEFAULT_SARVAM_VOICE = "ritu"
 
 export function languageByCode(code: string | null | undefined): SarvamLanguage | undefined {
   return SARVAM_LANGUAGES.find((lang) => lang.value === code)
