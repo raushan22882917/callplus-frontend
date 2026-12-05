@@ -6,7 +6,6 @@ import { PricingPlans, V6Shell } from "@/components/landing/v6/landing-v6"
 import { CtaBand, PageHero, SectionHead } from "@/components/landing/v6/page-kit"
 import { JsonLd } from "@/components/seo/json-ld"
 import { PER_MINUTE_OFFERS, SITE_URL, pageJsonLd } from "@/lib/seo"
-import { TIERS } from "@/lib/plans"
 import { GST, MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE } from "@/lib/rates"
 import { Estimator } from "./estimator"
 
@@ -43,11 +42,7 @@ const FAQ = [
   },
   {
     q: "Do you charge my card on your own?",
-    a: "No. Going past a plan's bundle can be billed as extra usage: an invoice a person in your business chooses to pay.",
-  },
-  {
-    q: "How does annual billing work?",
-    a: "You pay for ten months and get twelve.",
+    a: "No. The wallet is prepaid. You top up when you choose, and calls pause when the balance runs out, so there is never a surprise bill.",
   },
   {
     q: "Are prices inclusive of GST?",
@@ -68,17 +63,11 @@ export default function PricingPage() {
           extra: {
             mainEntity: {
               "@type": "OfferCatalog",
-              name: "CallPlus prices: pay as you go and monthly plans",
-              itemListElement: [...PER_MINUTE_OFFERS, ...TIERS.map((t) => ({
-                "@type": "Offer",
-                name: t.name,
-                description: t.blurb,
-                price: String(t.monthly),
-                priceCurrency: "INR",
-                priceSpecification: { "@type": "UnitPriceSpecification", price: String(t.monthly), priceCurrency: "INR", unitText: "month", valueAddedTaxIncluded: false },
-                availability: "https://schema.org/InStock",
-                url: `${SITE_URL}/pricing`,
-              }))],
+              name: "CallPlus prices: pay as you go",
+              itemListElement: [
+                ...PER_MINUTE_OFFERS,
+                { "@type": "Offer", name: "Free start", description: "10 AI call minutes once, no card", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${SITE_URL}/pricing` },
+              ],
             },
           },
         })}
@@ -94,7 +83,7 @@ export default function PricingPage() {
         }
         lead={
           <p>
-            Pay for what you use from a wallet, with no monthly fee. Answered calls are {rupee(low.inbound)} a minute and fall to {rupee(high.inbound)} on bigger top-ups; outbound calls {rupee(low.outbound)} to {rupee(high.outbound)}. Or take a monthly plan. Start free with 10 AI minutes and no card. Prices exclude GST of {gstPct}%.
+            Pay for what you use from a wallet, with no monthly fee. Answered calls are {rupee(low.inbound)} a minute and fall to {rupee(high.inbound)} on bigger top-ups; outbound calls {rupee(low.outbound)} to {rupee(high.outbound)}. Start free with 10 AI minutes and no card. Prices exclude GST of {gstPct}%.
           </p>
         }
         actions={
@@ -126,10 +115,10 @@ export default function PricingPage() {
       />
 
       <section aria-labelledby="plans">
-        <SectionHead id="plans" strong="Monthly plans." soft="A bundle of minutes and messages each month." className="!pb-4" />
+        <SectionHead id="plans" strong="Work out your cost." soft="Slide to your monthly minutes and messages." className="!pb-4" />
         <PricingPlans labelledBy="plans" />
         <p className="lp6-inner py-6 text-[13.5px] leading-relaxed text-[var(--l6-muted)]">
-          Annual billing is ten months for twelve. Going past a plan&apos;s bundle can be billed as extra usage, an invoice a person in your business chooses to pay. We do not charge your card by ourselves.
+          The wallet is prepaid: we never charge your card by ourselves, and calls stop when the balance runs out, so there is no surprise bill.
         </p>
       </section>
 

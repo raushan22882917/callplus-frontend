@@ -42,7 +42,6 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Accordion } from "@/components/aceternity"
-import { TIERS } from "@/lib/plans"
 import { MESSAGE_RATES, MINUTE_TIERS } from "@/lib/rates"
 import { agentSlugForRole } from "@/lib/ai-agents"
 import { useAuthStore } from "@/lib/stores/auth-store"
@@ -50,6 +49,7 @@ import { cn } from "@/lib/utils"
 import { RazorpayMark, WhatsAppMark } from "../brand-marks"
 import { AGENTS, CATEGORIES, HOME_FAQ, LANGUAGES, MENU, STEPS, WHAT_IS } from "../v5/content"
 import { BookingMock, CallbackMock, CallsMock, ConsoleMock, HandoffMock, LiveFloorMock, WhatsAppMock } from "./mocks"
+import { PriceSlider } from "./price-slider"
 import { Ribbon } from "./ribbon"
 import "./landing-v6.css"
 
@@ -686,78 +686,18 @@ function Trust() {
 
 const inr = (v: number) => "₹" + v.toLocaleString("en-IN")
 
-function BillingToggle({ annual, onChange }: { annual: boolean; onChange: (v: boolean) => void }) {
-  const reduced = useReducedMotion()
-  return (
-    <div role="group" aria-label="Billing period" className="lp6-toggle">
-      {[
-        { v: false, label: "Monthly" },
-        { v: true, label: "Annual · 2 months free" },
-      ].map((o) => (
-        <button key={o.label} type="button" aria-pressed={annual === o.v} onClick={() => onChange(o.v)} className="relative rounded-full px-4 py-2 text-[13px] font-medium">
-          {annual === o.v && (
-            <motion.span layoutId="lp6-billing" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={reduced ? { duration: 0 } : { type: "spring", bounce: 0.2, duration: 0.45 }} aria-hidden />
-          )}
-          <span className={cn("relative", annual === o.v ? "text-[var(--l6-ink)]" : "text-[var(--l6-muted)]")}>{o.label}</span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function PlanCells({ annual, signedIn, headingLevel = 3 }: { annual: boolean; signedIn: boolean; headingLevel?: 2 | 3 }) {
-  const H = headingLevel === 2 ? "h2" : "h3"
-  return (
-    <div className="lp6-cells grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-      {TIERS.map((t) => {
-        const free = t.monthly === 0
-        const price = free ? 0 : annual ? Math.round(t.yearly / 12) : t.monthly
-        return (
-          <article key={t.name} className={cn("lp6-cell flex flex-col", t.featured && "lp6-plan-featured")}>
-            <div className="flex items-center justify-between gap-2">
-              <H className="text-[18px] font-medium">{t.name}</H>
-              <span className={cn("lp6-tag", t.featured && "lp6-tag-brand")}>{t.tag}</span>
-            </div>
-            <p className="mt-1 text-[13px] text-[var(--l6-muted)]">{t.blurb}</p>
-            <p className="mt-7 text-[40px] font-normal leading-none tracking-[-0.04em] tabular-nums">{inr(price)}</p>
-            <p className="mt-2 min-h-[2.5em] text-[12.5px] text-[var(--l6-muted)]">
-              {free ? "free, with no time limit" : annual ? `a month, billed ${inr(t.yearly)} a year` : "a month, billed monthly"}
-            </p>
-            <Link href={signedIn ? "/dashboard" : "/signup"} className={cn("lp6-btn mt-5 w-full justify-center", !t.featured && "lp6-btn-light")}>
-              {t.cta}
-            </Link>
-            <ul className="mt-6 space-y-2.5 text-[13.5px]">
-              {t.features.map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--l6-brand)]" strokeWidth={2.5} aria-hidden /> {f}
-                </li>
-              ))}
-            </ul>
-          </article>
-        )
-      })}
-    </div>
-  )
-}
-
 function Pricing({ signedIn }: { signedIn: boolean }) {
-  const [annual, setAnnual] = React.useState(true)
-  const low = MINUTE_TIERS[MINUTE_TIERS.length - 1]
-  const high = MINUTE_TIERS[0]
   return (
     <section id="pricing" aria-labelledby="lp6-pricing-h" className="scroll-mt-16">
-      <div className="lp6-inner grid grid-cols-1 gap-6 pb-10 pt-20 sm:pt-28 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <div className="lp6-inner pb-10 pt-20 sm:pt-28">
         <FadeIn>
-          <TwoTone id="lp6-pricing-h" strong="AI receptionist pricing, in rupees." soft="Start free, then pay monthly or per minute." className="max-w-3xl" />
-        </FadeIn>
-        <FadeIn delay={0.08}>
-          <BillingToggle annual={annual} onChange={setAnnual} />
+          <TwoTone id="lp6-pricing-h" strong="AI call pricing, in rupees." soft="Slide to your usage. Pay only for what you use." className="max-w-3xl" />
         </FadeIn>
       </div>
-      <PlanCells annual={annual} signedIn={signedIn} />
+      <PriceSlider signedIn={signedIn} />
       <div className="lp6-inner grid grid-cols-1 gap-4 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <p className="text-[14px] leading-relaxed text-[var(--l6-muted)]">
-          <b className="font-medium text-[var(--l6-ink)]">Or pay per minute.</b> Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and email ₹{MESSAGE_RATES.email.toFixed(2)}. The wallet balance never expires. Prices exclude 18% GST.
+          <b className="font-medium text-[var(--l6-ink)]">Top up from {inr(MINUTE_TIERS[0].from)}.</b> Bigger top-ups lower the minute rate, down to {inr(MINUTE_TIERS[MINUTE_TIERS.length - 1].inbound)}. Email is ₹{MESSAGE_RATES.email.toFixed(2)} a message. Prices exclude 18% GST.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/pricing" className="lp6-btn lp6-btn-light lp6-btn-sm">
@@ -772,16 +712,12 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
   )
 }
 
-/** The plan cards with their billing toggle, for /pricing. */
+/** The price slider, for /pricing. */
 export function PricingPlans({ labelledBy }: { labelledBy: string }) {
   const signedIn = useSignedIn()
-  const [annual, setAnnual] = React.useState(true)
   return (
     <div aria-labelledby={labelledBy} role="group">
-      <div className="lp6-inner flex justify-start pb-6 sm:justify-end">
-        <BillingToggle annual={annual} onChange={setAnnual} />
-      </div>
-      <PlanCells annual={annual} signedIn={signedIn} />
+      <PriceSlider signedIn={signedIn} />
     </div>
   )
 }

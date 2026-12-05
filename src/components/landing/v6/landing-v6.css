@@ -896,6 +896,35 @@
     border-radius: 999px;
     background: #ebebe6;
   }
+  .lp6-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--l6-brand) var(--fill, 0%), #e4e4de var(--fill, 0%));
+    cursor: pointer;
+  }
+  .lp6-range:focus-visible {
+    outline: 2px solid var(--l6-brand);
+    outline-offset: 4px;
+  }
+  .lp6-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--l6-brand);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  }
+  .lp6-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--l6-brand);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  }
   .lp6-plan-featured {
     background: var(--l6-card);
     box-shadow: inset 0 3px 0 var(--l6-brand);
