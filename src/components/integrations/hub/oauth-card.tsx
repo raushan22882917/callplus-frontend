@@ -25,6 +25,7 @@ const FEATURE_TEXT: Record<string, string> = {
   calendar_sync: "Appointments sync to your calendar",
   busy_blocking: "Hides slots when you are busy",
   mail: "Send and read email",
+  ai_email: "AI agents can email customers",
   crm_push: "New leads go to your CRM",
   notifications: "Alerts in a channel",
   orders: "Agents look up orders",

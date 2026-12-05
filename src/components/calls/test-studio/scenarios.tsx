@@ -37,7 +37,7 @@ const CHECKS: { type: TestCheckType; label: string; hint: string }[] = [
   { type: "must_not_say", label: "Never says", hint: "A word or phrase the agent must never say" },
   { type: "must_end", label: "Ends the call", hint: "The call reaches an End step" },
 ];
-const TOOLS = ["create_ticket", "schedule_callback", "get_customer", "list_recent_tickets", "add_customer_note", "search_knowledge_base", "send_whatsapp_message", "create_customer_payment_link", "transfer_call"];
+const TOOLS = ["create_ticket", "schedule_callback", "get_customer", "list_recent_tickets", "add_customer_note", "search_knowledge_base", "send_whatsapp_message", "send_email", "create_customer_payment_link", "transfer_call"];
 
 const emptyCase = (): TestCase => ({ name: "", persona: "", opening: "", variables: {}, checks: [{ type: "judge", value: "" }], max_turns: 8, enabled: true });
 const errText = (e: unknown) => (e as ApiErrorLike)?.response?.data?.detail || "Please try again.";
