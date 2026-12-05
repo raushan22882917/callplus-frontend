@@ -1,27 +1,57 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { PublicFrame } from "@/components/seo/public-frame"
+import { ArrowRight, BadgeIndianRupee, Mic, Phone, ReceiptText, Wallet } from "lucide-react"
+import { Accordion } from "@/components/aceternity"
+import { PricingPlans, V6Shell } from "@/components/landing/v6/landing-v6"
+import { CtaBand, PageHero, SectionHead } from "@/components/landing/v6/page-kit"
 import { JsonLd } from "@/components/seo/json-ld"
-import { pageJsonLd } from "@/lib/seo"
+import { SITE_URL, pageJsonLd } from "@/lib/seo"
 import { TIERS } from "@/lib/plans"
 import { GST, MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE } from "@/lib/rates"
+import { Estimator } from "./estimator"
 
+const TITLE = "AI Receptionist Pricing in India, in Rupees | CallPlus"
 const PRICING_DESCRIPTION =
   "CallPlus pricing: pay per minute or message from a prepaid wallet, or choose a monthly plan from Free to Scale. 10 free AI minutes, no card. Prices exclude 18% GST."
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: { absolute: TITLE },
   description: PRICING_DESCRIPTION,
   alternates: { canonical: "/pricing" },
+  openGraph: { type: "website", url: `${SITE_URL}/pricing`, title: TITLE, description: PRICING_DESCRIPTION },
 }
 
-const rupee = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 })
+const rupee = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })
+const gstPct = Math.round(GST * 100)
+
+const FAQ = [
+  {
+    q: "Is there a free plan?",
+    a: "Yes. The Free plan gives you 10 AI call minutes once, 50 WhatsApp messages, one agent and one number, with no card and no time limit.",
+  },
+  {
+    q: "What does a minute include?",
+    a: "Hearing and speaking on the call, with CallPlus's Sarvam, is included in the minute. There are no speech keys to bring.",
+  },
+  {
+    q: "Do you charge my card on your own?",
+    a: "No. Going past a plan's bundle can be billed as extra usage: an invoice a person in your business chooses to pay.",
+  },
+  {
+    q: "How does annual billing work?",
+    a: "You pay for ten months and get twelve.",
+  },
+  {
+    q: "Are prices inclusive of GST?",
+    a: `No. Every price on this page excludes GST of ${gstPct}%, which is added to the invoice.`,
+  },
+]
 
 export default function PricingPage() {
   const low = MINUTE_TIERS[0]
   const high = MINUTE_TIERS[MINUTE_TIERS.length - 1]
   return (
-    <PublicFrame>
+    <V6Shell>
       <JsonLd
         data={pageJsonLd({
           path: "/pricing",
@@ -39,86 +69,149 @@ export default function PricingPage() {
                 priceCurrency: "INR",
                 priceSpecification: { "@type": "UnitPriceSpecification", price: String(t.monthly), priceCurrency: "INR", unitText: "month", valueAddedTaxIncluded: false },
                 availability: "https://schema.org/InStock",
-                url: "https://callplus.autobot360.com/pricing",
+                url: `${SITE_URL}/pricing`,
               })),
             },
           },
         })}
       />
-      <h1 className="text-3xl font-semibold tracking-tight">Pricing</h1>
-      <p id="direct-answer" className="mt-4 text-[16px] leading-relaxed text-zinc-700">
-        Pay for what you use, or take a monthly plan. Answered calls start at {rupee(low.inbound)} a minute and fall to {rupee(high.inbound)} when your spend is high. Start free with 10 AI minutes and no card. Prices exclude GST of {Math.round(GST * 100)}%.
-      </p>
 
-      <section className="mt-10" aria-labelledby="payg">
-        <h2 id="payg" className="text-xl font-semibold tracking-tight text-zinc-900">Pay as you use</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-zinc-700">
-          Top up a wallet and pay by the minute or message. The minute rate depends on that month&apos;s spend.
-        </p>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[420px] border-collapse text-left text-[14px]">
-            <caption className="sr-only">Call minute rates before GST</caption>
-            <thead>
-              <tr className="border-b border-zinc-200 text-zinc-500">
-                <th className="py-2 pr-4 font-medium">Monthly spend from</th>
-                <th className="py-2 pr-4 font-medium">Answered call, per minute</th>
-                <th className="py-2 font-medium">Outbound call, per minute</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MINUTE_TIERS.map((t) => (
-                <tr key={t.from} className="border-b border-zinc-100">
-                  <td className="py-2 pr-4">{rupee(t.from)}</td>
-                  <td className="py-2 pr-4">{rupee(t.inbound)}</td>
-                  <td className="py-2">{rupee(t.outbound)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-[15px] text-zinc-700">
-          Browser calls and calls on a number connected through your own Exotel account are {rupee(OWN_LINE_RATE)} a minute.
-        </p>
-        <p className="mt-2 text-[15px] text-zinc-700">
-          Messages: WhatsApp {rupee(MESSAGE_RATES.whatsapp)}, SMS {rupee(MESSAGE_RATES.sms)}, email to customers {rupee(MESSAGE_RATES.email)}, each.
-        </p>
-      </section>
+      <PageHero
+        crumbs={[{ label: "Pricing" }]}
+        kicker="Pricing"
+        title={
+          <>
+            AI receptionist pricing, <span className="text-[var(--l6-soft)]">in rupees.</span>
+          </>
+        }
+        lead={
+          <p>
+            Pay for what you use, or take a monthly plan. Answered calls start at {rupee(low.inbound)} a minute and fall to {rupee(high.inbound)} when your spend is high. Start free with 10 AI minutes and no card. Prices exclude GST of {gstPct}%.
+          </p>
+        }
+        actions={
+          <>
+            <Link href="/signup" className="lp6-btn">
+              Start free <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <a href="#estimate" className="lp6-btn lp6-btn-light">
+              Estimate your month
+            </a>
+          </>
+        }
+        aside={
+          <ul className="lp6-stage grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Rates at a glance">
+            {[
+              { icon: Phone, big: `${rupee(high.inbound)}–${rupee(low.inbound)}`, label: "a minute for answered calls" },
+              { icon: Mic, big: `${rupee(high.outbound)}–${rupee(low.outbound)}`, label: "a minute for outbound calls" },
+              { icon: BadgeIndianRupee, big: rupee(MESSAGE_RATES.whatsapp), label: "a WhatsApp message" },
+              { icon: Wallet, big: "10", label: "free AI minutes, no card" },
+            ].map((f) => (
+              <li key={f.label} className="rounded-2xl bg-white p-5 shadow-[0_0_0_1px_var(--l6-line)]">
+                <f.icon className="h-5 w-5 text-[var(--l6-brand)]" aria-hidden />
+                <p className="mt-4 text-[30px] font-normal leading-none tracking-[-0.04em] tabular-nums">{f.big}</p>
+                <p className="mt-2 text-[13px] text-[var(--l6-muted)]">{f.label}</p>
+              </li>
+            ))}
+          </ul>
+        }
+      />
 
-      <section className="mt-10" aria-labelledby="plans">
-        <h2 id="plans" className="text-xl font-semibold tracking-tight text-zinc-900">Monthly plans</h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          {TIERS.map((t) => (
-            <div key={t.name} className="rounded-xl border border-zinc-200 p-4">
-              <h3 className="text-[16px] font-semibold text-zinc-900">{t.name}</h3>
-              <p className="mt-0.5 text-[13px] text-zinc-500">{t.blurb}</p>
-              <p className="mt-2 text-[22px] font-semibold text-zinc-900">
-                {t.monthly === 0 ? "₹0" : rupee(t.monthly)}
-                <span className="ml-1 text-[13px] font-normal text-zinc-500">{t.monthly === 0 ? "to start" : "a month"}</span>
-              </p>
-              <ul className="mt-3 space-y-1 text-[14px] text-zinc-700">
-                {t.features.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-[14px] text-zinc-600">
+      <section aria-labelledby="plans">
+        <SectionHead id="plans" strong="Monthly plans." soft="A bundle of minutes and messages each month." className="!pb-4" />
+        <PricingPlans labelledBy="plans" />
+        <p className="lp6-inner py-6 text-[13.5px] leading-relaxed text-[var(--l6-muted)]">
           Annual billing is ten months for twelve. Going past a plan&apos;s bundle can be billed as extra usage, an invoice a person in your business chooses to pay. We do not charge your card by ourselves.
         </p>
       </section>
 
-      <section className="mt-10 text-[15px] leading-relaxed text-zinc-700" aria-labelledby="notes">
-        <h2 id="notes" className="text-xl font-semibold tracking-tight text-zinc-900">Good to know</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Every call hears and speaks with CallPlus&apos;s Sarvam, included in the minute. There are no speech keys to bring.</li>
-          <li>Phone numbers: on a paid plan, request one from CallPlus in the app, or connect your own Exotel account and add your own number.</li>
-        </ul>
-        <p className="mt-4">
-          <Link href="/signup" className="rounded-lg bg-[#2b84ff] px-3 py-1.5 font-medium text-white hover:bg-[#1f6fe0]">Start free</Link>{" "}
-          <Link href="/answers/callplus-pricing" className="ml-3 text-[#1f6fe0] hover:underline">Read the longer answer</Link>
-        </p>
+      <section aria-labelledby="payg">
+        <SectionHead
+          id="payg"
+          strong="Pay as you use."
+          soft="Top up a wallet, pay by the minute or message."
+          intro="The minute rate depends on that month's spend: the more you use, the less each minute costs."
+        />
+        <div className="lp6-inner grid grid-cols-1 gap-8 pb-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="lp6-table-wrap !mt-0">
+            <table className="lp6-table min-w-[420px]">
+              <caption>Call minute rates before GST</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Monthly spend from</th>
+                  <th scope="col">Answered call, per minute</th>
+                  <th scope="col">Outbound call, per minute</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MINUTE_TIERS.map((t) => (
+                  <tr key={t.from}>
+                    <td className="tabular-nums">{rupee(t.from)}</td>
+                    <td className="tabular-nums">{rupee(t.inbound)}</td>
+                    <td className="tabular-nums">{rupee(t.outbound)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-3">
+            <ul className="grid grid-cols-3 gap-3" aria-label="Message rates before GST">
+              {[
+                { label: "WhatsApp", v: MESSAGE_RATES.whatsapp },
+                { label: "SMS", v: MESSAGE_RATES.sms },
+                { label: "Email", v: MESSAGE_RATES.email },
+              ].map((m) => (
+                <li key={m.label} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--l6-line)]">
+                  <p className="text-[12.5px] text-[var(--l6-muted)]">{m.label}</p>
+                  <p className="mt-2 text-[24px] leading-none tracking-[-0.03em] tabular-nums">{rupee(m.v)}</p>
+                  <p className="mt-1 text-[11.5px] text-[var(--l6-muted)]">a message</p>
+                </li>
+              ))}
+            </ul>
+            <p className="rounded-2xl bg-white p-4 text-[14px] leading-relaxed text-[var(--l6-muted)] shadow-[0_0_0_1px_var(--l6-line)]">
+              <b className="font-medium text-[var(--l6-ink)]">{rupee(OWN_LINE_RATE)} a minute</b> for browser calls and calls on a number connected through your own Exotel account.
+            </p>
+          </div>
+        </div>
       </section>
-    </PublicFrame>
+
+      <section id="estimate" aria-labelledby="estimate-h" className="scroll-mt-20">
+        <SectionHead id="estimate-h" strong="Estimate your month." soft="Move the sliders to see the bill." className="!pb-8" />
+        <Estimator />
+      </section>
+
+      <section aria-labelledby="notes-h">
+        <SectionHead id="notes-h" strong="Good to know." className="!pb-8" />
+        <ul className="lp6-cells grid grid-cols-1 md:grid-cols-3">
+          {[
+            { icon: Mic, title: "Speech is included", body: "Every call hears and speaks with CallPlus's Sarvam, included in the minute. There are no speech keys to bring." },
+            { icon: Phone, title: "Phone numbers", body: "On a paid plan, request one from CallPlus in the app, or connect your own Exotel account and add your own number." },
+            { icon: ReceiptText, title: "No surprise charges", body: "Extra usage arrives as an invoice someone in your business chooses to pay. The wallet balance never expires." },
+          ].map((n) => (
+            <li key={n.title} className="lp6-cell">
+              <n.icon className="h-5 w-5 text-[var(--l6-brand)]" aria-hidden />
+              <h3 className="mt-5 text-[16px] font-medium">{n.title}</h3>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--l6-muted)]">{n.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="pricing-faq-h" className="lp6-inner grid grid-cols-1 gap-10 py-20 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+        <div>
+          <h2 id="pricing-faq-h" className="lp6-h2">
+            Pricing questions, <span className="text-[var(--l6-soft)]">answered.</span>
+          </h2>
+          <Link href="/answers/callplus-pricing" className="lp6-btn lp6-btn-light lp6-btn-sm mt-6">
+            Read the longer answer <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </div>
+        <div className="lp6-faq">
+          <Accordion items={FAQ} idPrefix="pricing-faq" />
+        </div>
+      </section>
+
+      <CtaBand body="Start free with 10 AI minutes. No card needed." secondary={{ href: "/contact", label: "Enterprise: talk to us" }} />
+    </V6Shell>
   )
 }

@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { PublicFrame } from "@/components/seo/public-frame"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { V6Shell } from "@/components/landing/v6/landing-v6"
+import { CtaBand, Crumbs } from "@/components/landing/v6/page-kit"
+import { JsonLd } from "@/components/seo/json-ld"
 import { ANSWERS, ANSWERS_UPDATED, type Answer, answerUrl, englishUrl, getAnswer } from "@/lib/answers"
 import { SITE_NAME, SITE_URL } from "@/lib/seo"
 
@@ -68,80 +71,145 @@ function graphFor(answer: Answer) {
   return { "@context": "https://schema.org", "@graph": graph }
 }
 
+const updatedLabel = new Date(ANSWERS_UPDATED).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+
+/** An id for each section heading so the contents list can link to it. */
+const sectionId = (heading: string, i: number) => `s${i + 1}-` + heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)
+
 export default async function AnswerPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params
   const answer = getAnswer(slug)
   if (!answer) notFound()
   const english = answer.translationOf ? getAnswer(answer.translationOf) : answer
+  const related = answer.related.map((r) => getAnswer(r)).filter((r): r is Answer => Boolean(r))
   return (
-    <PublicFrame>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graphFor(answer)).replace(/</g, "\\u003c") }} />
+    <V6Shell>
+      <JsonLd data={graphFor(answer)} />
       <article lang={answer.locale ?? "en-IN"}>
-        <p className="text-[12.5px] text-zinc-500">
-          <Link href="/answers" className="hover:text-zinc-800">Answers</Link>
-          <span> · updated {ANSWERS_UPDATED}</span>
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-900">{answer.question}</h1>
-        <p id="direct-answer" className="mt-4 text-[16.5px] leading-relaxed text-zinc-800">{answer.direct}</p>
-        {english && (answer.locale || english.translations) ? (
-          <p className="mt-3 text-[13px] text-zinc-500">
-            {answer.locale ? <Link href={`/answers/${english.slug}`} className="underline">English</Link> : <span>English</span>}
-            {Object.entries(english.translations ?? {}).map(([locale, translated]) => (
-              <span key={locale}>
-                {" · "}
-                {translated === answer.slug ? <span>हिन्दी</span> : <Link href={`/answers/${translated}`} className="underline">हिन्दी</Link>}
-              </span>
-            ))}
+        <header className="lp6-inner pb-12 pt-10 sm:pb-16 sm:pt-14">
+          <Crumbs items={[{ href: "/answers", label: "Answers" }, { label: answer.question }]} />
+          <p className="lp6-kicker mt-8">Answer · updated {updatedLabel}</p>
+          <h1 className="lp6-h1 mt-4 max-w-[22ch] !text-[clamp(2.2rem,4.8vw,3.8rem)]">{answer.question}</h1>
+          <p id="direct-answer" className="mt-6 max-w-[44rem] rounded-2xl bg-white p-5 text-[17px] leading-relaxed shadow-[0_0_0_1px_var(--l6-line),0_20px_40px_-30px_rgba(17,18,20,0.35)] sm:p-6">
+            {answer.direct}
           </p>
-        ) : null}
-        {answer.sections.map((section) => (
-          <section key={section.heading} className="mt-10">
-            <h2 className="text-xl font-semibold tracking-tight text-zinc-900">{section.heading}</h2>
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="mt-3 text-[15px] leading-relaxed text-zinc-700">{paragraph}</p>
-            ))}
-            {section.steps ? (
-              <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-zinc-700">
-                {section.steps.map((step) => <li key={step}>{step}</li>)}
-              </ol>
-            ) : null}
-            {section.table ? (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-[13.5px]">
-                  <caption className="mb-2 text-left text-[13px] text-zinc-500">{section.table.caption}</caption>
-                  <thead>
-                    <tr className="border-b border-zinc-300">
-                      {section.table.headers.map((header) => (
-                        <th key={header} scope="col" className="py-2 pr-4 font-semibold text-zinc-900">{header}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {section.table.rows.map((row) => (
-                      <tr key={row.join("|")} className="border-b border-zinc-200">
-                        {row.map((cell, i) => (
-                          <td key={cell + i} className="py-2 pr-4 text-zinc-700">{cell}</td>
-                        ))}
-                      </tr>
+          {english && (answer.locale || english.translations) ? (
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-[var(--l6-muted)]">
+              <span>Read in</span>
+              {answer.locale ? (
+                <Link href={`/answers/${english.slug}`} className="lp6-tag hover:text-[var(--l6-ink)]" lang="en">
+                  English
+                </Link>
+              ) : (
+                <span className="lp6-tag lp6-tag-brand" aria-current="page" lang="en">
+                  English
+                </span>
+              )}
+              {Object.entries(english.translations ?? {}).map(([locale, translated]) =>
+                translated === answer.slug ? (
+                  <span key={locale} className="lp6-tag lp6-tag-brand" aria-current="page" lang="hi">
+                    हिन्दी
+                  </span>
+                ) : (
+                  <Link key={locale} href={`/answers/${translated}`} className="lp6-tag hover:text-[var(--l6-ink)]" lang="hi">
+                    हिन्दी
+                  </Link>
+                ),
+              )}
+            </p>
+          ) : null}
+        </header>
+
+        <div className="lp6-inner grid grid-cols-1 gap-12 border-t border-[var(--l6-line)] py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16">
+          <div className="lp6-prose max-w-[44rem]">
+            {answer.sections.map((section, i) => (
+              <section key={section.heading} aria-labelledby={sectionId(section.heading, i)}>
+                <h2 id={sectionId(section.heading, i)}>{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {section.steps ? (
+                  <ol>
+                    {section.steps.map((step) => (
+                      <li key={step}>{step}</li>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </ol>
+                ) : null}
+                {section.table ? (
+                  <div className="lp6-table-wrap">
+                    <table className="lp6-table">
+                      <caption>{section.table.caption}</caption>
+                      <thead>
+                        <tr>
+                          {section.table.headers.map((header) => (
+                            <th key={header} scope="col">
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.table.rows.map((row) => (
+                          <tr key={row.join("|")}>
+                            {row.map((cell, j) => (
+                              <td key={cell + j}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </section>
+            ))}
+          </div>
+
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            {answer.sections.length > 1 ? (
+              <nav aria-label="On this page" className="lp6-toc">
+                <p className="mb-3 text-[12px] font-medium uppercase tracking-wider text-[var(--l6-muted)]">On this page</p>
+                {answer.sections.map((section, i) => (
+                  <a key={section.heading} href={`#${sectionId(section.heading, i)}`}>
+                    {section.heading}
+                  </a>
+                ))}
+              </nav>
             ) : null}
-          </section>
-        ))}
-        <nav aria-label="Related answers" className="mt-12 border-t border-zinc-200 pt-6">
-          <h2 className="text-[13px] font-medium uppercase tracking-[0.1em] text-zinc-500">Related</h2>
-          <ul className="mt-3 space-y-2 text-[15px]">
-            {answer.related.map((slug) => {
-              const related = getAnswer(slug)
-              return related ? (
-                <li key={slug}><Link href={`/answers/${slug}`} className="text-[#1f6fe0] hover:underline">{related.question}</Link></li>
-              ) : null
-            })}
+            <div className="lp6-ai-card !p-5">
+              <p className="text-[15px] font-medium">Try it on your own line</p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--l6-muted)]">10 free AI minutes. No card needed.</p>
+              <Link href="/signup" className="lp6-btn lp6-btn-sm mt-4">
+                Start free <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      {related.length ? (
+        <nav aria-labelledby="related-h">
+          <div className="lp6-inner border-t border-[var(--l6-line)] pb-8 pt-16">
+            <h2 id="related-h" className="lp6-h2">
+              Related <span className="text-[var(--l6-soft)]">answers.</span>
+            </h2>
+          </div>
+          <ul className="lp6-cells grid grid-cols-1 md:grid-cols-3">
+            {related.slice(0, 3).map((r) => (
+              <li key={r.slug} className="lp6-cell group relative" lang={r.locale ?? "en-IN"}>
+                <h3 className="flex items-start justify-between gap-3 text-[17px] font-normal leading-snug">
+                  <Link href={`/answers/${r.slug}`} className="after:absolute after:inset-0 group-hover:underline">
+                    {r.question}
+                  </Link>
+                  <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-[var(--l6-muted)]" aria-hidden />
+                </h3>
+                <p className="mt-2 line-clamp-3 text-[13.5px] leading-relaxed text-[var(--l6-muted)]">{r.direct}</p>
+              </li>
+            ))}
           </ul>
         </nav>
-      </article>
-    </PublicFrame>
+      ) : null}
+
+      <CtaBand secondary={{ href: "/answers", label: "All answers" }} />
+    </V6Shell>
   )
 }

@@ -226,8 +226,12 @@
     color: var(--l6-muted);
     transition: color 0.15s ease;
   }
-  .lp6-nav-link:hover {
+  .lp6-nav-link:hover,
+  .lp6-nav-link[aria-current="page"] {
     color: var(--l6-ink);
+  }
+  .lp6-nav-link[aria-current="page"] {
+    background: rgba(17, 18, 20, 0.05);
   }
 
   /* Hero */
@@ -937,6 +941,161 @@
     color: transparent;
     -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
     user-select: none;
+  }
+
+  /* Long-form reading (answers, docs): a measured column with quiet tables and code. */
+  .lp6-prose {
+    font-size: 16px;
+    line-height: 1.75;
+    color: #3a3a36;
+  }
+  .lp6-prose h2 {
+    margin-top: 3rem;
+    font-size: clamp(22px, 2.4vw, 28px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--l6-ink);
+    scroll-margin-top: 88px;
+  }
+  .lp6-prose > h2:first-child,
+  .lp6-prose > section:first-child > h2:first-child {
+    margin-top: 0;
+  }
+  .lp6-prose p {
+    margin-top: 1rem;
+  }
+  .lp6-prose ol {
+    margin-top: 1.25rem;
+    counter-reset: lp6-step;
+    display: grid;
+    gap: 10px;
+  }
+  .lp6-prose ol > li {
+    counter-increment: lp6-step;
+    position: relative;
+    padding: 12px 16px 12px 52px;
+    border-radius: 14px;
+    background: var(--l6-card);
+    box-shadow: 0 0 0 1px var(--l6-line);
+  }
+  .lp6-prose ol > li::before {
+    content: counter(lp6-step, decimal-leading-zero);
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--l6-brand);
+    font-variant-numeric: tabular-nums;
+  }
+  .lp6-prose code,
+  .lp6-code-inline {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #ebebe6;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.86em;
+    color: var(--l6-ink);
+  }
+  .lp6-table-wrap {
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    border-radius: 16px;
+    background: var(--l6-card);
+    box-shadow: 0 0 0 1px var(--l6-line);
+  }
+  .lp6-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .lp6-table caption {
+    padding: 14px 18px 0;
+    text-align: left;
+    font-size: 12.5px;
+    color: var(--l6-muted);
+  }
+  .lp6-table th {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--l6-line);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--l6-muted);
+    white-space: nowrap;
+  }
+  .lp6-table td {
+    padding: 12px 18px;
+    border-bottom: 1px dashed var(--l6-line);
+    color: var(--l6-ink);
+  }
+  .lp6-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .lp6-code {
+    overflow-x: auto;
+    border-radius: 16px;
+    background: #111214;
+    color: #e7e7e2;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12.5px;
+    line-height: 1.7;
+    box-shadow: 0 30px 60px -36px rgba(17, 18, 20, 0.55);
+  }
+  .lp6-code-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: inherit;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .lp6-code pre {
+    margin: 0;
+    padding: 16px;
+    white-space: pre;
+  }
+  .lp6-method {
+    display: inline-grid;
+    place-items: center;
+    min-width: 58px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .lp6-method-get {
+    background: #e7f7ef;
+    color: #047857;
+  }
+  .lp6-method-post {
+    background: var(--l6-tint);
+    color: var(--l6-brand);
+  }
+  .lp6-method-patch,
+  .lp6-method-put {
+    background: #fff4e5;
+    color: #b45309;
+  }
+  .lp6-method-delete {
+    background: #fdecec;
+    color: #b91c1c;
+  }
+  .lp6-toc a {
+    display: block;
+    padding: 6px 12px;
+    border-left: 1px solid var(--l6-line);
+    font-size: 13.5px;
+    color: var(--l6-muted);
+  }
+  .lp6-toc a:hover {
+    border-color: var(--l6-ink);
+    color: var(--l6-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {

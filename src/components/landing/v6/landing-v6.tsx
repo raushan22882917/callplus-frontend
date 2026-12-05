@@ -12,6 +12,7 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react"
 import {
   ArrowRight,
@@ -113,6 +114,7 @@ function Announcement() {
 function Navbar({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = React.useState(false)
   const [scrolled, setScrolled] = React.useState(false)
+  const pathname = usePathname()
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40))
   const start = signedIn ? { href: "/dashboard", label: "Open console" } : { href: "/signup", label: "Start free" }
@@ -133,7 +135,7 @@ function Navbar({ signedIn }: { signedIn: boolean }) {
         </Link>
         <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
           {MENU.map((m) => (
-            <Link key={m.href} href={m.href} className="lp6-nav-link">
+            <Link key={m.href} href={m.href} className="lp6-nav-link" aria-current={pathname === m.href || pathname?.startsWith(`${m.href}/`) ? "page" : undefined}>
               {m.label}
             </Link>
           ))}
@@ -685,9 +687,62 @@ function Trust() {
 
 const inr = (v: number) => "₹" + v.toLocaleString("en-IN")
 
+function BillingToggle({ annual, onChange }: { annual: boolean; onChange: (v: boolean) => void }) {
+  const reduced = useReducedMotion()
+  return (
+    <div role="group" aria-label="Billing period" className="lp6-toggle">
+      {[
+        { v: false, label: "Monthly" },
+        { v: true, label: "Annual · 2 months free" },
+      ].map((o) => (
+        <button key={o.label} type="button" aria-pressed={annual === o.v} onClick={() => onChange(o.v)} className="relative rounded-full px-4 py-2 text-[13px] font-medium">
+          {annual === o.v && (
+            <motion.span layoutId="lp6-billing" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={reduced ? { duration: 0 } : { type: "spring", bounce: 0.2, duration: 0.45 }} aria-hidden />
+          )}
+          <span className={cn("relative", annual === o.v ? "text-[var(--l6-ink)]" : "text-[var(--l6-muted)]")}>{o.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function PlanCells({ annual, signedIn, headingLevel = 3 }: { annual: boolean; signedIn: boolean; headingLevel?: 2 | 3 }) {
+  const H = headingLevel === 2 ? "h2" : "h3"
+  return (
+    <div className="lp6-cells grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+      {TIERS.map((t) => {
+        const free = t.monthly === 0
+        const price = free ? 0 : annual ? Math.round(t.yearly / 12) : t.monthly
+        return (
+          <article key={t.name} className={cn("lp6-cell flex flex-col", t.featured && "lp6-plan-featured")}>
+            <div className="flex items-center justify-between gap-2">
+              <H className="text-[18px] font-medium">{t.name}</H>
+              <span className={cn("lp6-tag", t.featured && "lp6-tag-brand")}>{t.tag}</span>
+            </div>
+            <p className="mt-1 text-[13px] text-[var(--l6-muted)]">{t.blurb}</p>
+            <p className="mt-7 text-[40px] font-normal leading-none tracking-[-0.04em] tabular-nums">{inr(price)}</p>
+            <p className="mt-2 min-h-[2.5em] text-[12.5px] text-[var(--l6-muted)]">
+              {free ? "free, with no time limit" : annual ? `a month, billed ${inr(t.yearly)} a year` : "a month, billed monthly"}
+            </p>
+            <Link href={signedIn ? "/dashboard" : "/signup"} className={cn("lp6-btn mt-5 w-full justify-center", !t.featured && "lp6-btn-light")}>
+              {t.cta}
+            </Link>
+            <ul className="mt-6 space-y-2.5 text-[13.5px]">
+              {t.features.map((f) => (
+                <li key={f} className="flex gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--l6-brand)]" strokeWidth={2.5} aria-hidden /> {f}
+                </li>
+              ))}
+            </ul>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
+
 function Pricing({ signedIn }: { signedIn: boolean }) {
   const [annual, setAnnual] = React.useState(true)
-  const reduced = useReducedMotion()
   const low = MINUTE_TIERS[MINUTE_TIERS.length - 1]
   const high = MINUTE_TIERS[0]
   return (
@@ -697,50 +752,10 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
           <TwoTone id="lp6-pricing-h" strong="AI receptionist pricing, in rupees." soft="Start free, then pay monthly or per minute." className="max-w-3xl" />
         </FadeIn>
         <FadeIn delay={0.08}>
-          <div role="group" aria-label="Billing period" className="lp6-toggle">
-            {[
-              { v: false, label: "Monthly" },
-              { v: true, label: "Annual · 2 months free" },
-            ].map((o) => (
-              <button key={o.label} type="button" aria-pressed={annual === o.v} onClick={() => setAnnual(o.v)} className="relative rounded-full px-4 py-2 text-[13px] font-medium">
-                {annual === o.v && (
-                  <motion.span layoutId="lp6-billing" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={reduced ? { duration: 0 } : { type: "spring", bounce: 0.2, duration: 0.45 }} aria-hidden />
-                )}
-                <span className={cn("relative", annual === o.v ? "text-[var(--l6-ink)]" : "text-[var(--l6-muted)]")}>{o.label}</span>
-              </button>
-            ))}
-          </div>
+          <BillingToggle annual={annual} onChange={setAnnual} />
         </FadeIn>
       </div>
-      <div className="lp6-cells grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-        {TIERS.map((t) => {
-          const free = t.monthly === 0
-          const price = free ? 0 : annual ? Math.round(t.yearly / 12) : t.monthly
-          return (
-            <article key={t.name} className={cn("lp6-cell flex flex-col", t.featured && "lp6-plan-featured")}>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[18px] font-medium">{t.name}</h3>
-                <span className={cn("lp6-tag", t.featured && "lp6-tag-brand")}>{t.tag}</span>
-              </div>
-              <p className="mt-1 text-[13px] text-[var(--l6-muted)]">{t.blurb}</p>
-              <p className="mt-7 text-[40px] font-normal leading-none tracking-[-0.04em] tabular-nums">{inr(price)}</p>
-              <p className="mt-2 min-h-[2.5em] text-[12.5px] text-[var(--l6-muted)]">
-                {free ? "free, with no time limit" : annual ? `a month, billed ${inr(t.yearly)} a year` : "a month, billed monthly"}
-              </p>
-              <Link href={signedIn ? "/dashboard" : "/signup"} className={cn("lp6-btn mt-5 w-full justify-center", !t.featured && "lp6-btn-light")}>
-                {t.cta}
-              </Link>
-              <ul className="mt-6 space-y-2.5 text-[13.5px]">
-                {t.features.map((f) => (
-                  <li key={f} className="flex gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--l6-brand)]" strokeWidth={2.5} aria-hidden /> {f}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          )
-        })}
-      </div>
+      <PlanCells annual={annual} signedIn={signedIn} />
       <div className="lp6-inner grid grid-cols-1 gap-4 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <p className="text-[14px] leading-relaxed text-[var(--l6-muted)]">
           <b className="font-medium text-[var(--l6-ink)]">Or pay per minute.</b> Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and SMS ₹{MESSAGE_RATES.sms.toFixed(2)}. The wallet balance never expires. Prices exclude 18% GST.
@@ -755,6 +770,20 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
         </div>
       </div>
     </section>
+  )
+}
+
+/** The plan cards with their billing toggle, for /pricing. */
+export function PricingPlans({ labelledBy }: { labelledBy: string }) {
+  const signedIn = useSignedIn()
+  const [annual, setAnnual] = React.useState(true)
+  return (
+    <div aria-labelledby={labelledBy} role="group">
+      <div className="lp6-inner flex justify-start pb-6 sm:justify-end">
+        <BillingToggle annual={annual} onChange={setAnnual} />
+      </div>
+      <PlanCells annual={annual} signedIn={signedIn} />
+    </div>
   )
 }
 
@@ -904,13 +933,18 @@ export function LandingV6({ signedIn }: { signedIn: boolean }) {
 
 /* ------------------------------------------------------------------ shell for other public pages */
 
-/** The v6 announcement bar, navbar and footer around any page (used by /ai-agents). */
-export function V6Shell({ children }: { children: React.ReactNode }) {
+/** The v6 announcement bar, navbar and footer around any public page. */
+/** True once mounted with a stored session; false during SSR so the first paint matches. */
+function useSignedIn() {
   const accessToken = useAuthStore((st) => st.accessToken)
   const [mounted, setMounted] = React.useState(false)
   // eslint-disable-next-line react-hooks/set-state-in-effect -- trust the persisted session only after mount
   React.useEffect(() => setMounted(true), [])
-  const signedIn = mounted && Boolean(accessToken)
+  return mounted && Boolean(accessToken)
+}
+
+export function V6Shell({ children }: { children: React.ReactNode }) {
+  const signedIn = useSignedIn()
   return (
     <div className="lp6 theme-paper">
       <a href="#main" className="lp6-skip">
