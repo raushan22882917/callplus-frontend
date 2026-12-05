@@ -13,6 +13,7 @@ import {
   Kanban,
   LayoutTemplate,
   LayoutDashboard,
+  ListChecks,
   Mail,
   Megaphone,
   MessageSquare,
@@ -50,6 +51,7 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
       title: "Main",
       items: [
         { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard, permission: "analytics.read" },
+        { title: "Setup", href: "/setup", icon: ListChecks },
         {
           title: "Conversations",
           icon: Inbox,
