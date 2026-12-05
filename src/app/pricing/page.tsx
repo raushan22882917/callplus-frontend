@@ -5,14 +5,14 @@ import { Accordion } from "@/components/aceternity"
 import { PricingPlans, V6Shell } from "@/components/landing/v6/landing-v6"
 import { CtaBand, PageHero, SectionHead } from "@/components/landing/v6/page-kit"
 import { JsonLd } from "@/components/seo/json-ld"
-import { SITE_URL, pageJsonLd } from "@/lib/seo"
+import { PER_MINUTE_OFFERS, SITE_URL, pageJsonLd } from "@/lib/seo"
 import { TIERS } from "@/lib/plans"
 import { GST, MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE } from "@/lib/rates"
 import { Estimator } from "./estimator"
 
-const TITLE = "AI Receptionist Pricing in India, in Rupees | CallPlus"
+const TITLE = "AI Call Price in India: from ₹3.25 a Minute, Pay as You Go | CallPlus"
 const PRICING_DESCRIPTION =
-  "CallPlus pricing: pay per minute or message from a prepaid wallet, or choose a monthly plan from Free to Scale. 10 free AI minutes, no card. Prices exclude 18% GST."
+  "CallPlus AI calls cost ₹3.25 to ₹4 a minute answered and ₹3.75 to ₹5 outbound, from a prepaid wallet with no monthly fee. Top up from ₹100. WhatsApp ₹1.50, email ₹0.20. 10 free minutes. Prices exclude 18% GST."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -25,6 +25,14 @@ const rupee = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFraction
 const gstPct = Math.round(GST * 100)
 
 const FAQ = [
+  {
+    q: "What is the lowest price per minute?",
+    a: `${rupee(MINUTE_TIERS[MINUTE_TIERS.length - 1].inbound)} a minute for an answered call and ${rupee(MINUTE_TIERS[MINUTE_TIERS.length - 1].outbound)} for an outbound call, on a top-up of ${rupee(MINUTE_TIERS[MINUTE_TIERS.length - 1].from)} or more. The smallest top-up, ${rupee(MINUTE_TIERS[0].from)}, gives ${rupee(MINUTE_TIERS[0].inbound)} and ${rupee(MINUTE_TIERS[0].outbound)}. There is no monthly fee on the wallet, and the balance never expires.`,
+  },
+  {
+    q: "How is a call minute counted?",
+    a: "Each call is rounded up to whole minutes, the way phone carriers bill. A 20-second call is one minute; a 61-second call is two. A call nobody answers costs nothing.",
+  },
   {
     q: "Is there a free plan?",
     a: "Yes. The Free plan gives you 10 AI call minutes once, 50 WhatsApp messages, one agent and one number, with no card and no time limit.",
@@ -60,8 +68,8 @@ export default function PricingPage() {
           extra: {
             mainEntity: {
               "@type": "OfferCatalog",
-              name: "CallPlus monthly plans",
-              itemListElement: TIERS.map((t) => ({
+              name: "CallPlus prices: pay as you go and monthly plans",
+              itemListElement: [...PER_MINUTE_OFFERS, ...TIERS.map((t) => ({
                 "@type": "Offer",
                 name: t.name,
                 description: t.blurb,
@@ -70,7 +78,7 @@ export default function PricingPage() {
                 priceSpecification: { "@type": "UnitPriceSpecification", price: String(t.monthly), priceCurrency: "INR", unitText: "month", valueAddedTaxIncluded: false },
                 availability: "https://schema.org/InStock",
                 url: `${SITE_URL}/pricing`,
-              })),
+              }))],
             },
           },
         })}
@@ -86,7 +94,7 @@ export default function PricingPage() {
         }
         lead={
           <p>
-            Pay for what you use, or take a monthly plan. Answered calls start at {rupee(low.inbound)} a minute and fall to {rupee(high.inbound)} when your spend is high. Start free with 10 AI minutes and no card. Prices exclude GST of {gstPct}%.
+            Pay for what you use from a wallet, with no monthly fee. Answered calls are {rupee(low.inbound)} a minute and fall to {rupee(high.inbound)} on bigger top-ups; outbound calls {rupee(low.outbound)} to {rupee(high.outbound)}. Or take a monthly plan. Start free with 10 AI minutes and no card. Prices exclude GST of {gstPct}%.
           </p>
         }
         actions={
@@ -130,7 +138,7 @@ export default function PricingPage() {
           id="payg"
           strong="Pay as you use."
           soft="Top up a wallet, pay by the minute or message."
-          intro="The minute rate depends on that month's spend: the more you use, the less each minute costs."
+          intro="The minute rate is set by the size of your top-up: the more you add, the less each minute costs, until your next top-up."
         />
         <div className="lp6-inner grid grid-cols-1 gap-8 pb-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="lp6-table-wrap !mt-0">
@@ -138,7 +146,7 @@ export default function PricingPage() {
               <caption>Call minute rates before GST</caption>
               <thead>
                 <tr>
-                  <th scope="col">Monthly spend from</th>
+                  <th scope="col">Top-up from</th>
                   <th scope="col">Answered call, per minute</th>
                   <th scope="col">Outbound call, per minute</th>
                 </tr>

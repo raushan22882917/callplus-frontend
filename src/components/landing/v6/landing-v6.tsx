@@ -301,7 +301,7 @@ const USE_CASES: { key: string; label: string; icon: LucideIcon; title: string; 
     icon: MessageSquare,
     title: "The follow-up goes out before the caller hangs up.",
     body: "Confirmations, reminders, directions and Razorpay pay links on WhatsApp, SMS or email, all in one inbox with the call.",
-    points: ["WhatsApp ₹1.50 and SMS ₹0.75 a message", "Pay links with Razorpay", "Replies land in the same inbox"],
+    points: ["WhatsApp ₹1.50 and email ₹0.20 a message", "Pay links with Razorpay", "Replies land in the same inbox"],
     mock: <WhatsAppMock />,
   },
   {

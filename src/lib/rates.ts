@@ -19,6 +19,11 @@ export const MINUTE_TIERS: MinuteTier[] = [
 ]
 
 export const MESSAGE_RATES = { whatsapp: 1.5, sms: 0.75, email: 0.2 } as const
+
+/** The lowest per-minute prices anyone can pay (the biggest top-up band), for titles and schema. */
+export const LOWEST = { inbound: MINUTE_TIERS[MINUTE_TIERS.length - 1].inbound, outbound: MINUTE_TIERS[MINUTE_TIERS.length - 1].outbound }
+/** The prices on the smallest top-up, ₹100. */
+export const STARTING = { inbound: MINUTE_TIERS[0].inbound, outbound: MINUTE_TIERS[0].outbound, topup: MINUTE_TIERS[0].from }
 export const GST = 0.18
 
 /** Per minute, before GST. A browser call, or a call on a number from the workspace's own Vobiz account (apps/api wallet.py OWN_LINE_PAISE). */

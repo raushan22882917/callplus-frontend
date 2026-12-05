@@ -1,11 +1,13 @@
 /** One place for the facts search engines and AI answer engines read about CallPlus. */
 
+import { LOWEST, STARTING } from "@/lib/rates"
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://callplus.autobot360.com").replace(/\/$/, "")
 export const SITE_NAME = "CallPlus"
 export const SUPPORT_EMAIL = "support@autobot360.com"
 export const SITE_TITLE = "CallPlus by Autobot360: AI calls and WhatsApp for India"
 export const SITE_DESCRIPTION =
-  "Autobot360's CallPlus answers phone calls and WhatsApp in 22 Indian languages and English. Pay per minute or from ₹2,999 a month. 10 free minutes, no card."
+  "Autobot360's CallPlus answers phone calls and WhatsApp in 22 Indian languages and English. AI calls from ₹3.25 a minute, pay as you go from a ₹100 top-up, no monthly fee. 10 free minutes, no card."
 
 /** A post we published that names this site. Not a profile we do not have. */
 export const SAME_AS = [
@@ -22,6 +24,11 @@ export const KEYWORDS = [
   "AI call center software India",
   "AI calling agent Hindi",
   "AI voice agent for business",
+  "AI call cost per minute India",
+  "cheap AI calling India",
+  "pay as you go AI call agent",
+  "AI receptionist price India",
+  "low cost AI voice agent Hindi",
 ]
 
 export const NOINDEX = { robots: { index: false, follow: false } } as const
@@ -38,11 +45,36 @@ export interface PlanFact {
   yearly: number
 }
 
+/** Pay-as-you-go prices as schema.org offers: a range per minute, from the smallest top-up to the largest. */
+export const PER_MINUTE_OFFERS = [
+  { name: "Pay as you go: answered AI call", low: LOWEST.inbound, high: STARTING.inbound },
+  { name: "Pay as you go: outbound AI call", low: LOWEST.outbound, high: STARTING.outbound },
+].map((o) => ({
+  "@type": "Offer",
+  name: o.name,
+  description: `Prepaid wallet, no monthly fee. ₹${o.low} to ₹${o.high} a minute before GST, lower on bigger top-ups. Top up from ₹${STARTING.topup}.`,
+  price: String(o.low),
+  priceCurrency: "INR",
+  priceSpecification: {
+    "@type": "UnitPriceSpecification",
+    price: String(o.low),
+    minPrice: String(o.low),
+    maxPrice: String(o.high),
+    priceCurrency: "INR",
+    unitText: "minute",
+    unitCode: "MIN",
+    valueAddedTaxIncluded: false,
+  },
+  availability: "https://schema.org/InStock",
+  category: "Pay as you go",
+  url: `${SITE_URL}/pricing`,
+}))
+
 /** schema.org graph for the home page: organisation, site, product with plans, and the FAQ. */
 /** Title and description for the home page alone; other pages use the site defaults. */
 export const HOME_TITLE = "AI Receptionist & Call Center Software for India | CallPlus"
 export const HOME_DESCRIPTION =
-  "AI receptionist for Indian businesses: answers calls and WhatsApp in Hindi, English and 9 more languages, and books visits. From ₹2,999/mo. 10 free minutes."
+  "AI receptionist for Indian businesses: answers calls and WhatsApp in Hindi, English and 9 more languages. From ₹3.25 a minute, pay as you go, no monthly fee. 10 free minutes."
 
 /** schema.org graph for the home page: organisation, site and product with plans. No FAQPage: Google
  *  shows no FAQ rich result any more, and the visible FAQ on the page serves people directly. */
@@ -100,8 +132,8 @@ export function homeJsonLd(plans: PlanFact[]) {
           priceCurrency: "INR",
           lowPrice: String(Math.min(...plans.map((p) => p.monthly))),
           highPrice: String(Math.max(...plans.map((p) => p.monthly))),
-          offerCount: plans.length,
-          offers: plans.map((p) => ({
+          offerCount: plans.length + PER_MINUTE_OFFERS.length,
+          offers: [...PER_MINUTE_OFFERS, ...plans.map((p) => ({
             "@type": "Offer",
             name: p.name,
             description: p.blurb,
@@ -111,7 +143,7 @@ export function homeJsonLd(plans: PlanFact[]) {
             availability: "https://schema.org/InStock",
             category: p.monthly === 0 ? "Free" : "Subscription",
             url: `${SITE_URL}/pricing`,
-          })),
+          }))],
         },
       },
     ],
