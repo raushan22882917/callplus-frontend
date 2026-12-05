@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react"
 import { AlertTriangle, CheckCircle2, CircleDashed, HelpCircle, Loader2, Lock, Package } from "lucide-react"
 import type { HealthResult } from "@/lib/api/connection-health"
 import { STATUS_LABEL, type HubStatus } from "@/lib/integrations-hub"
+import { trackPointer } from "@/components/aceternity"
 import { cn } from "@/lib/utils"
 
 /** The coloured square with the service's icon. The tint classes follow the theme (see globals.css). */
@@ -69,8 +70,9 @@ export function IntegrationCard({
       id={`int-${id}`}
       aria-label={name}
       data-status={status}
+      onPointerMove={trackPointer}
       className={cn(
-        "group flex scroll-mt-24 flex-col rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--card-hover-border)] hover:shadow-[var(--shadow-card-hover)]",
+        "acet-glow group flex scroll-mt-24 flex-col rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--card-hover-border)] hover:shadow-[var(--shadow-card-hover)]",
         status === "attention" ? "border-amber-300/70" : "border-border",
       )}
     >

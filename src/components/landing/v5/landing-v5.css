@@ -1,0 +1,570 @@
+/* Landing v5. Plain CSS scoped to .lp5. Colours are --acet-* variables, shared with the components
+   in components/aceternity; the dark set follows the site theme (data-theme="dark" on <html>). */
+
+/* In @layer components so Tailwind utilities on the same element (md:hidden, mt-*) win. */
+@layer components {
+  .lp5 {
+    --acet-paper: #f7f8fa;
+    --acet-card: #ffffff;
+    --acet-ink: #0e0f13;
+    --acet-muted: #5c6274;
+    --acet-line: #e3e6ed;
+    --acet-line-strong: #c9d3e3;
+    --acet-hover: rgba(14, 15, 19, 0.05);
+    --acet-brand: #2b84ff;
+    --acet-accent: #10b981;
+    --acet-glow: rgba(43, 132, 255, 0.12);
+    --acet-grid: rgba(14, 15, 19, 0.055);
+    --acet-frame: #e6e9f0;
+    --acet-beam-base: rgba(100, 116, 139, 0.16);
+    --lp5-spot: #2b84ff;
+    --lp5-soft: #f1f3f7;
+    --lp5-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.22);
+    color: var(--acet-ink);
+    background: var(--acet-paper);
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+  :root[data-theme="dark"] .lp5 {
+    --acet-paper: #07080b;
+    --acet-card: #0f1117;
+    --acet-ink: #f3f4f6;
+    --acet-muted: #9aa1b2;
+    --acet-line: rgba(255, 255, 255, 0.09);
+    --acet-line-strong: rgba(255, 255, 255, 0.2);
+    --acet-hover: rgba(255, 255, 255, 0.06);
+    --acet-glow: rgba(43, 132, 255, 0.2);
+    --acet-grid: rgba(255, 255, 255, 0.045);
+    --acet-frame: #1b1e26;
+    --acet-beam-base: rgba(148, 163, 184, 0.12);
+    --lp5-spot: #ffffff;
+    --lp5-soft: #151821;
+    --lp5-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -20px rgba(0, 0, 0, 0.8);
+    color-scheme: dark;
+  }
+  .lp5 h1,
+  .lp5 h2,
+  .lp5 h3 {
+    letter-spacing: -0.03em;
+  }
+
+  .lp5-skip {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--acet-ink);
+    color: var(--acet-paper);
+    font-size: 14px;
+  }
+  .lp5-skip:focus {
+    top: 12px;
+  }
+  .lp5 a:focus-visible,
+  .lp5 button:focus-visible {
+    outline: 2px solid var(--acet-brand);
+    outline-offset: 2px;
+  }
+
+  /* ---------- type */
+  .lp5-h1 {
+    font-size: clamp(2.4rem, 6.6vw, 4.8rem);
+    line-height: 1.02;
+    font-weight: 600;
+  }
+  .lp5-h2 {
+    font-size: clamp(1.75rem, 3.8vw, 2.9rem);
+    line-height: 1.08;
+    font-weight: 600;
+  }
+  .lp5-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--acet-brand);
+  }
+  .lp5-gradient-text {
+    background: linear-gradient(90deg, var(--acet-accent), var(--acet-brand));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lp5-big-number {
+    font-size: clamp(5rem, 15vw, 9rem);
+    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    background: linear-gradient(180deg, var(--acet-ink) 30%, color-mix(in srgb, var(--acet-ink) 25%, transparent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lp5-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border: 1px solid var(--acet-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acet-card) 70%, transparent);
+    backdrop-filter: blur(8px);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--acet-muted);
+  }
+
+  /* ---------- nav */
+  .lp5-nav {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, max-width 0.4s;
+  }
+  .lp5-nav-scrolled,
+  .lp5 nav.lp5-nav {
+    background: color-mix(in srgb, var(--acet-card) 78%, transparent);
+    border-color: var(--acet-line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--lp5-shadow);
+  }
+  .lp5-nav-scrolled {
+    max-width: 60rem;
+  }
+  .lp5 nav.lp5-nav {
+    border-radius: 20px;
+    background: var(--acet-card);
+  }
+  .lp5-nav-link {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--acet-muted);
+    transition: color 0.2s, background 0.2s;
+  }
+  .lp5-nav-link:hover {
+    color: var(--acet-ink);
+    background: var(--acet-hover);
+  }
+  .lp5-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--acet-line);
+    color: var(--acet-ink);
+  }
+
+  /* ---------- buttons */
+  .lp5-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    background: var(--acet-ink);
+    color: var(--acet-paper);
+    box-shadow: 0 8px 24px -10px rgba(14, 15, 19, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .lp5-btn:hover {
+    transform: translateY(-1px);
+  }
+  .lp5-btn-sm {
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+  .lp5-btn-ghost {
+    background: var(--acet-card);
+    color: var(--acet-ink);
+    border: 1px solid var(--acet-line);
+    box-shadow: var(--lp5-shadow);
+  }
+  .lp5-btn-light {
+    background: #fff;
+    color: #0e0f13;
+  }
+
+  /* ---------- hero */
+  .lp5-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px 9px 9px;
+    border-radius: 16px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    box-shadow: var(--lp5-shadow);
+  }
+  .lp5-toast-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--acet-accent) 14%, transparent);
+    color: var(--acet-accent);
+  }
+  .lp5-live {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--acet-accent);
+  }
+  .lp5-live::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    border: 2px solid var(--acet-accent);
+    opacity: 0;
+    animation: lp5-ping 2s ease-out infinite;
+  }
+  @keyframes lp5-ping {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  .lp5-chip-face {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.15em;
+    border-radius: 999px;
+    box-shadow: 0 0 0 3px var(--acet-card), 0 8px 24px -8px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ---------- mock windows and rows */
+  .lp5-window {
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    box-shadow: var(--lp5-shadow);
+    font-size: 13.5px;
+  }
+  .lp5-window-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--acet-line);
+    background: var(--lp5-soft);
+  }
+  .lp5-window-bar i {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--acet-line-strong);
+  }
+  .lp5-window-bar span {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--acet-muted);
+  }
+  .lp5-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    font-size: 13.5px;
+  }
+  .lp5-row-dashed {
+    border-style: dashed;
+  }
+  .lp5-row-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--acet-brand) 12%, transparent);
+    color: var(--acet-brand);
+  }
+  .lp5-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--acet-line);
+    background: var(--lp5-soft);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--acet-muted);
+    white-space: nowrap;
+  }
+  .lp5-pill-brand {
+    border-color: color-mix(in srgb, var(--acet-brand) 40%, transparent);
+    background: color-mix(in srgb, var(--acet-brand) 14%, transparent);
+    color: var(--acet-brand);
+  }
+  .lp5-pill-hot {
+    border-color: color-mix(in srgb, #f97316 40%, transparent);
+    background: color-mix(in srgb, #f97316 12%, transparent);
+    color: #ea580c;
+  }
+  .lp5-field {
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid var(--acet-line);
+    background: var(--lp5-soft);
+  }
+  .lp5-field > span {
+    font-size: 11.5px;
+    color: var(--acet-muted);
+  }
+  .lp5-bubble {
+    max-width: 88%;
+    padding: 9px 12px;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--lp5-soft);
+    border: 1px solid var(--acet-line);
+  }
+  .lp5-bubble-agent {
+    margin-left: auto;
+    border-radius: 14px 14px 4px 14px;
+    background: color-mix(in srgb, var(--acet-brand) 12%, var(--acet-card));
+    border-color: color-mix(in srgb, var(--acet-brand) 25%, transparent);
+  }
+  .lp5-bubble span {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--acet-muted);
+  }
+  .lp5-waves {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 12px;
+    vertical-align: middle;
+  }
+  .lp5-waves i {
+    width: 2px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--acet-brand);
+    animation: lp5-wave 0.9s ease-in-out infinite;
+  }
+  @keyframes lp5-wave {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  .lp5-summary {
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    box-shadow: var(--lp5-shadow);
+    color: var(--acet-ink);
+  }
+  .lp5-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--acet-brand), var(--acet-accent));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .lp5-sentiment {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acet-accent) 15%, transparent);
+    color: var(--acet-accent);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .lp5-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--acet-line);
+    background: var(--lp5-soft);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ---------- languages */
+  .lp5-lang-card {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 16px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    box-shadow: var(--lp5-shadow);
+    white-space: nowrap;
+  }
+  .lp5-lang-card b {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .lp5-lang-card small {
+    font-size: 12px;
+    color: var(--acet-muted);
+  }
+  .lp5-channel-card {
+    display: inline-flex;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--acet-line);
+    background: color-mix(in srgb, var(--acet-card) 60%, transparent);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--acet-muted);
+    white-space: nowrap;
+  }
+
+  /* ---------- agent cards */
+  .lp5-agent-card {
+    padding: 10px 10px 16px;
+    border-radius: 24px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    box-shadow: var(--lp5-shadow);
+    transform-style: preserve-3d;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .acet-card3d[data-hover="on"] .lp5-agent-card {
+    border-color: color-mix(in srgb, var(--tint) 45%, transparent);
+    box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--tint) 60%, transparent);
+  }
+  .lp5-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0e0f13;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* ---------- bento */
+  .lp5-tile-art {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px;
+    border-radius: 14px;
+    background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--acet-brand) 9%, transparent), transparent 70%), var(--lp5-soft);
+    border: 1px solid var(--acet-line);
+  }
+  .lp5-tile-art .lp5-summary {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .lp5-wa-bubble {
+    align-self: flex-end;
+    max-width: 92%;
+    padding: 9px 12px 6px;
+    border-radius: 14px 14px 4px 14px;
+    background: #d9fdd3;
+    color: #0b1f14;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  :root[data-theme="dark"] .lp5-wa-bubble {
+    background: #005c4b;
+    color: #e9fbf4;
+  }
+  .lp5-wa-bubble span {
+    display: block;
+    text-align: right;
+    font-size: 10.5px;
+    opacity: 0.65;
+  }
+  .lp5-logo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* ---------- pricing */
+  .lp5-toggle {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--acet-line);
+    background: var(--acet-card);
+  }
+  .lp5-plan,
+  .lp5-plan-featured {
+    border-radius: 24px;
+    background: var(--acet-card);
+    color: var(--acet-ink);
+  }
+  .lp5-plan {
+    border: 1px solid var(--acet-line);
+    box-shadow: var(--lp5-shadow);
+  }
+  .lp5-plan-featured {
+    border-radius: 22.5px;
+    background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--acet-brand) 12%, transparent), transparent 70%), var(--acet-card);
+  }
+
+  /* ---------- the dark CTA slab: dark in both themes */
+  .lp5-dark-slab {
+    --acet-lamp-bg: #07080b;
+    --acet-lamp: #2bb6ff;
+    --acet-lamp-soft: #7dd3fc;
+    background: #07080b;
+    color: #f3f4f6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp5-live::after,
+    .lp5-waves i {
+      animation: none;
+    }
+    .lp5-btn,
+    .lp5-nav {
+      transition: none;
+    }
+    .lp5-btn:hover {
+      transform: none;
+    }
+  }
+}

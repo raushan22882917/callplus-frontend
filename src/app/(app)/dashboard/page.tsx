@@ -18,6 +18,7 @@ import { apiGetLiveBoard } from "@/lib/api/workspace";
 import { formatDate, formatDuration } from "@/lib/utils";
 import { ArrowUpRight, Inbox, Megaphone, Phone, PhoneCall, PhoneIncoming, PhoneOutgoing, Radio, Ticket, Users } from "lucide-react";
 import Link from "next/link";
+import { trackPointer } from "@/components/aceternity";
 import dynamic from "next/dynamic";
 
 const chartFallback = () => <Skeleton className="h-full w-full" />;
@@ -209,7 +210,7 @@ export default function DashboardPage() {
       )}
 
       <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section onPointerMove={trackPointer} className="acet-glow rounded-2xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <div>
               <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Calls per day</h2>
@@ -236,7 +237,7 @@ export default function DashboardPage() {
             )}
           </div>
         </section>
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section onPointerMove={trackPointer} className="acet-glow rounded-2xl border border-border bg-card p-5">
           <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Outcomes</h2>
           <p className="mt-1 text-[12.5px] text-muted-foreground">How those calls ended.</p>
           <OutcomeMix byStatus={callsAnalytics?.by_status} loading={callsAnalyticsQuery.isLoading} />
@@ -331,7 +332,7 @@ function OutcomeMix({ byStatus, loading }: { byStatus?: Record<string, number>; 
 function FeedCard({ title, href, loading, empty, children }: { title: string; href: string; loading: boolean; empty: string; children: React.ReactNode }) {
   const rows = React.Children.toArray(children).flat();
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card">
+    <section onPointerMove={trackPointer} className="acet-glow overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <h2 className="text-[15px] font-semibold tracking-[-0.02em]">{title}</h2>
         <Link href={href} className="text-[12.5px] text-muted-foreground hover:text-foreground">

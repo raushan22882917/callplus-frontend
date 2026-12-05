@@ -1,0 +1,154 @@
+/* Styles for the Aceternity-style components in this folder. Colours come from --acet-* variables
+   that the page sets (see landing-v5.css); every one has a light default here. */
+
+/* In @layer components so Tailwind utilities on the same element (md:hidden, mt-*) win. */
+@layer components {
+  /* ---------- infinite moving cards */
+  .acet-marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  .acet-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 12px;
+    padding: 6px 0;
+    animation: acet-scroll var(--acet-marquee-duration, 45s) linear infinite;
+    animation-direction: var(--acet-marquee-direction, normal);
+  }
+  .acet-marquee-pause:hover .acet-marquee-track,
+  .acet-marquee-pause:focus-within .acet-marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes acet-scroll {
+    to {
+      transform: translateX(calc(-50% - 6px));
+    }
+  }
+
+  /* ---------- spotlight tile (bento cards) */
+  .acet-tile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid var(--acet-line, #e4e6ec);
+    background: var(--acet-card, #fff);
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+  .acet-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(420px circle at var(--acet-x, 50%) var(--acet-y, 50%), var(--acet-glow, rgba(43, 132, 255, 0.12)), transparent 45%);
+  }
+  .acet-tile:hover {
+    border-color: var(--acet-line-strong, #c9d3e3);
+    box-shadow: 0 18px 40px -24px rgba(14, 15, 19, 0.35);
+  }
+  .acet-tile:hover::before {
+    opacity: 1;
+  }
+
+  /* ---------- 3D card */
+  .acet-card3d {
+    --acet-rx: 0deg;
+    --acet-ry: 0deg;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--acet-rx)) rotateY(var(--acet-ry));
+    transition: transform 0.25s ease-out;
+  }
+  .acet-card3d-item {
+    transform: translateZ(0);
+    transition: transform 0.3s ease-out;
+  }
+  .acet-card3d[data-hover="on"] .acet-card3d-item {
+    transform: translateZ(var(--acet-z, 40px));
+  }
+
+  /* ---------- moving border */
+  .acet-moving-border {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 1.5px;
+    isolation: isolate;
+  }
+  .acet-moving-border-spin {
+    position: absolute;
+    inset: -100%;
+    z-index: -1;
+    background: conic-gradient(from 0deg, transparent 0 70%, var(--acet-brand, #2b84ff) 80%, #34d399 88%, transparent 96%);
+    animation: acet-spin var(--acet-mb-duration, 5s) linear infinite;
+  }
+  .acet-moving-border::after {
+    /* a faint static rim so the edge never disappears between passes */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    background: var(--acet-line, #e4e6ec);
+  }
+  .acet-moving-border-inner {
+    position: relative;
+    height: 100%;
+    border-radius: 22.5px;
+  }
+  @keyframes acet-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* ---------- pointer glow for app cards (see pointer-glow.ts) */
+  .acet-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .acet-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(360px circle at var(--acet-x, 50%) var(--acet-y, 0%), color-mix(in srgb, var(--primary, #2b84ff) 9%, transparent), transparent 60%);
+  }
+  .acet-glow:hover::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acet-marquee {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+    .acet-marquee-track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .acet-marquee-dup {
+      display: none;
+    }
+    .acet-moving-border-spin {
+      animation: none;
+      background: linear-gradient(135deg, var(--acet-brand, #2b84ff), #34d399);
+      inset: 0;
+    }
+    .acet-card3d,
+    .acet-card3d-item,
+    .acet-tile {
+      transition: none;
+      transform: none !important;
+    }
+  }
+}
