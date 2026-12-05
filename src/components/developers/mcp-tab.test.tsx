@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { toast } from "sonner"
-import { MCP_STARTER_SCOPES, MCP_TOOLS, McpTab, mcpUrl } from "./mcp-tab"
+import { MCP_STARTER_SCOPES, MCP_TOOLS, McpTab, mcpUrl, toolRows } from "./mcp-tab"
 
 vi.mock("@/lib/api/client", () => ({ API_BASE_URL: "https://api.example.com/api/v1" }))
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -30,7 +30,7 @@ describe("MCP tool catalogue", () => {
     }
     // anything that reaches a real customer must be marked as such
     const contacts = MCP_TOOLS.filter((t) => t.kind === "contacts").map((t) => t.name).sort()
-    expect(contacts).toEqual(["create_customer_payment_link", "send_whatsapp_message", "trigger_call"])
+    expect(contacts).toEqual(["create_customer_payment_link", "send_email", "send_whatsapp_message", "trigger_call"])
   })
 
   it("starts new keys read-only", () => {
@@ -57,24 +57,42 @@ describe("mcpUrl", () => {
   })
 })
 
+describe("toolRows", () => {
+  it("uses the built-in list until the server answers", () => {
+    expect(toolRows(undefined)).toBe(MCP_TOOLS)
+    expect(toolRows([])).toBe(MCP_TOOLS)
+  })
+
+  it("prefers what the server says it offers", () => {
+    const rows = toolRows([
+      { name: "trigger_call", description: "Place a call", scope: "calls:write", kind: "contacts", cost: "From Rs 3.25 a minute", input_schema: {} },
+      { name: "brand_new_tool", description: "Does a new thing.\nMore detail", scope: "calls:read", kind: "read", cost: null, input_schema: {} },
+    ])
+    expect(rows.map((r) => r.name)).toEqual(["trigger_call", "brand_new_tool"])
+    expect(rows[0].what).toBe("Place an outbound AI phone call")
+    expect(rows[1].what).toBe("Does a new thing.")
+  })
+})
+
 describe("McpTab", () => {
   beforeEach(() => vi.clearAllMocks())
 
   it("shows the server URL and both ways to connect", () => {
     render(<McpTab onCreateKey={() => {}} />)
     expect(screen.getByText("https://api.example.com/mcp/")).toBeInTheDocument()
-    expect(screen.getByText("Option 1: sign in (OAuth)")).toBeInTheDocument()
-    expect(screen.getByText("Option 2: API key")).toBeInTheDocument()
+    expect(screen.getByText("Sign in (OAuth)")).toBeInTheDocument()
+    expect(screen.getByText("API key")).toBeInTheDocument()
   })
 
-  it("lists every tool with what kind of action it is", () => {
+  it("lists every tool with what kind of action it is and what it costs", () => {
     render(<McpTab onCreateKey={() => {}} />)
-    expect(screen.getByText(`What an assistant can do (${MCP_TOOLS.length} tools)`)).toBeInTheDocument()
+    expect(screen.getByText(`What an agent can do (${MCP_TOOLS.length} tools)`)).toBeInTheDocument()
     for (const tool of MCP_TOOLS) expect(screen.getByText(tool.name)).toBeInTheDocument()
 
     const row = screen.getByText("trigger_call").closest("div.flex") as HTMLElement
     expect(within(row).getByText("Contacts a customer")).toBeInTheDocument()
     expect(within(row).getByText("calls:write")).toBeInTheDocument()
+    expect(within(row).getByText("From Rs 3.25 a minute")).toBeInTheDocument()
     expect(screen.getAllByText("Read only")).toHaveLength(MCP_TOOLS.filter((t) => t.kind === "read").length)
   })
 
@@ -86,29 +104,45 @@ describe("McpTab", () => {
     expect(toast.success).toHaveBeenCalledWith("MCP URL copied")
   })
 
-  it("copies a one-line Claude Code command that points at this server", async () => {
+  it("has setup for every client, each pointing at this server", async () => {
     const user = userEvent.setup()
     render(<McpTab onCreateKey={() => {}} />)
+    for (const label of ["Claude Desktop", "Claude Code", "Cursor", "ChatGPT", "Your own agent"]) {
+      expect(screen.getByRole("tab", { name: label })).toBeInTheDocument()
+    }
+
+    await user.click(screen.getByRole("tab", { name: "Claude Code" }))
     await user.click(screen.getByRole("button", { name: /Copy command/ }))
     const command = await navigator.clipboard.readText()
-    expect(command).toBe('claude mcp add --transport http callcenter https://api.example.com/mcp/ --header "Authorization: Bearer ak_live_..."')
-    expect(command).not.toContain("\n")
+    expect(command).toBe('claude mcp add --transport http callplus https://api.example.com/mcp/ --header "Authorization: Bearer ak_test_..."')
+
+    await user.click(screen.getByRole("tab", { name: "Cursor" }))
+    await user.click(screen.getByRole("button", { name: /Copy config/ }))
+    const cursor = JSON.parse(await navigator.clipboard.readText())
+    expect(cursor.mcpServers.callplus).toEqual({ url: "https://api.example.com/mcp/", headers: { Authorization: "Bearer ak_test_..." } })
+
+    await user.click(screen.getByRole("tab", { name: "Claude Desktop" }))
+    await user.click(screen.getByRole("button", { name: /Copy config/ }))
+    const desktop = JSON.parse(await navigator.clipboard.readText())
+    expect(desktop.mcpServers.callplus.args).toContain("https://api.example.com/mcp/")
+
+    await user.click(screen.getByRole("tab", { name: "Your own agent" }))
+    await user.click(screen.getByRole("button", { name: /Copy code/ }))
+    const code = await navigator.clipboard.readText()
+    expect(code).toContain('"url": "https://api.example.com/mcp/"')
+    expect(code).toContain('"mcp_server_name": "callplus"')
+
+    await user.click(screen.getByRole("tab", { name: "ChatGPT" }))
+    expect(screen.getByText(/Developer mode/)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Copy (config|command|code)/ })).not.toBeInTheDocument()
   })
 
-  it("copies a JSON config with a placeholder key, never a real one", async () => {
-    const user = userEvent.setup()
-    render(<McpTab onCreateKey={() => {}} />)
-    await user.click(screen.getByRole("button", { name: /Copy JSON config/ }))
-    const config = JSON.parse(await navigator.clipboard.readText())
-    expect(config.mcpServers.callcenter.url).toBe("https://api.example.com/mcp/")
-    expect(config.mcpServers.callcenter.headers.Authorization).toBe("Bearer ak_live_...")
-  })
-
-  it("hands off to key creation when asked", async () => {
+  it("hands off to key creation when asked, and shows the key list it is given", async () => {
     const onCreateKey = vi.fn()
     const user = userEvent.setup()
-    render(<McpTab onCreateKey={onCreateKey} />)
+    render(<McpTab onCreateKey={onCreateKey} keys={<p>key list here</p>} />)
     await user.click(screen.getByRole("button", { name: "Create a read-only key" }))
     expect(onCreateKey).toHaveBeenCalledTimes(1)
+    expect(screen.getByText("key list here")).toBeInTheDocument()
   })
 })

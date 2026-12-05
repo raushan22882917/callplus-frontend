@@ -32,7 +32,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { McpTab, MCP_STARTER_SCOPES } from "@/components/developers/mcp-tab";
-import { Copy, Plus, Webhook, Send, Trash2, AlertTriangle } from "lucide-react"
+import { ApiExplorer } from "@/components/developers/api-explorer";
+import { apiListMcpTools } from "@/lib/api/developer-explorer";
+import { Copy, Plus, Webhook, Send, Trash2, AlertTriangle, Lock } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner";
 import { PageTitle } from "@/components/app/page-header"
@@ -63,7 +65,7 @@ const ALL_EVENTS: WebhookEvent[] = [
   "csat.received",
 ];
 
-type Tab = "keys" | "webhooks" | "usage" | "quickstart" | "mcp";
+type Tab = "keys" | "explorer" | "mcp" | "webhooks" | "usage" | "quickstart";
 
 function copy(text: string, label: string) {
   navigator.clipboard.writeText(text);
@@ -77,6 +79,9 @@ function toggle<T>(list: T[], item: T): T[] {
 export default function DevelopersPage() {
   const queryClient = useQueryClient();
   const tenantId = useAuthStore((s) => s.currentTenant?.id);
+  // The /developer/* routes need integrations.manage; settings.manage is the
+  // other admin-level grant that unlocks this page.
+  const canUse = useAuthStore((s) => s.hasPermission("integrations.manage") || s.hasPermission("settings.manage"));
   const [tab, setTab] = useState<Tab>("keys");
 
   // API keys
@@ -97,7 +102,7 @@ export default function DevelopersPage() {
   const keysQuery = useQuery({
     queryKey: ["api-keys", tenantId],
     queryFn: apiListApiKeys,
-    enabled: !!tenantId,
+    enabled: !!tenantId && canUse,
     retry: false,
   });
   const hooksQuery = useQuery({
@@ -116,6 +121,13 @@ export default function DevelopersPage() {
     queryKey: ["usage", tenantId],
     queryFn: apiGetUsage,
     enabled: !!tenantId && tab === "usage",
+    retry: false,
+  });
+  const mcpToolsQuery = useQuery({
+    queryKey: ["mcp-tools", tenantId],
+    queryFn: apiListMcpTools,
+    enabled: !!tenantId && canUse && tab === "mcp",
+    staleTime: 5 * 60_000,
     retry: false,
   });
 
@@ -168,10 +180,11 @@ export default function DevelopersPage() {
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "keys", label: "API keys" },
+    { id: "explorer", label: "API explorer" },
+    { id: "mcp", label: "Connect an AI agent" },
     { id: "webhooks", label: "Webhooks" },
     { id: "usage", label: "Usage" },
     { id: "quickstart", label: "Quickstart" },
-    { id: "mcp", label: "AI & MCP" },
   ];
 
   const backendMissing = (err: unknown) =>
@@ -193,10 +206,26 @@ export default function DevelopersPage() {
   const deliveries = deliveriesQuery.data ?? [];
   const usage = usageQuery.data;
 
+  if (!canUse) {
+    return (
+      <div className="space-y-6">
+        <PageTitle title="Developers" description={<>API keys, an API explorer, AI agent connections (MCP) and webhooks.</>} />
+        <Card className="flex flex-col items-center gap-2 border border-border p-10 text-center">
+          <Lock className="h-8 w-8 stroke-1 text-stone-400" />
+          <h2 className="text-sm font-semibold text-stone-900">Only workspace admins can use developer tools</h2>
+          <p className="max-w-md text-xs text-stone-500">
+            API keys and AI agent connections can read and act on your whole workspace, so they need the manage-integrations or manage-settings
+            permission. Ask your workspace owner for access.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="min-w-0 flex-1">
-        <PageTitle title="Developers" description={<>Let your own customers build call systems on top of this platform: API keys, signed webhooks and usage.</>} />
+        <PageTitle title="Developers" description={<>Build on CallPlus: API keys, an API explorer to try every endpoint, AI agent connections over MCP, and signed webhooks.</>} />
       </div>
 
       <TabStrip label="Developer sections" active={tab} onSelect={(id) => setTab(id as Tab)} items={tabs} />
@@ -365,15 +394,25 @@ curl "${API_BASE_URL}/calls?direction=inbound&limit=20" \\
         </div>
       )}
 
+      {tab === "explorer" && <ApiExplorer />}
+
       {tab === "mcp" && (
         <McpTab
+          tools={mcpToolsQuery.data}
           onCreateKey={() => {
-            setKeyName("AI assistant (read-only)");
-            setKeyMode("live");
+            setKeyName("AI agent (read-only)");
+            setKeyMode("test");
             setKeyScopes([...MCP_STARTER_SCOPES]);
-            setTab("keys");
             setKeyOpen(true);
           }}
+          keys={
+            keys.length > 0 ? (
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-stone-900">Your API keys</h3>
+                <ApiKeysTable keys={keys} loading={keysQuery.isLoading} onSecret={setRevealedSecret} />
+              </div>
+            ) : null
+          }
         />
       )}
 
