@@ -10,7 +10,6 @@ const FIELDS: { key: keyof Usage; label: string; unit: string; max: number; step
   { key: "inbound", label: "Answered call minutes", unit: "min", max: 5000, step: 50 },
   { key: "outbound", label: "Outbound call minutes", unit: "min", max: 3000, step: 50 },
   { key: "whatsapp", label: "WhatsApp messages", unit: "messages", max: 10000, step: 100 },
-  { key: "sms", label: "SMS", unit: "messages", max: 10000, step: 100 },
 ]
 
 const money = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })

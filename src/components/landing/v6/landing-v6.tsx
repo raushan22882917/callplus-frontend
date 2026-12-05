@@ -571,7 +571,6 @@ const ORBIT: { label: string; node: React.ReactNode }[] = [
   { label: "WhatsApp", node: <WhatsAppMark className="h-6 w-6" /> },
   { label: "Phone calls", node: <Phone className="h-5 w-5" /> },
   { label: "Email", node: <Mail className="h-5 w-5" /> },
-  { label: "SMS", node: <MessageSquare className="h-5 w-5" /> },
   { label: "Razorpay", node: <RazorpayMark className="h-5 w-5" /> },
   { label: "Website calls", node: <Globe className="h-5 w-5" /> },
   { label: "Webhooks", node: <Webhook className="h-5 w-5" /> },

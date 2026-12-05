@@ -723,7 +723,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
             <div>
               <p className="text-[17px] font-semibold">Or pay per minute</p>
               <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--acet-muted)]">
-                Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and SMS ₹{MESSAGE_RATES.sms.toFixed(2)}. The wallet balance never expires.
+                Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and email ₹{MESSAGE_RATES.email.toFixed(2)}. The wallet balance never expires.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -57,7 +57,6 @@ export function estimate(u: Usage): Estimate {
     { key: "inbound", label: "Answered calls", qty: u.inbound, unit: "min", rate: tier.inbound, amount: u.inbound * tier.inbound },
     { key: "outbound", label: "Outbound calls", qty: u.outbound, unit: "min", rate: tier.outbound, amount: u.outbound * tier.outbound },
     { key: "whatsapp", label: "WhatsApp messages", qty: u.whatsapp, unit: "msg", rate: MESSAGE_RATES.whatsapp, amount: u.whatsapp * MESSAGE_RATES.whatsapp },
-    { key: "sms", label: "SMS", qty: u.sms, unit: "msg", rate: MESSAGE_RATES.sms, amount: u.sms * MESSAGE_RATES.sms },
     { key: "email", label: "Emails to customers", qty: u.email, unit: "msg", rate: MESSAGE_RATES.email, amount: u.email * MESSAGE_RATES.email },
   ]
   const subtotal = lines.reduce((n, l) => n + l.amount, 0)

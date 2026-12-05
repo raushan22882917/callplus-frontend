@@ -163,10 +163,9 @@ export default function PricingPage() {
             </table>
           </div>
           <div className="space-y-3">
-            <ul className="grid grid-cols-3 gap-3" aria-label="Message rates before GST">
+            <ul className="grid grid-cols-2 gap-3" aria-label="Message rates before GST">
               {[
                 { label: "WhatsApp", v: MESSAGE_RATES.whatsapp },
-                { label: "SMS", v: MESSAGE_RATES.sms },
                 { label: "Email", v: MESSAGE_RATES.email },
               ].map((m) => (
                 <li key={m.label} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--l6-line)]">
