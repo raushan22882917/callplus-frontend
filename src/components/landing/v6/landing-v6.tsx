@@ -300,7 +300,7 @@ const USE_CASES: { key: string; label: string; icon: LucideIcon; title: string; 
     label: "Follow up on WhatsApp",
     icon: MessageSquare,
     title: "The follow-up goes out before the caller hangs up.",
-    body: "Confirmations, reminders, directions and Razorpay pay links on WhatsApp, SMS or email, all in one inbox with the call.",
+    body: "Confirmations, reminders, directions and Razorpay pay links on WhatsApp or email, all in one inbox with the call.",
     points: ["WhatsApp ₹1.50 and email ₹0.20 a message", "Pay links with Razorpay", "Replies land in the same inbox"],
     mock: <WhatsAppMock />,
   },
@@ -599,7 +599,7 @@ function Channels({ signedIn }: { signedIn: boolean }) {
             Every channel connected. <span className="text-[var(--l6-soft)]">Nothing typed twice.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-md text-[15.5px] leading-relaxed text-[var(--l6-muted)]">
-            Phone calls, WhatsApp, SMS, email, web chat and web forms in one inbox. Send results to your own systems with webhooks or the REST API.
+            Phone calls, WhatsApp, email, web chat and web forms in one inbox. Send results to your own systems with webhooks or the REST API.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-2">
             <Link href={signedIn ? "/dashboard" : "/signup"} className="lp6-btn">

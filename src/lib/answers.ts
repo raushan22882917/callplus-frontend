@@ -70,7 +70,7 @@ export const ANSWERS: Answer[] = [
         heading: "What a caller actually gets",
         paragraphs: [
           "Someone calls the business number. CallPlus picks up, hears the question, and answers from the prices, timings, and policies the business uploaded. The caller can interrupt. If the question needs a person, the team's phones ring and the first person to answer gets the transcript.",
-          "The same customer can also write on WhatsApp, SMS, email, web chat, or a web form. Those messages sit with the calls, the tickets, and the consent record.",
+          "The same customer can also write on WhatsApp, email, web chat, or a web form. Those messages sit with the calls, the tickets, and the consent record.",
         ],
       },
       {
@@ -166,7 +166,7 @@ export const ANSWERS: Answer[] = [
     question: "Can one customer have calls and WhatsApp in one place?",
     description: "CallPlus keeps a customer's calls, WhatsApp and other messages, tickets, and consent on one customer page.",
     direct:
-      "Yes. Open the customer and you see their calls, WhatsApp and other messages, tickets, and consent together. The channels are phone, WhatsApp, SMS, email, web chat, and web forms.",
+      "Yes. Open the customer and you see their calls, WhatsApp and other messages, tickets, and consent together. The channels are phone, WhatsApp, email, web chat, and web forms.",
     sections: [
       {
         heading: "What is on the customer page",

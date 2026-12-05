@@ -55,7 +55,6 @@ export const CHANNELS = [
   "WhatsApp",
   "Website calls",
   "Email",
-  "SMS",
   "+91 numbers",
   "Appointments",
   "Tickets",
@@ -109,6 +108,6 @@ export const HOME_FAQ = [
   { q: "What happens when the AI cannot solve a call?", a: "Your team's phones ring. The first person to answer gets the full transcript, so the caller never has to repeat themselves." },
   { q: "Can callers interrupt it?", a: "Yes. It stops, listens and answers, like a person would." },
   { q: "Can it call people back later?", a: "Yes. If someone says “call me in 5 minutes”, it calls at that time and tries again if nobody answers." },
-  { q: "Which channels does it cover?", a: "Phone calls, WhatsApp, SMS, email, web chat and web forms, all in one inbox." },
+  { q: "Which channels does it cover?", a: "Phone calls, WhatsApp, email, web chat and web forms, all in one inbox." },
   { q: "Is our data private?", a: "Every workspace is isolated. Call recording is off until you turn it on, and you can pause an agent or a campaign with one click." },
 ]
