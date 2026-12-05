@@ -1,38 +1,46 @@
 "use client"
 
-/* The marketing page, v5: ordinary sections (no pinned scenes) built from Aceternity-style
-   components: a spotlight hero over a product console that lies flat as you scroll, moving rows of
-   languages and channels, animated tabs over 3D agent cards, a bento grid of what each call
-   produces, a sticky scroll for the four setup steps, pricing with a moving border, and a lamp CTA.
-   It follows the site theme (data-theme on <html>) and goes still for reduced motion.
+/* The marketing page, v5: light only, built from Aceternity-style components (components/aceternity)
+   and 3D renders in /public/landing.
+   - Hero: aurora + grid, a keyword H1 that is visible from the first paint, and a 3D parallax stage
+     (the AI receptionist render, the robot, and floating call results at different depths).
+   - "What is CallPlus?": a quotable answer passage that lights up word by word as you scroll.
+   - The console tilts flat on scroll; languages; tabbed 3D agent cards; a bento of what each call
+     produces; sticky-scroll setup steps; pricing; a FAQ; a closing CTA.
+   Everything goes still for prefers-reduced-motion. Example names and numbers are labelled as such.
    The drawn art (agent scenes, robot face) is v4's, reused from ../v4/art. */
 
 import * as React from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react"
-import { ArrowRight, CalendarCheck, Check, Code2, Mail, Menu, MessageSquareText, PhoneCall, Ticket, UserPlus, Webhook, X } from "lucide-react"
+import { ArrowRight, CalendarCheck, Check, Menu, PhoneCall, Ticket, UserPlus, X } from "lucide-react"
 import {
+  Accordion,
   AnimatedTabs,
+  AuroraBackground,
   BackgroundBeams,
   BentoGrid,
   BentoGridItem,
   CardContainer,
   CardItem,
   ContainerScroll,
+  CountUp,
   GridBackground,
   InfiniteMovingCards,
-  LampContainer,
+  Layer,
   MovingBorder,
-  Spotlight,
+  ParallaxScene,
   StickyScroll,
-  TextGenerateEffect,
+  TextRevealOnScroll,
 } from "@/components/aceternity"
 import { TIERS } from "@/lib/plans"
+import { MESSAGE_RATES, MINUTE_TIERS } from "@/lib/rates"
 import { cn } from "@/lib/utils"
-import { RazorpayMark, WhatsAppMark } from "../brand-marks"
+import { WhatsAppMark } from "../brand-marks"
 import { BizScene, RobotFace } from "../v4/art"
-import { AGENTS, CATEGORIES, CHANNELS, LANGUAGES, LIVE_EVENTS, MENU, STEPS } from "./content"
-import { AgentMock, ConsoleMock, LiveDot, LiveMock, NumbersMock, Pill, SummaryCard, TestCallMock } from "./mocks"
+import { AGENTS, CATEGORIES, CHANNELS, HOME_FAQ, LANGUAGES, LIVE_EVENTS, MENU, STEPS, WHAT_IS } from "./content"
+import { AgentMock, ConsoleMock, LiveDot, LiveMock, NumbersMock, Pill, SummaryCard, TestCallMock, Waves } from "./mocks"
 // v4's stylesheet carries the keyframes the reused art animates with (all scoped to .lp4-*).
 import "../v4/landing-v4.css"
 import "./landing-v5.css"
@@ -47,16 +55,21 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   return <p className="lp5-eyebrow">{children}</p>
 }
 
+/** Marks illustrative data, so nobody reads example calls as real customers. */
+function ExampleTag({ className }: { className?: string }) {
+  return <span className={cn("lp5-example", className)}>Example</span>
+}
+
 /** Fades a block up once, when it first scrolls into view. */
 function FadeIn({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
   const reduced = useReducedMotion()
   return (
     <motion.div
       className={className}
-      initial={reduced ? false : { opacity: 0, y: 24 }}
+      initial={reduced ? false : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
@@ -68,6 +81,18 @@ function AgentChip({ size = 40 }: { size?: number }) {
     <span className="lp5-chip-face" style={{ width: size, height: size }} aria-hidden>
       <RobotFace size={size} />
     </span>
+  )
+}
+
+function SectionHead({ eyebrow, title, id, lead, className }: { eyebrow: string; title: React.ReactNode; id: string; lead?: string; className?: string }) {
+  return (
+    <FadeIn className={cn("mx-auto max-w-3xl text-center", className)}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 id={id} className="lp5-h2 mt-3">
+        {title}
+      </h2>
+      {lead ? <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--acet-muted)]">{lead}</p> : null}
+    </FadeIn>
   )
 }
 
@@ -147,106 +172,243 @@ function Navbar({ signedIn }: { signedIn: boolean }) {
 
 /* ------------------------------------------------------------------ 1. hero */
 
-/** Call results popping up under the buttons, one at a time, as if calls were landing now. */
-function LiveTicker() {
+const GREETINGS = [
+  { text: "नमस्ते! कैसे मदद करूँ?", lang: "hi", name: "Hindi" },
+  { text: "வணக்கம்! எப்படி உதவலாம்?", lang: "ta", name: "Tamil" },
+  { text: "Hello! How can I help?", lang: "en", name: "English" },
+  { text: "নমস্কার! কীভাবে সাহায্য করব?", lang: "bn", name: "Bengali" },
+  { text: "नमस्कार! काय मदत करू?", lang: "mr", name: "Marathi" },
+]
+
+/** A value that steps through `length` items every `ms`, unless motion is reduced. */
+function useCycle(length: number, ms: number) {
   const reduced = useReducedMotion()
   const [i, setI] = React.useState(0)
   React.useEffect(() => {
     if (reduced) return
-    const t = setInterval(() => setI((v) => (v + 1) % LIVE_EVENTS.length), 2800)
+    const t = setInterval(() => setI((v) => (v + 1) % length), ms)
     return () => clearInterval(t)
-  }, [reduced])
-  const e = LIVE_EVENTS[i]
-  const Icon = e.icon
+  }, [reduced, length, ms])
+  return i
+}
+
+/** Shows `children`, animating in afresh whenever `k` changes. Enter only (no exit wait), so a
+ *  parent re-render mid-change can never leave it blank. */
+function Swap({ k, children, className }: { k: React.Key; children: React.ReactNode; className?: string }) {
+  const reduced = useReducedMotion()
   return (
-    <div className="relative mx-auto mt-8 h-[58px] w-full max-w-[320px]" aria-hidden>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={i}
-          className="lp5-toast absolute inset-x-0"
-          initial={{ opacity: 0, y: 16, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -12, scale: 0.97 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        >
+    <motion.span
+      key={k}
+      className={cn("block", className)}
+      initial={reduced ? false : { opacity: 0, y: 10, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.span>
+  )
+}
+
+/** The 3D stage beside the headline: the receptionist render, with call results floating in front. */
+function HeroStage() {
+  const g = useCycle(GREETINGS.length, 2600)
+  const e = useCycle(LIVE_EVENTS.length, 3200)
+  const event = LIVE_EVENTS[e]
+  const EventIcon = event.icon
+  return (
+    <ParallaxScene className="relative mx-auto h-[400px] w-full max-w-[560px] sm:h-[500px]" tilt={9}>
+      <div aria-hidden className="lp5-hero-glow" />
+      <Layer depth={0} className="inset-x-4 bottom-12 top-6 sm:inset-x-6">
+        <div className="lp5-hero-frame relative h-[342px] sm:h-[442px]">
+          <Image
+            src="/landing/ai-receptionist.webp"
+            alt="A friendly 3D AI receptionist robot wearing a headset, with call and chat bubbles around it"
+            fill
+            priority
+            sizes="(min-width: 1024px) 520px, 92vw"
+            className="object-cover object-[50%_35%]"
+          />
+          <span className="lp5-hero-sheen" aria-hidden />
+        </div>
+      </Layer>
+
+      <Layer depth={90} float="a" className="left-0 top-0 lg:-left-4">
+        <div className="lp5-float-card w-[230px] sm:w-[250px]" aria-hidden>
           <span className="lp5-toast-icon">
-            <Icon className="h-4 w-4" />
+            <EventIcon className="h-4 w-4" />
           </span>
-          <span className="min-w-0 text-left">
-            <b className="block truncate text-[13.5px]">{e.what}</b>
-            <small className="flex items-center gap-1.5 text-[11.5px] text-[var(--acet-muted)]">
-              <LiveDot /> {e.who} · just now
-            </small>
+          <span className="min-w-0">
+            <Swap k={e}>
+              <b className="block truncate text-[13px]">{event.what}</b>
+              <small className="flex items-center gap-1.5 text-[11px] text-[var(--acet-muted)]">
+                <LiveDot /> {event.who}
+              </small>
+            </Swap>
           </span>
-        </motion.div>
-      </AnimatePresence>
-    </div>
+          <ExampleTag className="absolute -top-2 right-3" />
+        </div>
+      </Layer>
+
+      <Layer depth={130} float="b" className="right-0 top-[38%] lg:-right-6">
+        <div className="lp5-float-card" aria-hidden>
+          <WhatsAppMark className="h-5 w-5" />
+          <span className="text-[12.5px] font-semibold">Confirmation sent</span>
+        </div>
+      </Layer>
+
+      <Layer depth={70} float="c" className="bottom-0 left-2 lg:-left-2">
+        <div className="lp5-float-card w-[236px] flex-col !items-start !gap-1" aria-hidden>
+          <span className="flex items-center gap-2 text-[11px] font-medium text-[var(--acet-muted)]">
+            <Waves /> AI receptionist · {GREETINGS[g].name}
+          </span>
+          <Swap k={g} className="text-[14px] font-semibold">
+            <span lang={GREETINGS[g].lang}>{GREETINGS[g].text}</span>
+          </Swap>
+        </div>
+      </Layer>
+
+      <Layer depth={160} float="a" className="-bottom-4 right-0 w-[118px] sm:w-[150px] lg:-right-2">
+        <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="150px" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(30,64,175,0.28)]" />
+      </Layer>
+    </ParallaxScene>
   )
 }
 
 function Hero({ signedIn }: { signedIn: boolean }) {
+  const reduced = useReducedMotion()
+  const rise = (delay: number) => (reduced ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const } })
+  const fromMonthly = TIERS.find((t) => t.monthly > 0)?.monthly ?? 2999
   return (
-    <section className="relative overflow-hidden pt-32 sm:pt-40">
+    <section className="relative overflow-hidden pb-10 pt-28 sm:pt-36" aria-labelledby="lp5-hero-h">
+      <AuroraBackground />
       <GridBackground />
-      <Spotlight className="-top-40 left-0 md:-top-20 md:left-60" fill="var(--lp5-spot)" />
-      <Container className="relative z-10 text-center">
-        <motion.p className="lp5-kicker" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <LiveDot /> AI receptionist for Indian businesses
-        </motion.p>
-        <h1 className="lp5-h1 mt-6">
-          <TextGenerateEffect words="Answer every call" delay={0.1} />{" "}
-          <br />
-          <TextGenerateEffect
-            delay={0.35}
-            words={[{ text: "with" }, { text: "AI,", className: "font-extrabold tracking-[-0.05em]" }, { text: "in" }, { text: "your language.", className: "lp5-gradient-text" }]}
-          />
-        </h1>
-        <FadeIn delay={0.7}>
-          <p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-[var(--acet-muted)] sm:text-[17px]">
-            It picks up in Hindi, English and 9 more languages, books the visit, and sends the WhatsApp. Day and night.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href={signedIn ? "/dashboard" : "/signup"} className="lp5-btn">
+      <Container className="relative z-10 grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
+        <div className="text-center lg:text-left">
+          <motion.p className="lp5-kicker" {...rise(0)}>
+            <LiveDot /> Answers calls and WhatsApp, day and night
+          </motion.p>
+          {/* The H1 is plain text from the first paint: no word starts hidden (search engines, LCP). */}
+          <h1 id="lp5-hero-h" className="lp5-h1 lp5-h1-hero mt-6">
+            AI receptionist that answers every call, <span className="lp5-shimmer-text">in your language.</span>
+          </h1>
+          <motion.p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-[var(--acet-muted)] sm:text-[17px] lg:mx-0" {...rise(0.15)}>
+            It picks up in Hindi, English and 9 more Indian languages, books the visit, and sends the WhatsApp confirmation. It understands 22 Indian languages in all.
+          </motion.p>
+          <motion.div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start" {...rise(0.25)}>
+            <Link href={signedIn ? "/dashboard" : "/signup"} className="lp5-btn lp5-btn-glow">
               {signedIn ? "Open console" : "Start free"} <ArrowRight className="h-4 w-4" />
             </Link>
             <a href="#how" className="lp5-btn lp5-btn-ghost">
               See how it works
             </a>
-          </div>
-          <p className="mt-4 text-[12.5px] text-[var(--acet-muted)]">10 free AI minutes · No card needed</p>
-        </FadeIn>
-        <LiveTicker />
+          </motion.div>
+          <motion.ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-[var(--acet-muted)] lg:justify-start" {...rise(0.35)}>
+            {["10 free AI minutes, no card", `From ₹${fromMonthly.toLocaleString("en-IN")} a month`, "Or pay per minute"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[var(--acet-accent)]" strokeWidth={2.6} aria-hidden /> {t}
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+        <motion.div initial={reduced ? false : { opacity: 0, scale: 0.94, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
+          <HeroStage />
+        </motion.div>
       </Container>
-      <Container className="relative z-10 mt-10 pb-8 sm:mt-14">
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ 2. what is CallPlus */
+
+function WhatIs() {
+  const stats = [
+    { n: 22, label: "Indian languages understood" },
+    { n: 11, label: "languages spoken aloud, English included" },
+    { n: 10, label: "free AI minutes to start, no card" },
+  ]
+  return (
+    <section className="relative py-20 sm:py-28" aria-labelledby="what-is-callplus-h">
+      <Container className="max-w-4xl">
+        <Eyebrow>What is CallPlus?</Eyebrow>
+        <h2 id="what-is-callplus-h" className="sr-only">
+          What is CallPlus?
+        </h2>
+        <TextRevealOnScroll id="what-is-callplus" text={WHAT_IS} className="mt-4 text-[clamp(1.35rem,2.9vw,2.15rem)] font-medium leading-[1.3] tracking-[-0.02em]" />
+        <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stats.map((s, i) => (
+            <FadeIn key={s.label} delay={i * 0.08}>
+              <div className="lp5-stat">
+                <dt className="sr-only">{s.label}</dt>
+                <dd>
+                  <CountUp to={s.n} className="lp5-stat-n" />
+                  <span className="mt-1 block text-[13.5px] text-[var(--acet-muted)]">{s.label}</span>
+                </dd>
+              </div>
+            </FadeIn>
+          ))}
+        </dl>
+      </Container>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ 3. console */
+
+function ConsoleShowcase() {
+  return (
+    <section className="relative pb-8" aria-labelledby="lp5-console-h">
+      <SectionHead eyebrow="Your call floor" id="lp5-console-h" title="Every call, summary and follow-up on one screen." />
+      <Container className="mt-10">
         <ContainerScroll>
-          <ConsoleMock />
+          <div className="relative">
+            <ExampleTag className="absolute right-4 top-4 z-10" />
+            <ConsoleMock />
+          </div>
         </ContainerScroll>
       </Container>
     </section>
   )
 }
 
-/* ------------------------------------------------------------------ 2. languages */
+/* ------------------------------------------------------------------ 4. languages */
 
 function Languages() {
   return (
-    <section className="relative overflow-hidden py-24 sm:py-32" aria-labelledby="lp5-lang-h">
+    <section className="relative overflow-hidden py-24 sm:py-28" aria-labelledby="lp5-lang-h">
       <BackgroundBeams />
-      <Container className="relative z-10 text-center">
-        <FadeIn>
-          <p className="lp5-big-number" aria-hidden>
-            11
-          </p>
-          <h2 id="lp5-lang-h" className="lp5-h2 mt-2">
-            <span className="sr-only">11 </span>Indian languages,
-            <br />
-            <span className="text-[var(--acet-muted)]">heard and spoken by every agent.</span>
+      <Container className="relative z-10 grid items-center gap-12 lg:grid-cols-2">
+        <FadeIn className="text-center lg:text-left">
+          <Eyebrow>Indian languages</Eyebrow>
+          <h2 id="lp5-lang-h" className="lp5-h2 mt-3">
+            Speaks Hindi, Tamil, Bengali and 8 more. <span className="text-[var(--acet-muted)]">Understands 22 Indian languages.</span>
           </h2>
+          <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-[var(--acet-muted)] lg:mx-0">
+            Callers switch between Hindi and English mid-sentence; the agent follows. For languages it doesn&apos;t speak aloud, such as Nepali, Urdu and Assamese, it still understands the caller and answers in the nearest voice.
+          </p>
+        </FadeIn>
+        <FadeIn delay={0.1}>
+          <CardContainer containerClassName="mx-auto max-w-[520px]">
+            <div className="lp5-image-card">
+              <CardItem depth={30} className="relative aspect-[1200/670] overflow-hidden rounded-[20px]">
+                <Image src="/landing/call-network.webp" alt="A 3D phone handset at the centre of glowing sound waves, linked to call, chat, voice and calendar icons" fill sizes="(min-width: 1024px) 500px, 92vw" className="object-cover" />
+              </CardItem>
+              <CardItem depth={80} className="absolute -left-3 top-6 sm:-left-6">
+                <span className="lp5-float-card !py-2 text-[13px] font-semibold" lang="hi">
+                  हिन्दी <small className="font-normal text-[var(--acet-muted)]">Hindi</small>
+                </span>
+              </CardItem>
+              <CardItem depth={100} className="absolute -right-3 bottom-8 sm:-right-6">
+                <span className="lp5-float-card !py-2 text-[13px] font-semibold" lang="ta">
+                  தமிழ் <small className="font-normal text-[var(--acet-muted)]">Tamil</small>
+                </span>
+              </CardItem>
+            </div>
+          </CardContainer>
         </FadeIn>
       </Container>
-      <div className="relative z-10 mt-12 space-y-3">
+      <div className="relative z-10 mt-14 space-y-3">
         <InfiniteMovingCards
-          label="Languages"
+          label="Languages the agent speaks aloud"
           items={LANGUAGES}
           getKey={(l) => l.name}
           speed="slow"
@@ -262,7 +424,6 @@ function Languages() {
           items={CHANNELS}
           getKey={(c) => c}
           direction="right"
-          speed="normal"
           render={(c) => <span className="lp5-channel-card">{c}</span>}
         />
       </div>
@@ -270,7 +431,7 @@ function Languages() {
   )
 }
 
-/* ------------------------------------------------------------------ 3. agents */
+/* ------------------------------------------------------------------ 5. agents */
 
 function Agents() {
   const [cat, setCat] = React.useState("Popular")
@@ -279,11 +440,16 @@ function Agents() {
   return (
     <section id="agents" className="scroll-mt-20 py-24 sm:py-28" aria-labelledby="lp5-agents-h">
       <Container>
-        <FadeIn className="text-center">
-          <Eyebrow>Agents</Eyebrow>
-          <h2 id="lp5-agents-h" className="lp5-h2 mt-3">
-            An AI agent for every front desk. <AgentChip />
-          </h2>
+        <SectionHead
+          eyebrow="Agents"
+          id="lp5-agents-h"
+          title={
+            <>
+              AI voice agents for clinics, salons, real estate, schools and shops <AgentChip />
+            </>
+          }
+        />
+        <FadeIn>
           <AnimatedTabs className="mt-8" tabs={CATEGORIES} value={cat} onChange={setCat} label="Business type" idPrefix="lp5-agents" />
         </FadeIn>
         <div id="lp5-agents-panel" role="tabpanel" aria-labelledby={`lp5-agents-tab-${CATEGORIES.indexOf(cat)}`} className="mt-10">
@@ -293,10 +459,10 @@ function Agents() {
                 <motion.li
                   key={a.role}
                   layout={!reduced}
-                  initial={reduced ? false : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.3 }}
+                  initial={reduced ? false : { opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.35 }}
                 >
                   <CardContainer>
                     <article className="lp5-agent-card" style={{ "--tint": a.tint } as React.CSSProperties}>
@@ -325,7 +491,7 @@ function Agents() {
   )
 }
 
-/* ------------------------------------------------------------------ 4. work done (bento) */
+/* ------------------------------------------------------------------ 6. work done (bento) */
 
 function MiniRow({ icon, title, sub, end }: { icon: React.ReactNode; title: string; sub: string; end?: React.ReactNode }) {
   return (
@@ -340,20 +506,24 @@ function MiniRow({ icon, title, sub, end }: { icon: React.ReactNode; title: stri
   )
 }
 
-function TileArt({ children }: { children: React.ReactNode }) {
-  return <div className="lp5-tile-art">{children}</div>
+function TileArt({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("lp5-tile-art", className)}>{children}</div>
 }
 
 function WorkDone() {
   return (
     <section id="outcomes" className="scroll-mt-20 py-24 sm:py-28" aria-labelledby="lp5-work-h">
       <Container>
-        <FadeIn className="mb-12 text-center">
-          <Eyebrow>After every call</Eyebrow>
-          <h2 id="lp5-work-h" className="lp5-h2 mt-3">
-            Every call becomes work done. <AgentChip />
-          </h2>
-        </FadeIn>
+        <SectionHead
+          eyebrow="After every call"
+          id="lp5-work-h"
+          className="mb-12"
+          title={
+            <>
+              Bookings, WhatsApp confirmations, callbacks and leads, done for you <AgentChip />
+            </>
+          }
+        />
         <FadeIn>
           <BentoGrid className="md:auto-rows-[17rem]">
             <BentoGridItem
@@ -362,7 +532,7 @@ function WorkDone() {
               description="Who called, what they wanted, how they felt and what happens next."
               header={
                 <TileArt>
-                  <SummaryCard className="mx-auto max-w-md" />
+                  <SummaryCard className="mx-auto w-full max-w-md" />
                 </TileArt>
               }
             />
@@ -406,6 +576,16 @@ function WorkDone() {
               }
             />
             <BentoGridItem
+              className="md:col-span-2"
+              title="Watch the live floor"
+              description="See which calls are on the line right now, and step in when you want to."
+              header={
+                <div className="relative h-full min-h-[9rem] overflow-hidden rounded-xl">
+                  <Image src="/landing/command-center.webp" alt="A 3D AI call command center with a live audio stream and call cards on a glass screen" fill sizes="(min-width: 768px) 700px, 92vw" className="object-cover transition-transform duration-700 group-hover/bento:scale-[1.04] motion-reduce:transition-none" />
+                </div>
+              }
+            />
+            <BentoGridItem
               title="Callback scheduled"
               description="When the caller asks, the agent calls back."
               header={
@@ -414,43 +594,15 @@ function WorkDone() {
                 </TileArt>
               }
             />
-            <BentoGridItem
-              className="md:col-span-2"
-              title="Works with what you already use"
-              description="WhatsApp, email, SMS, Razorpay pay links, webhooks and a REST API."
-              header={
-                <TileArt>
-                  <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <span className="lp5-logo-chip">
-                      <WhatsAppMark className="h-5 w-5" /> WhatsApp
-                    </span>
-                    <span className="lp5-logo-chip">
-                      <RazorpayMark className="h-5 w-5" /> Razorpay
-                    </span>
-                    <span className="lp5-logo-chip">
-                      <Mail className="h-5 w-5 text-[var(--acet-brand)]" /> Email
-                    </span>
-                    <span className="lp5-logo-chip">
-                      <MessageSquareText className="h-5 w-5 text-[var(--acet-brand)]" /> SMS
-                    </span>
-                    <span className="lp5-logo-chip">
-                      <Webhook className="h-5 w-5 text-[var(--acet-brand)]" /> Webhooks
-                    </span>
-                    <span className="lp5-logo-chip">
-                      <Code2 className="h-5 w-5 text-[var(--acet-brand)]" /> REST API
-                    </span>
-                  </div>
-                </TileArt>
-              }
-            />
           </BentoGrid>
         </FadeIn>
+        <p className="mt-4 text-center text-[12px] text-[var(--acet-muted)]">Names and calls shown are examples.</p>
       </Container>
     </section>
   )
 }
 
-/* ------------------------------------------------------------------ 5. how it works */
+/* ------------------------------------------------------------------ 7. how it works */
 
 const STEP_SCREENS = [<NumbersMock key="n" />, <AgentMock key="a" />, <TestCallMock key="t" />, <LiveMock key="l" />]
 
@@ -458,19 +610,14 @@ function HowItWorks() {
   return (
     <section id="how" className="scroll-mt-20 py-24 sm:py-28" aria-labelledby="lp5-how-h">
       <Container>
-        <FadeIn className="mb-10 text-center md:mb-0">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 id="lp5-how-h" className="lp5-h2 mt-3">
-            Live in four steps.
-          </h2>
-        </FadeIn>
+        <SectionHead eyebrow="How it works" id="lp5-how-h" className="mb-10 md:mb-0" title="Set up your AI receptionist in four steps" />
         <StickyScroll content={STEPS.map((s, i) => ({ title: s.title, description: s.note, content: STEP_SCREENS[i] }))} />
       </Container>
     </section>
   )
 }
 
-/* ------------------------------------------------------------------ 6. pricing */
+/* ------------------------------------------------------------------ 8. pricing */
 
 const inr = (v: number) => "₹" + v.toLocaleString("en-IN")
 
@@ -497,15 +644,23 @@ function Price({ value }: { value: number }) {
 function Pricing({ signedIn }: { signedIn: boolean }) {
   const [annual, setAnnual] = React.useState(true)
   const reduced = useReducedMotion()
+  const low = MINUTE_TIERS[MINUTE_TIERS.length - 1]
+  const high = MINUTE_TIERS[0]
   return (
     <section id="pricing" className="scroll-mt-20 py-24 sm:py-28" aria-labelledby="lp5-pricing-h">
       <Container>
-        <FadeIn className="text-center">
-          <Eyebrow>Pricing</Eyebrow>
-          <h2 id="lp5-pricing-h" className="lp5-h2 mt-3">
-            Simple plans. <span className="lp5-gradient-text">In rupees.</span>
-          </h2>
-          <div role="group" aria-label="Billing period" className="lp5-toggle mt-8">
+        <SectionHead
+          eyebrow="Pricing"
+          id="lp5-pricing-h"
+          title={
+            <>
+              AI receptionist pricing, <span className="lp5-gradient-text">in rupees.</span>
+            </>
+          }
+          lead="Pay per minute from a prepaid wallet, or pick a monthly plan. Start free with 10 AI minutes."
+        />
+        <FadeIn className="mt-8 text-center">
+          <div role="group" aria-label="Billing period" className="lp5-toggle">
             {[
               { v: false, label: "Monthly" },
               { v: true, label: "Annual · 2 months free" },
@@ -519,7 +674,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                     aria-hidden
                   />
                 )}
-                <span className={cn("relative transition-colors", annual === o.v ? "text-[var(--acet-paper)]" : "text-[var(--acet-muted)]")}>{o.label}</span>
+                <span className={cn("relative transition-colors", annual === o.v ? "text-white" : "text-[var(--acet-muted)]")}>{o.label}</span>
               </button>
             ))}
           </div>
@@ -564,61 +719,116 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <FadeIn>
-          <div className="lp5-plan mt-5 flex flex-wrap items-center justify-between gap-4 px-6 py-5">
+          <div className="lp5-plan mt-5 grid gap-4 px-6 py-5 md:grid-cols-[1fr_auto] md:items-center">
             <div>
-              <p className="text-[18px] font-semibold">Enterprise</p>
-              <p className="mt-0.5 text-[13.5px] text-[var(--acet-muted)]">Custom limits for larger teams.</p>
+              <p className="text-[17px] font-semibold">Or pay per minute</p>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--acet-muted)]">
+                Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and SMS ₹{MESSAGE_RATES.sms.toFixed(2)}. The wallet balance never expires.
+              </p>
             </div>
-            <Link href="/contact" className="lp5-btn lp5-btn-ghost lp5-btn-sm">
-              Talk to us
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/pricing" className="lp5-btn lp5-btn-ghost lp5-btn-sm">
+                See all rates
+              </Link>
+              <Link href="/contact" className="lp5-btn lp5-btn-ghost lp5-btn-sm">
+                Enterprise: talk to us
+              </Link>
+            </div>
           </div>
-          <p className="mt-5 text-center text-[12.5px] text-[var(--acet-muted)]">
-            Prices exclude GST. Minutes are billed per call, rounded up.{" "}
-            <Link href="/pricing" className="underline underline-offset-4 hover:text-[var(--acet-ink)]">
-              See per-minute rates
-            </Link>
-          </p>
+          <p className="mt-5 text-center text-[12.5px] text-[var(--acet-muted)]">Prices exclude 18% GST. Minutes are billed per call, rounded up.</p>
         </FadeIn>
       </Container>
     </section>
   )
 }
 
-/* ------------------------------------------------------------------ 7. CTA + footer */
+/* ------------------------------------------------------------------ 9. FAQ */
+
+function Faq() {
+  return (
+    <section id="faq" className="scroll-mt-20 py-24 sm:py-28" aria-labelledby="lp5-faq-h">
+      <Container className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+        <FadeIn>
+          <Eyebrow>FAQ</Eyebrow>
+          <h2 id="lp5-faq-h" className="lp5-h2 mt-3">
+            Frequently asked questions
+          </h2>
+          <p className="mt-4 max-w-sm text-[15.5px] leading-relaxed text-[var(--acet-muted)]">
+            Straight answers about languages, prices and what happens when a call needs a person.
+          </p>
+          <Link href="/answers" className="lp5-btn lp5-btn-ghost lp5-btn-sm mt-6">
+            More answers <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </FadeIn>
+        <FadeIn delay={0.1}>
+          <Accordion items={HOME_FAQ} idPrefix="lp5-faq" />
+        </FadeIn>
+      </Container>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ 10. CTA + footer */
 
 function Finale({ signedIn }: { signedIn: boolean }) {
+  const reduced = useReducedMotion()
   return (
-    <section id="start" className="lp5-dark-slab" aria-labelledby="lp5-cta-h">
-      <LampContainer className="min-h-[38rem] pt-40">
-        <motion.h2
-          id="lp5-cta-h"
-          initial={{ opacity: 0.5, y: 60 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.25, duration: 0.8, ease: "easeInOut" }}
-          className="lp5-h1 text-center text-white"
-        >
-          Built so you never{" "}
-          <br />
-          miss a <span className="lp5-gradient-text">call.</span>
-        </motion.h2>
-        <p className="mt-5 text-center text-[15px] text-[#a6adbb]">Start free with 10 AI minutes. No card needed.</p>
-        <Link href={signedIn ? "/dashboard" : "/signup"} className="lp5-btn lp5-btn-light mt-7">
-          {signedIn ? "Open console" : "Start free"} <ArrowRight className="h-4 w-4" />
-        </Link>
-      </LampContainer>
-      <footer className="border-t border-white/10">
-        <Container className="flex flex-col gap-4 py-8 text-[13px] text-[#8b93a3] sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+    <section id="start" className="relative overflow-hidden pb-10 pt-16 sm:pt-24" aria-labelledby="lp5-cta-h">
+      <AuroraBackground />
+      <Container className="relative z-10">
+        <FadeIn>
+          <MovingBorder duration={7} innerClassName="lp5-cta-card">
+            <BackgroundBeams className="opacity-70" />
+            <div className="relative z-10 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="text-center md:text-left">
+                <h2 id="lp5-cta-h" className="lp5-h1 !text-[clamp(2rem,5vw,3.6rem)]">
+                  Built so you never miss a <span className="lp5-shimmer-text">call.</span>
+                </h2>
+                <p className="mt-4 text-[16px] text-[var(--acet-muted)]">Start free with 10 AI minutes. No card needed.</p>
+                <div className="mt-7 flex flex-wrap justify-center gap-3 md:justify-start">
+                  <Link href={signedIn ? "/dashboard" : "/signup"} className="lp5-btn lp5-btn-glow">
+                    {signedIn ? "Open console" : "Start free"} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link href="/contact" className="lp5-btn lp5-btn-ghost">
+                    Talk to us
+                  </Link>
+                </div>
+              </div>
+              <motion.div
+                className="mx-auto w-[150px] sm:w-[190px]"
+                initial={reduced ? false : { opacity: 0, y: 40, rotate: -6 }}
+                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                viewport={{ once: true }}
+                transition={{ type: "spring", stiffness: 120, damping: 14 }}
+              >
+                <div className="acet-float-a">
+                  <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="190px" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(30,64,175,0.28)]" />
+                </div>
+              </motion.div>
+            </div>
+          </MovingBorder>
+        </FadeIn>
+      </Container>
+      <footer className="relative z-10 mt-16">
+        <Container className="flex flex-col gap-6 border-t border-[var(--acet-line)] pt-8 text-[13px] text-[var(--acet-muted)] md:flex-row md:items-start md:justify-between">
+          <div className="max-w-xs">
+            <p className="flex items-center gap-2 text-[15px] font-semibold text-[var(--acet-ink)]">
+              <span className="grid h-6 w-6 place-items-center rounded-md bg-[var(--acet-brand)] text-white">
+                <PhoneCall className="h-3 w-3" />
+              </span>
+              CallPlus
+            </p>
+            <p className="mt-2 leading-relaxed">AI receptionist for Indian businesses. CallPlus is a product of Autobot360.</p>
+          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-3">
             {[...MENU, { href: "/security", label: "Security" }, { href: "/terms", label: "Terms" }, { href: "/privacy", label: "Privacy" }].map((m) => (
-              <Link key={m.href} href={m.href} className="hover:text-white">
+              <Link key={m.href} href={m.href} className="hover:text-[var(--acet-ink)]">
                 {m.label}
               </Link>
             ))}
           </nav>
-          <span>© {new Date().getFullYear()} CallPlus</span>
         </Container>
+        <Container className="py-6 text-[12.5px] text-[var(--acet-muted)]">© {new Date().getFullYear()} Autobot360. All rights reserved.</Container>
       </footer>
     </section>
   )
@@ -628,18 +838,22 @@ function Finale({ signedIn }: { signedIn: boolean }) {
 
 export function LandingV5({ signedIn }: { signedIn: boolean }) {
   return (
-    <div className="lp5">
+    // theme-paper: the landing stays light even when the visitor's system is dark.
+    <div className="lp5 theme-paper">
       <a href="#main" className="lp5-skip">
         Skip to content
       </a>
       <Navbar signedIn={signedIn} />
       <main id="main">
         <Hero signedIn={signedIn} />
+        <WhatIs />
+        <ConsoleShowcase />
         <Languages />
         <Agents />
         <WorkDone />
         <HowItWorks />
         <Pricing signedIn={signedIn} />
+        <Faq />
       </main>
       <Finale signedIn={signedIn} />
     </div>

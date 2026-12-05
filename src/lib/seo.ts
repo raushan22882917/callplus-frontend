@@ -19,8 +19,9 @@ export const KEYWORDS = [
   "AI call center India",
   "Hindi AI voice agent",
   "WhatsApp AI agent",
-  "Exotel AI calling",
-  "Sarvam voice agent",
+  "AI call center software India",
+  "AI calling agent Hindi",
+  "AI voice agent for business",
 ]
 
 export const NOINDEX = { robots: { index: false, follow: false } } as const
@@ -38,7 +39,14 @@ export interface PlanFact {
 }
 
 /** schema.org graph for the home page: organisation, site, product with plans, and the FAQ. */
-export function homeJsonLd(plans: PlanFact[], faqs: FaqGroup[]) {
+/** Title and description for the home page alone; other pages use the site defaults. */
+export const HOME_TITLE = "AI Receptionist & Call Center Software for India | CallPlus"
+export const HOME_DESCRIPTION =
+  "AI receptionist for Indian businesses: answers calls and WhatsApp in Hindi, English and 9 more languages, and books visits. From ₹2,999/mo. 10 free minutes."
+
+/** schema.org graph for the home page: organisation, site and product with plans. No FAQPage: Google
+ *  shows no FAQ rich result any more, and the visible FAQ on the page serves people directly. */
+export function homeJsonLd(plans: PlanFact[]) {
   const org = `${SITE_URL}/#organization`
   return {
     "@context": "https://schema.org",
@@ -55,8 +63,9 @@ export function homeJsonLd(plans: PlanFact[], faqs: FaqGroup[]) {
         areaServed: "IN",
         email: SUPPORT_EMAIL,
         contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, areaServed: "IN" }],
-        sameAs: SAME_AS,
-        knowsAbout: ["AI receptionist", "WhatsApp", "Indian languages", "Exotel"],
+        parentOrganization: { "@type": "Organization", name: "Autobot360" },
+        subjectOf: SAME_AS.map((url) => ({ "@type": "Article", url })),
+        knowsAbout: ["AI receptionist", "AI voice agents", "WhatsApp", "Indian languages"],
       },
       {
         "@type": "WebSite",
@@ -82,30 +91,28 @@ export function homeJsonLd(plans: PlanFact[], faqs: FaqGroup[]) {
           "Understands 22 Indian languages and English",
           "Books and reschedules appointments",
           "Calls people back when they ask",
+          "Speaks English and 10 Indian languages aloud",
           "Hands over to your team with a full transcript",
-          "Works with your Exotel number",
+          "Indian +91 numbers on paid plans",
         ],
-        offers: plans.map((p) => ({
-          "@type": "Offer",
-          name: p.name,
-          description: p.blurb,
-          price: String(p.monthly),
+        offers: {
+          "@type": "AggregateOffer",
           priceCurrency: "INR",
-          category: p.monthly === 0 ? "Free" : "Subscription",
-          url: `${SITE_URL}/#pricing`,
-        })),
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `${SITE_URL}/#faq`,
-        speakable: { "@type": "SpeakableSpecification", cssSelector: ["#what-is-callplus", "#faq"] },
-        mainEntity: faqs.flatMap((g) =>
-          g.items.map(([q, a]) => ({
-            "@type": "Question",
-            name: q,
-            acceptedAnswer: { "@type": "Answer", text: a },
+          lowPrice: String(Math.min(...plans.map((p) => p.monthly))),
+          highPrice: String(Math.max(...plans.map((p) => p.monthly))),
+          offerCount: plans.length,
+          offers: plans.map((p) => ({
+            "@type": "Offer",
+            name: p.name,
+            description: p.blurb,
+            price: String(p.monthly),
+            priceCurrency: "INR",
+            priceSpecification: { "@type": "UnitPriceSpecification", price: String(p.monthly), priceCurrency: "INR", unitText: "month", valueAddedTaxIncluded: false },
+            availability: "https://schema.org/InStock",
+            category: p.monthly === 0 ? "Free" : "Subscription",
+            url: `${SITE_URL}/pricing`,
           })),
-        ),
+        },
       },
     ],
   }

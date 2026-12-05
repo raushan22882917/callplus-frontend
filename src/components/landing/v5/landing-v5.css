@@ -1,5 +1,5 @@
 /* Landing v5. Plain CSS scoped to .lp5. Colours are --acet-* variables, shared with the components
-   in components/aceternity; the dark set follows the site theme (data-theme="dark" on <html>). */
+   in components/aceternity. The landing is light only, whatever the site theme. */
 
 /* In @layer components so Tailwind utilities on the same element (md:hidden, mt-*) win. */
 @layer components {
@@ -24,24 +24,9 @@
     background: var(--acet-paper);
     overflow-x: clip;
     min-height: 100vh;
+    color-scheme: light;
   }
-  :root[data-theme="dark"] .lp5 {
-    --acet-paper: #07080b;
-    --acet-card: #0f1117;
-    --acet-ink: #f3f4f6;
-    --acet-muted: #9aa1b2;
-    --acet-line: rgba(255, 255, 255, 0.09);
-    --acet-line-strong: rgba(255, 255, 255, 0.2);
-    --acet-hover: rgba(255, 255, 255, 0.06);
-    --acet-glow: rgba(43, 132, 255, 0.2);
-    --acet-grid: rgba(255, 255, 255, 0.045);
-    --acet-frame: #1b1e26;
-    --acet-beam-base: rgba(148, 163, 184, 0.12);
-    --lp5-spot: #ffffff;
-    --lp5-soft: #151821;
-    --lp5-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -20px rgba(0, 0, 0, 0.8);
-    color-scheme: dark;
-  }
+
   .lp5 h1,
   .lp5 h2,
   .lp5 h3 {
@@ -500,10 +485,7 @@
     font-size: 13px;
     line-height: 1.4;
   }
-  :root[data-theme="dark"] .lp5-wa-bubble {
-    background: #005c4b;
-    color: #e9fbf4;
-  }
+
   .lp5-wa-bubble span {
     display: block;
     text-align: right;
@@ -545,18 +527,141 @@
     background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--acet-brand) 12%, transparent), transparent 70%), var(--acet-card);
   }
 
-  /* ---------- the dark CTA slab: dark in both themes */
-  .lp5-dark-slab {
-    --acet-lamp-bg: #07080b;
-    --acet-lamp: #2bb6ff;
-    --acet-lamp-soft: #7dd3fc;
-    background: #07080b;
-    color: #f3f4f6;
+
+  /* ---------- v5.1: light 3D hero and new sections */
+  .lp5-h1-hero {
+    font-size: clamp(2.3rem, 5.4vw, 4.1rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    animation: lp5-h1-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* Moves in from below without ever hiding: the H1 is readable at the first frame. */
+  @keyframes lp5-h1-in {
+    from {
+      transform: translateY(14px);
+    }
+  }
+  .lp5-shimmer-text {
+    background: linear-gradient(100deg, #10b981 0%, #2b84ff 35%, #7c3aed 55%, #2b84ff 75%, #10b981 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: lp5-shimmer 6s linear infinite;
+  }
+  @keyframes lp5-shimmer {
+    to {
+      background-position: -220% 0;
+    }
+  }
+  .lp5-btn-glow {
+    position: relative;
+    background: linear-gradient(135deg, #2b84ff, #1d4ed8);
+    color: #fff;
+    box-shadow: 0 10px 30px -10px rgba(43, 132, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .lp5-btn-glow:hover {
+    box-shadow: 0 16px 40px -12px rgba(43, 132, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .lp5-example {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .lp5-hero-glow {
+    position: absolute;
+    inset: 12% 8% 6%;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, rgba(43, 132, 255, 0.35), rgba(16, 185, 129, 0.18) 55%, transparent);
+    filter: blur(30px);
+    transform: translateZ(-60px);
+  }
+  .lp5-hero-frame {
+    overflow: hidden;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 2px 0 rgba(255, 255, 255, 0.7) inset, 0 40px 80px -30px rgba(30, 64, 175, 0.45), 0 18px 40px -24px rgba(14, 15, 19, 0.35);
+    background: #e8eef6;
+  }
+  .lp5-hero-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 60%);
+    background-size: 250% 100%;
+    animation: lp5-sheen 7s ease-in-out infinite;
+    mix-blend-mode: soft-light;
+  }
+  @keyframes lp5-sheen {
+    0%,
+    30% {
+      background-position: 130% 0;
+    }
+    70%,
+    100% {
+      background-position: -60% 0;
+    }
+  }
+  .lp5-float-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px 10px 10px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 20px 40px -20px rgba(30, 64, 175, 0.4), 0 2px 6px rgba(14, 15, 19, 0.06);
+    color: var(--acet-ink);
+  }
+  .lp5-stat {
+    padding: 22px 22px 20px;
+    border-radius: 22px;
+    border: 1px solid var(--acet-line);
+    background: linear-gradient(180deg, #fff, #f7f9fc);
+    box-shadow: var(--lp5-shadow);
+  }
+  .lp5-stat-n {
+    display: block;
+    font-size: clamp(2.6rem, 5vw, 3.4rem);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #0e0f13 20%, #2b84ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lp5-image-card {
+    position: relative;
+    padding: 10px;
+    border-radius: 28px;
+    border: 1px solid var(--acet-line);
+    background: #fff;
+    box-shadow: 0 40px 80px -36px rgba(30, 64, 175, 0.45);
+    transform-style: preserve-3d;
+  }
+  .lp5-cta-card {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(28px, 5vw, 56px);
+    background: radial-gradient(80% 120% at 100% 0%, rgba(43, 132, 255, 0.1), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(16, 185, 129, 0.1), transparent 60%), #fff;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .lp5-live::after,
-    .lp5-waves i {
+    .lp5-waves i,
+    .lp5-h1-hero,
+    .lp5-shimmer-text,
+    .lp5-hero-sheen {
       animation: none;
     }
     .lp5-btn,

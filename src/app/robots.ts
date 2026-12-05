@@ -6,8 +6,8 @@ const PRIVATE = [
   "/dashboard", "/inbox", "/calls", "/live", "/agents", "/campaigns", "/customers", "/tickets", "/insights",
   "/integrations", "/phone-numbers", "/whatsapp", "/channels", "/crm", "/operations", "/workflows", "/workspace",
   "/settings", "/team", "/billing", "/payments", "/developers", "/telephony", "/blocklist", "/guardrails",
-  "/audit-log", "/assistant", "/admin", "/sso/", "/reset-password", "/forgot-password",
-  "/login", "/call/", "/loader-preview", "/api/",
+  "/audit-log", "/assistant", "/admin", "/sso/",
+  "/call/", "/loader-preview", "/api/",
 ]
 
 // Answer engines may read the public pages. The private list above still applies to each of them.
