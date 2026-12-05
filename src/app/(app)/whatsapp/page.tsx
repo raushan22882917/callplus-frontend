@@ -65,14 +65,15 @@ export default function WhatsAppPage() {
     staleTime: 5 * 60_000,
     retry: 1,
   });
-  const waHealth = health.data?.results.find((r) => r.id === "whatsapp");
-  const waStatus = health.isLoading
-    ? { status: "pending", label: "Checking with Meta" }
-    : waHealth?.state === "working"
-      ? { status: "connected", label: "Connected" }
-      : waHealth?.state === "failed"
-        ? { status: "expired", label: "Not working" }
-        : { status: "review", label: "Not verified" };
+  // Each number has its own answer ("whatsapp:<id>"), so one expired number never marks the others broken.
+  const healthOf = (id: string) => health.data?.results.find((r) => r.id === `whatsapp:${id}`);
+  const statusOf = (id: string) => {
+    const h = healthOf(id);
+    if (health.isLoading) return { status: "pending", label: "Checking with Meta" };
+    if (h?.state === "working") return { status: "connected", label: "Connected" };
+    if (h?.state === "failed") return { status: "expired", label: "Not working" };
+    return { status: "review", label: "Not verified" };
+  };
 
   const connectMutation = useMutation({
     mutationFn: apiCreateWhatsAppAccount,
@@ -154,7 +155,10 @@ export default function WhatsAppPage() {
         )
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
-          {accounts.map((acc) => (
+          {accounts.map((acc) => {
+            const waStatus = statusOf(acc.id);
+            const waHealth = healthOf(acc.id);
+            return (
             <li key={acc.id} className="px-4 py-4">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                 <div className="min-w-0">
@@ -166,7 +170,7 @@ export default function WhatsAppPage() {
               {waHealth?.state === "failed" ? (
                 <p role="alert" className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12.5px] text-red-800 dark:text-red-300">
                   {waHealth.message} No WhatsApp messages can be sent until you do.
-                  {embeddedSignup ? " Click Connect WhatsApp with Facebook above and pick this same number: it is updated in place, keeping its settings." : ""}
+                  {embeddedSignup ? " Click Connect WhatsApp with Facebook above and pick this same number: it is updated in place, keeping its settings. Or, if you no longer use it, disconnect it below." : ""}
                 </p>
               ) : null}
               <dl className="mt-3 grid gap-x-8 gap-y-1 text-[12.5px] sm:grid-cols-2">
@@ -181,7 +185,8 @@ export default function WhatsAppPage() {
               </dl>
               <WhatsAppNumberControls account={acc} canManage={canManage} />
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 
