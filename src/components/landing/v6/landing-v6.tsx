@@ -43,6 +43,8 @@ import {
 import { Accordion } from "@/components/aceternity"
 import { TIERS } from "@/lib/plans"
 import { MESSAGE_RATES, MINUTE_TIERS } from "@/lib/rates"
+import { agentSlugForRole } from "@/lib/ai-agents"
+import { useAuthStore } from "@/lib/stores/auth-store"
 import { cn } from "@/lib/utils"
 import { RazorpayMark, WhatsAppMark } from "../brand-marks"
 import { AGENTS, CATEGORIES, HOME_FAQ, LANGUAGES, MENU, STEPS, WHAT_IS } from "../v5/content"
@@ -520,7 +522,11 @@ function Agents({ signedIn }: { signedIn: boolean }) {
                   {a.badge ? <span className="lp6-agent-badge">{a.badge}</span> : null}
                 </div>
                 <div className="p-5">
-                  <h3 className="text-[17px] font-medium">{a.role}</h3>
+                  <h3 className="text-[17px] font-medium">
+                    <Link href={`/ai-agents/${agentSlugForRole(a.role)}`} className="hover:underline">
+                      {a.role}
+                    </Link>
+                  </h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-[var(--l6-muted)]">{a.does}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {a.tags.map((t) => (
@@ -533,7 +539,7 @@ function Agents({ signedIn }: { signedIn: boolean }) {
                     <Link href={signedIn ? "/dashboard" : "/signup"} className="lp6-btn lp6-btn-sm" aria-label={`Use the ${a.role} agent`}>
                       Use this agent
                     </Link>
-                    <Link href="/answers" className="lp6-btn lp6-btn-light lp6-btn-sm" aria-label={`Questions about the ${a.role} agent`}>
+                    <Link href={`/ai-agents/${agentSlugForRole(a.role)}`} className="lp6-btn lp6-btn-light lp6-btn-sm" aria-label={`Details of the ${a.role} agent`}>
                       Details
                     </Link>
                   </div>
@@ -542,6 +548,11 @@ function Agents({ signedIn }: { signedIn: boolean }) {
             ))}
           </AnimatePresence>
         </motion.ul>
+        <p className="mt-8 text-center">
+          <Link href="/ai-agents" className="lp6-btn lp6-btn-light lp6-btn-sm">
+            See every agent in detail <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </p>
         {shown.length === 0 ? (
           <p className="py-10 text-center text-[14px] text-[var(--l6-muted)]">
             No ready-made agent matches that yet. You can build your own in plain words after you <Link href="/signup" className="underline">start free</Link>.
@@ -885,6 +896,30 @@ export function LandingV6({ signedIn }: { signedIn: boolean }) {
           <Rule />
           <Closing signedIn={signedIn} />
         </main>
+        <Footer signedIn={signedIn} />
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ shell for other public pages */
+
+/** The v6 announcement bar, navbar and footer around any page (used by /ai-agents). */
+export function V6Shell({ children }: { children: React.ReactNode }) {
+  const accessToken = useAuthStore((st) => st.accessToken)
+  const [mounted, setMounted] = React.useState(false)
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- trust the persisted session only after mount
+  React.useEffect(() => setMounted(true), [])
+  const signedIn = mounted && Boolean(accessToken)
+  return (
+    <div className="lp6 theme-paper">
+      <a href="#main" className="lp6-skip">
+        Skip to content
+      </a>
+      <div className="lp6-frame">
+        <Announcement />
+        <Navbar signedIn={signedIn} />
+        <main id="main">{children}</main>
         <Footer signedIn={signedIn} />
       </div>
     </div>

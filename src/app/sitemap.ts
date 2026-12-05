@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next"
 import { ANSWERS, ANSWERS_UPDATED, answerUrl } from "@/lib/answers"
+import { AI_AGENT_PAGES, AI_AGENTS_UPDATED } from "@/lib/ai-agents"
 import { SITE_URL } from "@/lib/seo"
 
 const updated = new Date(ANSWERS_UPDATED)
+const agentsUpdated = new Date(AI_AGENTS_UPDATED)
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -11,6 +13,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ANSWERS.map((answer) => ({
       url: answerUrl(answer.slug),
       lastModified: updated,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+    { url: `${SITE_URL}/ai-agents`, lastModified: agentsUpdated, changeFrequency: "monthly", priority: 0.9 },
+    ...AI_AGENT_PAGES.map((page) => ({
+      url: `${SITE_URL}/ai-agents/${page.slug}`,
+      lastModified: agentsUpdated,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
