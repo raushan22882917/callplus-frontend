@@ -52,91 +52,87 @@ beforeEach(() => {
   signIn("OWNER", ["billing.manage"])
 })
 
+const BUNDLE = ["call", "whatsapp", "email_sms"]
+const orderFor = (provider: "razorpay" | "paypal", over = {}) => ({
+  purchase_id: "p1", provider, order_id: "order_1", key_id: provider === "razorpay" ? "rzp_test" : null, client_id: null,
+  approve_url: provider === "paypal" ? "https://paypal.test/approve" : null, items: BUNDLE as api.PackCode[], bundle: true,
+  list_price_paise: 389_700, discount_paise: 38_970, price_paise: 350_730, gst_paise: 63_131, amount_paise: 413_861,
+  currency: "INR", paypal_amount: null, paypal_currency: null, ...over,
+})
+
 describe("PacksPanel", () => {
-  it("shows the three packs with their price and allowance", async () => {
+  it("shows one plan with all three allowances and one price", async () => {
     mock()
     renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText("Call pack")).toBeInTheDocument()
+    expect(await screen.findByText("Your plan: calls, WhatsApp and email")).toBeInTheDocument()
     expect(screen.getByText("250 AI call minutes")).toBeInTheDocument()
     expect(screen.getByText("1,000 WhatsApp messages")).toBeInTheDocument()
     expect(screen.getByText("5,000 emails")).toBeInTheDocument()
-    expect(screen.getByText("₹2,199.00")).toBeInTheDocument()
+    expect(screen.getByTestId("plan-price")).toHaveTextContent("₹3,507.30")
+    expect(screen.getByText("Save ₹389.70")).toBeInTheDocument()
+    // No separate pack cards to pick from.
+    expect(screen.queryByText("₹2,199.00")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button", { name: /Buy plan/ })).toHaveLength(1)
   })
 
-  it("prices one pack, then all three as the bundle, using the server's numbers", async () => {
+  it("prices the whole plan with the server's numbers", async () => {
     mock()
     const user = userEvent.setup()
     renderWithQuery(<PacksPanel />)
-    await user.click(await screen.findByRole("button", { name: "Choose Call pack" }))
-    expect(await screen.findByTestId("pack-total")).toHaveTextContent("₹2,594.82")
-    expect(screen.queryByText("Bundle discount")).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole("button", { name: /All three: save ₹389.70/ }))
-    await waitFor(() => expect(screen.getByTestId("pack-total")).toHaveTextContent("₹4,138.61"))
-    expect(screen.getByText("Bundle discount")).toBeInTheDocument()
-    expect(api.apiGetPackQuote).toHaveBeenLastCalledWith(["call", "whatsapp", "email_sms"], undefined)
+    await user.click(await screen.findByRole("button", { name: "Buy plan" }))
+    expect(await screen.findByTestId("pack-total")).toHaveTextContent("₹4,138.61")
+    expect(screen.getByText("Plan discount")).toBeInTheDocument()
+    expect(api.apiGetPackQuote).toHaveBeenLastCalledWith(BUNDLE, undefined)
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(screen.queryByTestId("pack-total")).not.toBeInTheDocument()
   })
 
-  it("orders, opens checkout and confirms the payment, sending no amount", async () => {
+  it("orders the plan, opens checkout and confirms the payment, sending no amount", async () => {
     mock()
-    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue({
-      purchase_id: "p1", provider: "razorpay", order_id: "order_1", key_id: "rzp_test", client_id: null, approve_url: null,
-      items: ["whatsapp"], bundle: false, list_price_paise: 89_900, discount_paise: 0, price_paise: 89_900,
-      gst_paise: 16_182, amount_paise: 106_082, currency: "INR", paypal_amount: null, paypal_currency: null,
-    })
+    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue(orderFor("razorpay"))
     vi.mocked(razorpay.openOrderCheckout).mockResolvedValue({ paymentId: "pay_1", signature: "sig" })
     vi.mocked(api.apiVerifyPackPurchase).mockResolvedValue({ status: "paid", invoice_number: "CPK/26-27/000001", held: {} })
     const user = userEvent.setup()
     renderWithQuery(<PacksPanel />)
-    await user.click(await screen.findByRole("button", { name: "Choose WhatsApp pack" }))
+    await user.click(await screen.findByRole("button", { name: "Buy plan" }))
     await user.click(await screen.findByRole("button", { name: /^Pay ₹/ }))
     await waitFor(() => expect(api.apiVerifyPackPurchase).toHaveBeenCalledWith("p1", "pay_1", "sig"))
     const sent = vi.mocked(api.apiCreatePackPurchase).mock.calls[0][0]
-    expect(sent).toEqual({ items: ["whatsapp"], provider: "razorpay", billing_name: "Demo Pvt Ltd", gstin: null })
+    expect(sent).toEqual({ items: BUNDLE, provider: "razorpay", billing_name: "Demo Pvt Ltd", gstin: null })
     expect(Object.keys(sent)).not.toContain("amount_paise")
-    expect(razorpay.openOrderCheckout).toHaveBeenCalledWith(expect.objectContaining({ orderId: "order_1", amountPaise: 106_082 }))
+    expect(razorpay.openOrderCheckout).toHaveBeenCalledWith(expect.objectContaining({ orderId: "order_1", amountPaise: 413_861 }))
   })
 
-  it("shows both pay buttons when PayPal is on, and PayPal buys with provider paypal", async () => {
+  it("pays with PayPal when it is on", async () => {
     mock()
     vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
       billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: true, paypal_inr_per_usd: 94,
     } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue({
-      purchase_id: "p3", provider: "paypal", order_id: "pp_1", key_id: null, client_id: "c", approve_url: "https://paypal.test/approve",
-      items: ["call"], bundle: false, list_price_paise: 219_900, discount_paise: 0, price_paise: 219_900, gst_paise: 39_582,
-      amount_paise: 259_482, currency: "INR", paypal_amount: "26.37", paypal_currency: "USD",
-    })
+    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue(orderFor("paypal"))
     const user = userEvent.setup()
     renderWithQuery(<PacksPanel />)
-    // Before anything is chosen both buttons are there, but off.
-    expect(await screen.findByText(/Choose a pack above/)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Pay with Razorpay/ })).not.toBeInTheDocument()
+    expect(await screen.findByText(/Click Buy plan/)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Pay with PayPal/ })).not.toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Choose Call pack" }))
-    expect(await screen.findByRole("button", { name: "Pay ₹2,594.82 with Razorpay" })).toBeEnabled()
-    await user.click(screen.getByRole("button", { name: /Pay with PayPal \$30\.40/ }))
+    await user.click(screen.getByRole("button", { name: "Buy plan" }))
+    expect(await screen.findByRole("button", { name: "Pay ₹4,138.61 with Razorpay" })).toBeEnabled()
+    await user.click(screen.getByRole("button", { name: /Pay with PayPal \$/ }))
     await waitFor(() =>
-      expect(api.apiCreatePackPurchase).toHaveBeenCalledWith({ items: ["call"], provider: "paypal", billing_name: "Demo Pvt Ltd", gstin: null }),
+      expect(api.apiCreatePackPurchase).toHaveBeenCalledWith({ items: BUNDLE, provider: "paypal", billing_name: "Demo Pvt Ltd", gstin: null }),
     )
     expect(razorpay.openOrderCheckout).not.toHaveBeenCalled()
   })
 
-  it("shows every price in dollars as well as rupees, and the total in both", async () => {
+  it("shows the plan price and the total in dollars as well as rupees", async () => {
     mock()
     vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
       billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false, paypal_inr_per_usd: 88,
     } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
     const user = userEvent.setup()
     renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText("PayPal $27.55")).toBeInTheDocument() // Call, ₹2,199
-    expect(screen.getByText("PayPal $11.49")).toBeInTheDocument() // WhatsApp, ₹899
-    expect(screen.getByText("PayPal $10.25")).toBeInTheDocument() // Email, ₹799
-    expect(screen.getByText("PayPal $43.72")).toBeInTheDocument() // the bundle, ₹3,507.30
+    expect(await screen.findByText("PayPal $43.72")).toBeInTheDocument() // ₹3,507.30
     expect(screen.getByText(/cover PayPal’s charges/)).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Choose Call pack" }))
-    expect(await screen.findByTestId("pack-total")).toHaveTextContent("₹2,594.82")
-    expect(screen.getByTestId("pack-total-usd")).toHaveTextContent("PayPal $32.44")
+    await user.click(screen.getByRole("button", { name: "Buy plan" }))
+    expect(await screen.findByTestId("pack-total-usd")).toHaveTextContent("PayPal $")
   })
 
   it("leaves dollars out rather than guessing when the exchange rate is unknown", async () => {
@@ -145,16 +141,15 @@ describe("PacksPanel", () => {
       billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false, paypal_inr_per_usd: 0,
     } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
     renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText("₹2,199.00")).toBeInTheDocument()
+    expect(await screen.findByTestId("plan-price")).toBeInTheDocument()
     expect(screen.queryByText(/PayPal \$/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/= \$1 today/)).not.toBeInTheDocument()
   })
 
   it("keeps the invoice name to one line once it is saved, and lets it be edited", async () => {
     mock()
     const user = userEvent.setup()
     renderWithQuery(<PacksPanel />)
-    await user.click(await screen.findByRole("button", { name: "Choose Call pack" }))
+    await user.click(await screen.findByRole("button", { name: "Buy plan" }))
     expect(await screen.findByText("Demo Pvt Ltd")).toBeInTheDocument()
     expect(screen.queryByLabelText("Name on the invoice")).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Edit" }))
@@ -163,38 +158,35 @@ describe("PacksPanel", () => {
 
   it("does not confirm anything when the buyer closes the payment window", async () => {
     mock()
-    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue({
-      purchase_id: "p2", provider: "razorpay", order_id: "order_2", key_id: "k", client_id: null, approve_url: null, items: ["call"],
-      bundle: false, list_price_paise: 1, discount_paise: 0, price_paise: 1, gst_paise: 0, amount_paise: 1, currency: "INR",
-      paypal_amount: null, paypal_currency: null,
-    })
+    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue(orderFor("razorpay", { purchase_id: "p2" }))
     vi.mocked(razorpay.openOrderCheckout).mockResolvedValue(null)
     const user = userEvent.setup()
     renderWithQuery(<PacksPanel />)
-    await user.click(await screen.findByRole("button", { name: "Choose Call pack" }))
+    await user.click(await screen.findByRole("button", { name: "Buy plan" }))
     await user.click(await screen.findByRole("button", { name: /^Pay ₹/ }))
     await waitFor(() => expect(razorpay.openOrderCheckout).toHaveBeenCalled())
     expect(api.apiVerifyPackPurchase).not.toHaveBeenCalled()
   })
 
-  it("shows when a held pack ends and how much of it is used, and offers to renew it", async () => {
+  it("shows when the plan ends and how much of each part is used, and offers to renew", async () => {
     mock()
+    const held = { expires_at: "2026-12-10T00:00:00Z", started_at: "2026-11-10T00:00:00Z" }
     vi.mocked(api.apiGetMyPacks).mockResolvedValue({
       on_packs: true, why_not: null,
-      held: { whatsapp: { expires_at: "2026-12-10T00:00:00Z", started_at: "2026-11-10T00:00:00Z" } },
-      meters: [{ key: "whatsapp_messages", label: "WhatsApp messages", unit: "msg", used: 400, limit: 1000, remaining: 600, percent: 40, period: "pack", pack: "whatsapp", expires_at: "2026-12-10T00:00:00Z" }],
+      held: { call: held, whatsapp: { ...held, expires_at: "2026-12-08T00:00:00Z" }, email_sms: held },
+      meters: [{ key: "whatsapp_messages", label: "WhatsApp messages", unit: "msg", used: 400, limit: 1000, remaining: 600, percent: 40, period: "pack", pack: "whatsapp", expires_at: "2026-12-08T00:00:00Z" }],
     })
     renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText(/Active until/)).toBeInTheDocument()
+    expect(await screen.findByText(/Active until 8 Dec 2026/)).toBeInTheDocument()
     expect(screen.getByRole("progressbar", { name: "WhatsApp messages" })).toHaveAttribute("aria-valuenow", "40")
-    expect(screen.getByRole("button", { name: "Renew WhatsApp pack" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Renew plan" })).toBeInTheDocument()
   })
 
-  it("explains why packs cannot be bought on another plan and blocks choosing", async () => {
-    mock({ can_buy: false, why_not: "You are on the Starter plan. Cancel it before buying packs." })
+  it("explains why the plan cannot be bought and blocks buying", async () => {
+    mock({ can_buy: false, why_not: "Your workspace has unlimited legacy access. Contact support to move to packs." })
     renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText(/You are on the Starter plan/)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Choose Call pack" })).toBeDisabled()
+    expect(await screen.findByText(/unlimited legacy access/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Buy plan" })).toBeDisabled()
   })
 
   it("shows nothing to a user without billing permission", () => {

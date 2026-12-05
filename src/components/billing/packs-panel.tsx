@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Check, Info, Mail, MessageCircle, Phone, ShieldCheck, Sparkles } from "lucide-react"
+import { Info, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -69,87 +69,18 @@ function PackMeters({ meters, bar }: { meters: PackMeter[]; bar: string }) {
   )
 }
 
-/** One pack as one line of the price list: what it is, what it includes, its price, and a button to pick it. */
-/** One pack as a card: what it is, what it includes, its price in rupees and dollars, and a button to pick it. */
-function PackCard({
-  pack,
-  selected,
-  expiresAt,
-  meters,
-  disabled,
-  usd,
-  onToggle,
-}: {
-  pack: PackInfo
-  selected: boolean
-  expiresAt?: string
-  meters: PackMeter[]
-  disabled: boolean
-  /** The same price in dollars, or "" when the exchange rate is not known. */
-  usd: string
-  onToggle: () => void
-}) {
+/** One line of the plan: what it includes and, while the plan runs, how much of it is used. */
+function Included({ pack, meters, active }: { pack: PackInfo; meters: PackMeter[]; active: boolean }) {
   const { Icon, tint, bar } = LOOK[pack.code]
   return (
-    <li
-      className={cn(
-        "relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow",
-        selected ? "border-primary shadow-[0_0_0_3px_rgba(59,139,255,0.18)]" : "border-border hover:shadow-[0_8px_24px_-16px_rgba(15,23,42,0.35)]",
-      )}
-    >
-      <div className={cn("h-1", bar)} aria-hidden />
-      <div className="flex flex-1 flex-col p-5">
-      {selected ? (
-        <span className="absolute right-4 top-5 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden>
-          <Check className="h-3.5 w-3.5" strokeWidth={3} />
-        </span>
-      ) : null}
-      <div className="flex items-center gap-3 pr-8">
-        <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-2xl", tint)} aria-hidden>
-          <Icon className="h-5 w-5" strokeWidth={1.8} />
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{pack.name}</h3>
-          <ul className="text-[13px] leading-snug text-muted-foreground">
-            {allowanceText(pack.code, pack.allowances).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="mt-5 rounded-xl bg-foreground/[0.03] px-3.5 py-3">
-        <p className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{formatMoney(pack.price_paise)}</p>
-        {usd ? (
-          <p className="mt-2 inline-flex rounded-full bg-[#fff4d6] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[#6b4e00]" aria-label={`About ${usd} US dollars`}>
-            PayPal {usd}
-          </p>
-        ) : null}
-        <p className="mt-2 text-[12px] text-muted-foreground">30 days. GST is added when you pay.</p>
-      </div>
-
-      {expiresAt ? (
-        <div className="mt-4 space-y-3 rounded-xl bg-foreground/[0.04] p-3">
-          <p className="flex items-center gap-1.5 text-[12px] font-medium text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden /> Active until {shortDate(expiresAt)}
-          </p>
-          {meters.length ? <PackMeters meters={meters} bar={bar} /> : null}
-        </div>
-      ) : null}
-
-      <div className="mt-auto pt-4">
-        <Button
-          type="button"
-          variant={selected ? "default" : "outline"}
-          className="h-10 w-full rounded-xl"
-          disabled={disabled}
-          aria-pressed={selected}
-          aria-label={`${selected ? "Remove" : expiresAt ? "Renew" : "Choose"} ${NAMES[pack.code]} pack`}
-          onClick={onToggle}
-        >
-          {selected ? "Selected" : expiresAt ? "Renew" : "Choose"}
-        </Button>
-      </div>
+    <li className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", tint)} aria-hidden>
+        <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-medium text-foreground">{NAMES[pack.code]}</p>
+        <p className="text-[13px] text-muted-foreground">{allowanceText(pack.code, pack.allowances).join(", ")}</p>
+        {active && meters.length ? <div className="mt-2"><PackMeters meters={meters} bar={bar} /></div> : null}
       </div>
     </li>
   )
@@ -202,7 +133,7 @@ export function PacksPanel() {
         keyId: order.key_id ?? "",
         orderId: order.order_id,
         amountPaise: order.amount_paise,
-        name: "Channel packs",
+        name: "CallPlus plan",
         description: order.items.map((c) => NAMES[c]).join(" + "),
         prefill: { name: billingName.trim() || tenantName },
       })
@@ -211,7 +142,7 @@ export function PacksPanel() {
     },
     onSuccess: (result) => {
       if (result) {
-        toast.success("Pack active", { description: result.invoice_number ? `Invoice ${result.invoice_number}` : undefined })
+        toast.success("Plan active", { description: result.invoice_number ? `Invoice ${result.invoice_number}` : undefined })
         setChosen([])
       }
       refresh()
@@ -237,7 +168,10 @@ export function PacksPanel() {
   const cat = catalogue.data
   const held = mine.data?.held ?? {}
   const meters = mine.data?.meters ?? []
-  const toggle = (code: PackCode) => setChosen((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]))
+  const buying = isBundle(items)
+  // The plan is active while every part of it runs; it ends when the first part does.
+  const ends = PACK_ORDER.map((code) => held[code]?.expires_at).filter((d): d is string => !!d)
+  const activeUntil = ends.length === PACK_ORDER.length ? ends.sort()[0] : undefined
   const q = quote.data
   const dollarRate = wallet.data?.paypal_inr_per_usd ?? 0
   const usd = (paise: number) => (dollarRate > 0 ? formatUsdFromPaise(paise, dollarRate) : "")
@@ -249,9 +183,9 @@ export function PacksPanel() {
   return (
     <section id="plans" aria-labelledby="packs-heading" className="scroll-mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
       <header className="p-5 pb-0">
-        <h2 id="packs-heading" className="text-[19px] font-semibold tracking-[-0.02em]">Choose your pack</h2>
+        <h2 id="packs-heading" className="text-[19px] font-semibold tracking-[-0.02em]">Your plan: calls, WhatsApp and email</h2>
         <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">
-          Pay for one pack, or take all three and save {cat.bundle.discount_percent}%. Prices are before GST. Dollar amounts follow the live rate and cover PayPal’s charges.
+          One plan, one payment, one GST invoice, {cat.bundle.discount_percent}% less than buying each on its own. Prices are before GST. Dollar amounts follow the live rate and cover PayPal’s charges.
         </p>
         {!cat.can_buy && cat.why_not ? (
           <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900" role="status">
@@ -260,68 +194,43 @@ export function PacksPanel() {
         ) : null}
       </header>
 
-      <ul className="grid gap-4 p-5 md:grid-cols-3">
-        {cat.packs.map((pack) => (
-          <PackCard
-            key={pack.code}
-            pack={pack}
-            selected={items.includes(pack.code)}
-            expiresAt={held[pack.code]?.expires_at}
-            meters={meters.filter((m) => m.pack === pack.code && held[pack.code])}
-            disabled={!cat.can_buy}
-            usd={usd(pack.price_paise)}
-            onToggle={() => toggle(pack.code)}
-          />
-        ))}
-      </ul>
+      <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_17rem]">
+        <ul className="divide-y divide-border">
+          {PACK_ORDER.map((code) => {
+            const pack = cat.packs.find((p) => p.code === code)
+            return pack ? (
+              <Included key={code} pack={pack} meters={meters.filter((m) => m.pack === code)} active={!!held[code]} />
+            ) : null
+          })}
+        </ul>
 
-      <div className={cn("relative mx-5 mb-5 rounded-2xl border-2 p-5", isBundle(items) ? "border-primary bg-primary/[0.06]" : "border-primary/25 bg-primary/[0.04]")}>
-        <span className="absolute -top-3 right-5 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-0.5 text-[11px] font-semibold text-primary-foreground">
-          <Sparkles className="h-3 w-3" /> Recommended
-        </span>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <span className="flex -space-x-2" aria-hidden>
-              {PACK_ORDER.map((code) => {
-                const { Icon, tint } = LOOK[code]
-                return (
-                  <span key={code} className={cn("grid h-10 w-10 place-items-center rounded-full ring-2 ring-card", tint)}>
-                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
-                  </span>
-                )
-              })}
-            </span>
-            <div>
-              <p className="flex flex-wrap items-center gap-2 text-[16px] font-semibold text-foreground">
-                All three together
-                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                  {cat.bundle.discount_percent}% off
-                </span>
-              </p>
-              <p className="text-[13px] text-muted-foreground">Call + WhatsApp + Email</p>
-            </div>
-          </div>
-          <div className="flex flex-col items-start gap-3 sm:items-end">
-            <div className="sm:text-right">
-              <p className="flex items-baseline gap-2 sm:justify-end">
-                <span className="text-[13px] tabular-nums text-muted-foreground line-through">{formatMoney(cat.bundle.list_price_paise)}</span>
-                <span className="text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{formatMoney(cat.bundle.price_paise)}</span>
-              </p>
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                {usd(cat.bundle.price_paise) ? <span className="font-semibold text-[#6b4e00]">PayPal {usd(cat.bundle.price_paise)}</span> : null}
-                <span className={usd(cat.bundle.price_paise) ? "ml-1.5" : ""}>{cat.period_days} days, GST at checkout</span>
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant={isBundle(items) ? "outline" : "default"}
-              className="h-10 rounded-xl"
-              disabled={!cat.can_buy}
-              onClick={() => setChosen(isBundle(items) ? [] : [...PACK_ORDER])}
-            >
-              {isBundle(items) ? "Clear" : `All three: save ${formatMoney(cat.bundle.discount_paise)}`}
-            </Button>
-          </div>
+        <div className="flex flex-col rounded-2xl bg-foreground/[0.03] p-4">
+          {activeUntil ? (
+            <p className="mb-3 flex items-center gap-1.5 text-[12.5px] font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden /> Active until {shortDate(activeUntil)}
+            </p>
+          ) : null}
+          <p className="flex items-baseline gap-2">
+            <span className="text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground" data-testid="plan-price">{formatMoney(cat.bundle.price_paise)}</span>
+            <span className="text-[13px] tabular-nums text-muted-foreground line-through">{formatMoney(cat.bundle.list_price_paise)}</span>
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 font-semibold text-primary">Save {formatMoney(cat.bundle.discount_paise)}</span>
+            {usd(cat.bundle.price_paise) ? (
+              <span className="rounded-full bg-[#fff4d6] px-2.5 py-0.5 font-semibold tabular-nums text-[#6b4e00]">PayPal {usd(cat.bundle.price_paise)}</span>
+            ) : null}
+          </p>
+          <p className="mt-2 text-[12px] text-muted-foreground">{cat.period_days} days. GST is added when you pay.</p>
+          <Button
+            type="button"
+            className="mt-4 h-10 w-full rounded-xl"
+            variant={buying ? "outline" : "default"}
+            disabled={!cat.can_buy}
+            aria-pressed={buying}
+            onClick={() => setChosen(buying ? [] : [...PACK_ORDER])}
+          >
+            {buying ? "Cancel" : activeUntil ? "Renew plan" : "Buy plan"}
+          </Button>
         </div>
       </div>
 
@@ -329,7 +238,7 @@ export function PacksPanel() {
         <h3 className="text-[15px] font-semibold tracking-[-0.01em]">Your order</h3>
         {items.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border bg-foreground/[0.02] px-4 py-6 text-center text-[13.5px] text-muted-foreground">
-            Choose a pack above to see your total and pay.
+            Click Buy plan to see your total and pay.
           </p>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 md:items-start">
@@ -338,12 +247,12 @@ export function PacksPanel() {
             ) : q ? (
               <dl className="space-y-1.5 text-[13.5px]" data-testid="pack-summary">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-foreground">{items.map((c) => NAMES[c]).join(" + ")}</dt>
+                  <dt className="text-foreground">Plan: {items.map((c) => NAMES[c]).join(" + ")}</dt>
                   <dd className="tabular-nums">{formatMoney(q.list_price_paise)}</dd>
                 </div>
                 {q.discount_paise > 0 ? (
                   <div className="flex justify-between text-emerald-700">
-                    <dt>Bundle discount</dt>
+                    <dt>Plan discount</dt>
                     <dd className="tabular-nums">-{formatMoney(q.discount_paise)}</dd>
                   </div>
                 ) : null}
@@ -404,7 +313,7 @@ export function PacksPanel() {
 
         <p className="flex items-start gap-2 border-t border-border pt-4 text-[11.5px] leading-snug text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden />
-          Secure payment by Razorpay or PayPal. Your GST invoice appears under Invoices.
+          Secure payment by Razorpay or PayPal. Your GST invoice appears below.
         </p>
       </div>
     </section>

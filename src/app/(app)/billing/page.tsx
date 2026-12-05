@@ -1,43 +1,27 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { InvoiceList } from "@/components/billing/invoice-list";
-import { SupportCard } from "@/components/billing/support-card";
 import { PayPalReturn } from "@/components/billing/paypal-return";
 import { PacksPanel } from "@/components/billing/packs-panel";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/app/page-header";
 
+/** All of billing on one page: the plan (calls, WhatsApp and email together), paying for it, and every invoice. */
 export default function BillingPage() {
-  const [tab, setTab] = useState("pricing");
-
   return (
-    <div>
+    <div className="mx-auto max-w-5xl">
       <Suspense fallback={null}>
         <PayPalReturn />
       </Suspense>
       <PageHeader
         title="Billing"
-        description="Choose your packs, pay securely, and keep every GST invoice in one place."
+        description="Your plan for calls, WhatsApp and email, how to pay for it, and every GST invoice, in one place."
       />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <Tabs value={tab} onValueChange={setTab} className="min-w-0">
-          <TabsList>
-            <TabsTrigger value="pricing">Pricing</TabsTrigger>
-            <TabsTrigger value="invoices">Invoices</TabsTrigger>
-          </TabsList>
+      <div className="space-y-8">
+        <PacksPanel />
 
-          <TabsContent value="pricing" className="mt-5">
-            <PacksPanel />
-          </TabsContent>
-
-          <TabsContent value="invoices" className="mt-5">
-            <InvoiceList />
-          </TabsContent>
-        </Tabs>
-
-        <SupportCard />
+        <InvoiceList />
       </div>
     </div>
   );
