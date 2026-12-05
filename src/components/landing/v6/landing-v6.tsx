@@ -263,7 +263,7 @@ function WhatIs() {
       </FadeIn>
       <FadeIn delay={0.1}>
         <figure className="lp6-photo">
-          <Image src="/landing/ai-receptionist.webp" alt="A 3D render of the CallPlus AI receptionist answering calls" width={1200} height={900} sizes="(min-width: 1024px) 460px, 100vw" className="h-auto w-full" />
+          <Image src="/landing/ai-receptionist.webp" alt="A 3D render of the CallPlus AI receptionist answering calls" width={1376} height={768} sizes="(min-width: 1024px) 460px, 100vw" className="h-auto w-full" />
         </figure>
       </FadeIn>
     </section>
