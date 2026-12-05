@@ -276,11 +276,6 @@ export default function CampaignsPage() {
           Plan calls with AI
         </Button>
       )}
-      {focus === "email" && (
-        <Button size="sm" variant="outline" asChild>
-          <Link href="/email/autopilot">Autopilot</Link>
-        </Button>
-      )}
       <Button size="sm" variant={focus === "email" ? "default" : "outline"} onClick={openCreate}>
         New campaign
       </Button>

@@ -73,14 +73,14 @@ describe("EmailGetStarted", () => {
     expect(screen.getByText("Write it, or let the AI").closest("li")).toHaveAttribute("aria-current", "step")
   })
 
-  it("starts a campaign, and points to autopilot and templates", async () => {
+  it("starts a campaign, and points to templates (not autopilot)", async () => {
     vi.spyOn(mailbox, "apiGetMailbox").mockResolvedValue(box())
     const onNew = vi.fn()
     const user = userEvent.setup()
     renderWithQuery(<EmailGetStarted canManage onNew={onNew} />)
     await user.click(await screen.findByRole("button", { name: /Write my first campaign/ }))
     expect(onNew).toHaveBeenCalled()
-    expect(screen.getByRole("link", { name: /let autopilot send one every week/ })).toHaveAttribute("href", "/email/autopilot")
+    expect(screen.queryByRole("link", { name: /autopilot/i })).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Start from a template" })).toHaveAttribute("href", "/email/templates")
   })
 

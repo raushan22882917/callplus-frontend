@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight, Check, Clock3, PenLine, Send, Sparkles } from "lucide-react"
+import { Check, Clock3, PenLine, Send, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { apiGetMailbox } from "@/lib/api/mailbox"
 import { cn } from "@/lib/utils"
@@ -70,9 +70,6 @@ export function EmailGetStarted({ canManage, onNew }: { canManage: boolean; onNe
               Write my first campaign
             </Button>
           )}
-          <Link href="/email/autopilot" className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
-            Or let autopilot send one every week <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
           <Link href="/email/templates" className="text-[13px] font-medium text-muted-foreground hover:text-foreground hover:underline">Start from a template</Link>
         </div>
       </div>
