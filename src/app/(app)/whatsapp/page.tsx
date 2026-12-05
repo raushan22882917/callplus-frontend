@@ -27,6 +27,7 @@ import Link from "next/link";
 import { apiWhatsAppSignupConfig } from "@/lib/api/oauth";
 import { WhatsAppSignupCard } from "@/components/integrations/whatsapp-signup";
 import { WhatsAppNumberControls } from "@/components/whatsapp/number-controls";
+import { apiGetConnectionHealth } from "@/lib/api/connection-health";
 
 export default function WhatsAppPage() {
   const queryClient = useQueryClient();
@@ -55,6 +56,23 @@ export default function WhatsAppPage() {
     retry: false,
   });
   const embeddedSignup = signupConfig.data?.configured === true;
+
+  // Ask Meta whether the saved token still works, so an expired one never shows as "Connected".
+  const health = useQuery({
+    queryKey: ["connection-health", currentTenant?.id],
+    queryFn: () => apiGetConnectionHealth(),
+    enabled: !!currentTenant?.id && (accountsQuery.data?.length ?? 0) > 0,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const waHealth = health.data?.results.find((r) => r.id === "whatsapp");
+  const waStatus = health.isLoading
+    ? { status: "pending", label: "Checking with Meta" }
+    : waHealth?.state === "working"
+      ? { status: "connected", label: "Connected" }
+      : waHealth?.state === "failed"
+        ? { status: "expired", label: "Not working" }
+        : { status: "review", label: "Not verified" };
 
   const connectMutation = useMutation({
     mutationFn: apiCreateWhatsAppAccount,
@@ -141,10 +159,16 @@ export default function WhatsAppPage() {
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                 <div className="min-w-0">
                   <p className="text-[14px] font-medium tabular-nums">{acc.display_phone_number}</p>
-                  <p className="mt-0.5 text-[12.5px] text-muted-foreground">Connected {formatDate(acc.created_at)}</p>
+                  <p className="mt-0.5 text-[12.5px] text-muted-foreground">Added {formatDate(acc.created_at)}</p>
                 </div>
-                <StatusDot status="active" label="Connected" />
+                <StatusDot status={waStatus.status} label={waStatus.label} />
               </div>
+              {waHealth?.state === "failed" ? (
+                <p role="alert" className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12.5px] text-red-800 dark:text-red-300">
+                  {waHealth.message} No WhatsApp messages can be sent until you do.
+                  {embeddedSignup ? " Click Connect WhatsApp with Facebook above and pick this same number: it is updated in place, keeping its settings." : ""}
+                </p>
+              ) : null}
               <dl className="mt-3 grid gap-x-8 gap-y-1 text-[12.5px] sm:grid-cols-2">
                 <div className="flex gap-2">
                   <dt className="text-muted-foreground">Phone number ID</dt>
