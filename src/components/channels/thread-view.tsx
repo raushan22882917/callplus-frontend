@@ -268,7 +268,7 @@ export function ThreadView({ conversationId, onBack, onOpenConversation }: { con
           </Button>
         </form>
       ) : thread.conversation.channel === "voice" && hasPermission("conversations.manage") ? (
-        // A call cannot be replied to, but the customer can be followed up on WhatsApp, SMS or email.
+        // A call cannot be replied to, but the customer can be followed up on WhatsApp or email.
         <FollowUp
           conversationId={conversationId}
           onOpenConversation={onOpenConversation}

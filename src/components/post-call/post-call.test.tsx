@@ -16,7 +16,7 @@ const settings: PostCallSettings = {
   enabled: false,
   customer_sms: true,
   customer_email: true,
-  customer_whatsapp: false,
+  customer_whatsapp: true,
   staff_email: false,
   staff_emails: [],
   include_summary: true,
@@ -53,10 +53,10 @@ describe("PostCallForm", () => {
     vi.mocked(api.apiUpdatePostCallSettings).mockImplementation(async (d) => ({ ...settings, ...d }))
   })
 
-  it("shows a live preview and the billing note for SMS", () => {
+  it("offers no SMS, and previews the WhatsApp message", () => {
     renderWithQuery(<PostCallForm initial={settings} business="Apna Salon" canEdit />)
-    expect(screen.getByLabelText("SMS preview")).toHaveTextContent("Thanks for calling Apna Salon. You booked a haircut")
-    expect(screen.getByText(/counted toward your monthly budget/)).toBeInTheDocument()
+    expect(screen.queryByRole("switch", { name: /SMS/ })).not.toBeInTheDocument()
+    expect(screen.getByLabelText("WhatsApp preview")).toHaveTextContent("Thanks for calling Apna Salon. You booked a haircut")
     expect(screen.getByText(/Preview: Thanks for calling Apna Salon/)).toBeInTheDocument()
   })
 
@@ -73,7 +73,7 @@ describe("PostCallForm", () => {
       enabled: true,
       staff_email: true,
       staff_emails: ["boss@example.com", "ops@example.com"],
-      customer_sms: true,
+      customer_sms: false, // an old "on" is switched off on save
       min_call_seconds: 10,
     })
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Call follow-ups saved"))
@@ -101,7 +101,7 @@ describe("PostCallForm", () => {
     expect(save).toBeEnabled()
   })
 
-  it("blocks an SMS that is too short or too long", async () => {
+  it("blocks a WhatsApp message that is too short or too long", async () => {
     const user = userEvent.setup()
     renderWithQuery(<PostCallForm initial={settings} business="X" canEdit />)
     const box = screen.getByLabelText("Message")
@@ -111,11 +111,11 @@ describe("PostCallForm", () => {
     expect(screen.getByText("Write 5 to 320 characters.")).toBeInTheDocument()
   })
 
-  it("hides the SMS editor when SMS is off, and reports a failed save", async () => {
+  it("hides the message editor when WhatsApp is off, and reports a failed save", async () => {
     const user = userEvent.setup()
     vi.mocked(api.apiUpdatePostCallSettings).mockRejectedValue(new Error("no"))
     renderWithQuery(<PostCallForm initial={settings} business="X" canEdit />)
-    await user.click(screen.getByRole("switch", { name: "Text message (SMS)" }))
+    await user.click(screen.getByRole("switch", { name: "WhatsApp" }))
     expect(screen.queryByLabelText("Message")).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Save changes" }))
     await waitFor(() => expect(toast.error).toHaveBeenCalled())
@@ -159,7 +159,7 @@ describe("SendLog", () => {
 describe("PostCallForm WhatsApp", () => {
   it("says what WhatsApp after a call still needs", async () => {
     const user = userEvent.setup()
-    renderWithQuery(<PostCallForm initial={{ ...settings, whatsapp_connected: true, whatsapp_template: null, whatsapp_template_status: null }} business="Apna Salon" canEdit />)
+    renderWithQuery(<PostCallForm initial={{ ...settings, customer_whatsapp: false, whatsapp_connected: true, whatsapp_template: null, whatsapp_template_status: null }} business="Apna Salon" canEdit />)
     await user.click(screen.getByRole("switch", { name: "WhatsApp" }))
     expect(screen.getByTestId("whatsapp-readiness")).toHaveTextContent(/After a call/)
   })

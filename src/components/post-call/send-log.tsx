@@ -18,7 +18,7 @@ export function SendLog({ items }: { items: CallNotification[] }) {
             <li key={n.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
               <div className="min-w-0 space-y-0.5">
                 <p className="truncate">
-                  <span className="font-medium">{n.channel === "sms" ? "SMS" : "Email"}</span> to {n.audience === "staff" ? "team" : "customer"} · {n.recipient}
+                  <span className="font-medium">{n.channel === "whatsapp" ? "WhatsApp" : n.channel === "sms" ? "SMS" : "Email"}</span> to {n.audience === "staff" ? "team" : "customer"} · {n.recipient}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatDate(n.created_at)}

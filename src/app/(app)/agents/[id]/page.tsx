@@ -395,7 +395,7 @@ export default function AgentDetailsPage() {
                     />
                   </div>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Empowers the AI to generate on-the-fly checkout links for invoices, reservations, or subscriptions and SMS them to the caller.
+                    Empowers the AI to generate on-the-fly checkout links for invoices, reservations, or subscriptions and send them to the caller on WhatsApp or email.
                   </p>
                 </div>
                 <div className="pt-3 border-t border-stone-200 font-mono text-[11px] text-stone-500">

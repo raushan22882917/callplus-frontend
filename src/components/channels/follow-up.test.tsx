@@ -20,15 +20,12 @@ const everything: channels.FollowUpOptions = {
 describe("FollowUp", () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it("sends an SMS to the customer after a call", async () => {
+  it("offers WhatsApp and email, never SMS", async () => {
     vi.mocked(channels.apiGetFollowUpOptions).mockResolvedValue(everything)
-    vi.mocked(channels.apiSendFollowUp).mockResolvedValue({ conversation_id: "c2", channel: "sms", message: {} as never })
     wrap(<FollowUp conversationId="c1" />)
-    await userEvent.click(await screen.findByRole("button", { name: /SMS/ }))
-    await userEvent.type(screen.getByLabelText("Message"), "Thanks for calling!")
-    await userEvent.click(screen.getByRole("button", { name: "Send on SMS" }))
-    await waitFor(() => expect(channels.apiSendFollowUp).toHaveBeenCalled())
-    expect(vi.mocked(channels.apiSendFollowUp).mock.calls[0]).toEqual(["c1", { via: "sms", text: "Thanks for calling!", subject: undefined, template_id: undefined }])
+    expect((await screen.findAllByRole("button", { name: /WhatsApp/ })).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole("button", { name: /Email/ }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole("button", { name: /SMS/ })).not.toBeInTheDocument()
   })
 
   it("on WhatsApp, explains the 24-hour rule and needs a template before it can send", async () => {

@@ -65,13 +65,13 @@ export default function ChannelsPage() {
   });
 
   // Voicemail recording was removed; an old voicemail row from the API is not shown.
-  const channels = (settingsQuery.data ?? []).filter((c) => c.channel !== "voicemail");
+  const channels = (settingsQuery.data ?? []).filter((c) => c.channel !== "voicemail" && c.channel !== "sms");
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
-          <PageTitle title="Channels" description={<>Connect SMS, email, website chat and web forms. WhatsApp and voice are configured on their own pages.</>} />
+          <PageTitle title="Channels" description={<>Connect email, website chat and web forms. WhatsApp and voice are configured on their own pages.</>} />
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline" size="sm" className="text-xs">

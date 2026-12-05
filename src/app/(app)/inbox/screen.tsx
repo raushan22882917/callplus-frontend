@@ -55,7 +55,7 @@ export default function InboxPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <PageTitle title={title} description={<>{channel === "whatsapp" ? "WhatsApp chats with your customers." : channel === "email" ? "Email conversations and replies." : "Voice, WhatsApp, SMS, email, web chat, and forms in one list."}</>} />
+          <PageTitle title={title} description={<>{channel === "whatsapp" ? "WhatsApp chats with your customers." : channel === "email" ? "Email conversations and replies." : "Voice, WhatsApp, email, web chat, and forms in one list."}</>} />
         </div>
         <Button variant="outline" size="sm" onClick={() => inboxQuery.refetch()} className="text-xs">
           <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", inboxQuery.isFetching && "animate-spin")} />

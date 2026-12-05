@@ -58,7 +58,8 @@ function Distribution({ distribution }: { distribution: Record<string, number> }
 function SettingsForm({ initial }: { initial: CsatSettings }) {
   const qc = useQueryClient()
   const canEdit = useAuthStore((s) => s.hasPermission("settings.manage"))
-  const [f, setF] = useState<CsatSettings>(initial)
+  // Surveys go by WhatsApp only (SMS is not offered), so older "auto" or "sms" settings show and save as WhatsApp.
+  const [f, setF] = useState<CsatSettings>({ ...initial, channel: "whatsapp" })
   const save = useMutation({
     mutationFn: apiUpdateCsatSettings,
     onSuccess: () => {
@@ -74,7 +75,7 @@ function SettingsForm({ initial }: { initial: CsatSettings }) {
       <label className="flex items-center justify-between gap-4 rounded-lg border p-3 text-sm">
         <span>
           <span className="font-medium">Send a satisfaction survey</span>
-          <span className="block text-xs text-muted-foreground">After a call ends or a ticket is resolved. Customers reply with 1 to 5 on WhatsApp or SMS.</span>
+          <span className="block text-xs text-muted-foreground">After a call ends or a ticket is resolved. Customers reply with 1 to 5 on WhatsApp.</span>
         </span>
         <Switch checked={f.enabled} disabled={!canEdit} onCheckedChange={(v) => setF({ ...f, enabled: v })} aria-label="Enable surveys" />
       </label>
@@ -96,9 +97,7 @@ function SettingsForm({ initial }: { initial: CsatSettings }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="auto">Automatic (WhatsApp, else SMS)</SelectItem>
-              <SelectItem value="whatsapp">WhatsApp only</SelectItem>
-              <SelectItem value="sms">SMS only</SelectItem>
+              <SelectItem value="whatsapp">WhatsApp</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -154,7 +153,7 @@ export function CsatTab() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">How satisfied customers say they are, collected by WhatsApp or SMS after a call or ticket.</p>
+        <p className="text-sm text-muted-foreground">How satisfied customers say they are, collected on WhatsApp after a call or ticket.</p>
         <Select value={days} onValueChange={setDays}>
           <SelectTrigger className="w-36">
             <SelectValue />

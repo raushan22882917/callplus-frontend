@@ -33,14 +33,6 @@ interface Field {
 }
 
 const CONFIG_FIELDS: Record<string, Field[]> = {
-  sms: [
-    {
-      key: "from_number",
-      label: "Sending number",
-      placeholder: "+919876543210",
-      help: "Used for staff replies when a thread has no number yet. Leave blank to reply from the number the customer texted.",
-    },
-  ],
   email: [
     { key: "inbound_address", label: "Inbound address", placeholder: "support@yourcompany.com" },
     {

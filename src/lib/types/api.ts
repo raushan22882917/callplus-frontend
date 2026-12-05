@@ -703,7 +703,7 @@ export interface PostCallSettings {
 export interface CallNotification {
   id: string
   call_id: string
-  channel: "sms" | "email"
+  channel: "sms" | "email" | "whatsapp"
   audience: "customer" | "staff"
   recipient: string
   status: "pending" | "sent" | "failed" | "skipped"

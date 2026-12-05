@@ -97,9 +97,9 @@ export default function EmailOptOutsPage() {
           <ShieldCheck className="h-4 w-4" />
         </span>
         <p>
-          Every marketing email has an unsubscribe link. When someone uses it, replies STOP on WhatsApp or SMS, or the email
+          Every marketing email has an unsubscribe link. When someone uses it, replies STOP on WhatsApp, or the email
           bounces or is reported as spam, the address is added here and no campaign will send to it again. An unsubscribe also
-          stops WhatsApp, SMS and calls to the same customer.
+          stops WhatsApp messages and calls to the same customer.
         </p>
       </section>
 

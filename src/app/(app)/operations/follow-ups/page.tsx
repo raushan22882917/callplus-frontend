@@ -143,7 +143,7 @@ export default function FollowUpsPage() {
           </NativeSelect>
           <NativeSelect className="w-40" value={channel} onChange={(e) => setChannel(e.target.value)}>
             <option value="">All channels</option>
-            {["call", "whatsapp", "sms", "email", "auto"].map((s) => (
+            {["call", "whatsapp", "email", "auto"].map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -234,7 +234,7 @@ export default function FollowUpsPage() {
             <DialogHeader>
               <DialogTitle>Schedule follow-up</DialogTitle>
               <DialogDescription className="text-xs">
-                SMS needs an SMS provider and email needs a mailbox or provider connected; otherwise it is marked failed with the reason.
+                WhatsApp needs a connected number and email needs a connected mailbox; otherwise it is marked failed with the reason.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
@@ -246,7 +246,6 @@ export default function FollowUpsPage() {
                   <NativeSelect value={newChannel} onChange={(e) => setNewChannel(e.target.value as FollowUpChannel)}>
                     <option value="whatsapp">WhatsApp</option>
                     <option value="call">AI call</option>
-                    <option value="sms">SMS</option>
                     <option value="email">Email</option>
                     <option value="auto">AI picks the channel</option>
                   </NativeSelect>
@@ -277,7 +276,7 @@ export default function FollowUpsPage() {
                     </Field>
                   </div>
                   <p className="text-[12px] text-muted-foreground">
-                    The AI writes the message and picks WhatsApp, SMS or email. If they do not answer, it tries the next one. Nothing is sent between 9pm and 9am.
+                    The AI writes the message and picks WhatsApp or email. If they do not answer, it tries the next one. Nothing is sent between 9pm and 9am.
                   </p>
                 </>
               )}

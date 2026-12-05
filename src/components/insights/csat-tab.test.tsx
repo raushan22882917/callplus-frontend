@@ -139,7 +139,7 @@ describe("CsatTab", () => {
     await user.click(screen.getByRole("button", { name: "Save settings" }))
 
     await waitFor(() => expect(csatApi.apiUpdateCsatSettings).toHaveBeenCalledTimes(1))
-    expect(vi.mocked(csatApi.apiUpdateCsatSettings).mock.calls[0][0]).toEqual({ ...settings, enabled: true })
+    expect(vi.mocked(csatApi.apiUpdateCsatSettings).mock.calls[0][0]).toEqual({ ...settings, enabled: true, channel: "whatsapp" }) // SMS is not offered
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Survey settings saved"))
   })
 

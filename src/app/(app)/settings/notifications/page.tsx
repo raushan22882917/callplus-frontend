@@ -17,7 +17,7 @@ export default function CallFollowUpsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="min-w-0 flex-1"><PageTitle back={{ href: "/settings", label: "Settings" }} title="Call follow-ups" description={<>Automatically thank customers by SMS and email after a call, and send your team a summary.</>} /></div>
+      <div className="min-w-0 flex-1"><PageTitle back={{ href: "/settings", label: "Settings" }} title="Call follow-ups" description={<>Automatically thank customers on WhatsApp and by email after a call, and send your team a summary.</>} /></div>
 
       <QueryState query={settings} emptyText="Couldn't load these settings." height="h-96">
         {(s) => <PostCallForm key={JSON.stringify(s)} initial={s} business={business} canEdit={canEdit} />}

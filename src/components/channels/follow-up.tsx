@@ -16,12 +16,11 @@ import { cn } from "@/lib/utils"
 
 const WAYS: { via: FollowUpVia; label: string }[] = [
   { via: "whatsapp", label: "WhatsApp" },
-  { via: "sms", label: "SMS" },
   { via: "email", label: "Email" },
 ]
 
 /**
- * After a call: message the customer on WhatsApp, SMS or email, from the same inbox. The message is saved in
+ * After a call: message the customer on WhatsApp or email, from the same inbox. The message is saved in
  * that channel's own conversation, so their answer comes back there.
  */
 export function FollowUp({

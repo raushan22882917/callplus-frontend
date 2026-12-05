@@ -98,7 +98,7 @@ export default function SettingsPage() {
         <div className="min-w-0 flex-1">
           <PageTitle title="Workspace" description={<>Your business name, time zone and spam protection.</>} />
           <span className="flex flex-wrap gap-x-4 pt-1">
-            <Link href="/settings/notifications" className="text-xs font-medium text-primary hover:underline">Call follow-ups: SMS and email after calls &rarr;</Link>
+            <Link href="/settings/notifications" className="text-xs font-medium text-primary hover:underline">Call follow-ups: WhatsApp and email after calls &rarr;</Link>
             <Link href="/settings/costs" className="text-xs font-medium text-primary hover:underline">Costs &amp; limits: budget, alerts, call caps &rarr;</Link>
             <Link href="/settings/security" className="text-xs font-medium text-primary hover:underline">Security &amp; privacy: 2FA, IP allowlist, SSO, retention &rarr;</Link>
           </span>

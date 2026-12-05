@@ -3,7 +3,7 @@
  * an entry in components/landing/v5/content.ts AGENTS, which carries the icon, colour and tags.
  *
  * Only claims CallPlus can stand behind are made here: the capabilities are the product's own
- * (booking, WhatsApp/SMS/email follow-up, callbacks, handoff with transcript, tickets, campaigns,
+ * (booking, WhatsApp/email follow-up, callbacks, handoff with transcript, tickets, campaigns,
  * Razorpay pay links), and the languages and prices match lib/faq-data.ts and lib/rates.ts.
  * Sample conversations and names are illustrations and are shown with an "Example" label.
  */
@@ -228,7 +228,7 @@ export const AI_AGENT_PAGES: AgentPage[] = [
     faqs: [
       { q: "Can it check the status of an order?", a: "Yes, if you connect your order system through webhooks or the REST API. Without that, it answers from your policies and opens a ticket for anything order-specific." },
       { q: "What happens when it cannot solve a case?", a: "It opens a ticket and can ring your team. The first person to answer gets the full transcript, so the customer never repeats themselves." },
-      { q: "Does it answer WhatsApp messages too?", a: "Yes. Phone calls, WhatsApp, SMS, email, web chat and web forms come into one inbox." },
+      { q: "Does it answer WhatsApp messages too?", a: "Yes. Phone calls, WhatsApp, email, web chat and web forms come into one inbox." },
     ],
   },
   {
