@@ -102,12 +102,19 @@ export function teamStatus(members: TeamMember[]): StepStatus {
 }
 
 export function billingStatus(w: WalletSummary, packs?: MyPacks): StepStatus {
-  const held = packs ? Object.keys(packs.held).length : 0
   const balance = formatRupees(w.balance_paise)
-  if (!w.active) return { state: "failed", detail: `Balance ${balance}. Calls are paused until you add credit or buy a pack.` }
-  if (held) return { state: "done", detail: `${held} pack${held > 1 ? "s" : ""} active · balance ${balance}` }
-  if (w.low) return { state: "todo", detail: `Balance ${balance} is running low.` }
-  return { state: "done", detail: `Balance ${balance}${packs?.why_not ? ` · ${packs.why_not}` : ""}` }
+  const held = packs ? Object.keys(packs.held).length : 0
+  if (held) return { state: "done", detail: `${held} pack${held > 1 ? "s" : ""} active · wallet ${balance}` }
+  // `active` means the workspace pays from the wallet (pay-as-you-go): only then does a low balance stop calls.
+  if (w.active) {
+    if (w.balance_paise <= 0) return { state: "failed", detail: `Wallet ${balance}. Calls are paused until you add credit.` }
+    if (w.low) return { state: "todo", detail: `Pay-as-you-go · wallet ${balance} is running low.` }
+    return { state: "done", detail: `Pay-as-you-go · wallet ${balance}` }
+  }
+  if (!packs) return { state: "done", detail: `Wallet ${balance}` }
+  if (packs.why_not?.includes("legacy")) return { state: "done", detail: "Unlimited access (legacy plan). Nothing to pay." }
+  if (packs.why_not) return { state: "done", detail: packs.why_not.split(".")[0] + "." }
+  return { state: "todo", detail: "No active pack. Buy a call, WhatsApp or email pack to start." }
 }
 
 export function testCallStatus(calls: Call[]): StepStatus {

@@ -55,7 +55,7 @@ describe("SetupChecklist", () => {
     expect(within(row("whatsapp")).getByText(/\+91 70334 46606 · checked with Meta/)).toBeInTheDocument()
     expect(row("templates")).toHaveAttribute("data-state", "waiting")
     expect(within(row("email")).getByText("team@example.com · Gmail")).toBeInTheDocument()
-    expect(within(row("billing")).getByText("Balance ₹9,898.20")).toBeInTheDocument()
+    expect(within(row("billing")).getByText("Pay-as-you-go · wallet ₹9,898.20")).toBeInTheDocument()
     expect(row("knowledge")).toHaveAttribute("data-state", "todo")
     expect(within(row("knowledge")).getByRole("link", { name: "Add knowledge" })).toHaveAttribute("href", "/channels/widget")
   })
@@ -97,7 +97,11 @@ describe("setup status rules", () => {
     expect(templatesStatus([{ status: "APPROVED" }, { status: "PENDING" }] as any)).toEqual({ state: "done", detail: "1 approved, 1 waiting for Meta" })
   })
 
-  it("flags paused billing", () => {
-    expect(billingStatus({ balance_paise: 0, active: false, low: true } as any).state).toBe("failed")
+  it("calls billing paused only for an empty pay-as-you-go wallet", () => {
+    expect(billingStatus({ balance_paise: 0, active: true, low: true } as any).state).toBe("failed")
+    const legacy = { on_packs: false, held: {}, meters: [], why_not: "Your workspace has unlimited legacy access. Contact support to move to packs." }
+    expect(billingStatus({ balance_paise: 0, active: false, low: true } as any, legacy)).toEqual({ state: "done", detail: "Unlimited access (legacy plan). Nothing to pay." })
+    const none = { on_packs: true, held: {}, meters: [], why_not: null }
+    expect(billingStatus({ balance_paise: 0, active: false, low: true } as any, none).state).toBe("todo")
   })
 })
