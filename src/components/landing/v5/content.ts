@@ -104,7 +104,7 @@ export const WHAT_IS =
 export const HOME_FAQ = [
   { q: "What is CallPlus?", a: "CallPlus is Autobot360's AI receptionist. It answers phone calls and WhatsApp messages, books appointments, follows up, and calls people back when they ask. It is not callplus.in." },
   { q: "Which languages does the AI receptionist speak?", a: "It understands 22 Indian languages and English. It speaks English and 10 Indian languages aloud: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia. For the others, such as Nepali, Urdu and Assamese, it still understands the caller and answers with the nearest voice." },
-  { q: "How much does CallPlus cost?", a: "Start free with 10 AI minutes and no card. Monthly plans start at ₹2,999. Or pay for what you use from a prepaid wallet: someone calling your number is ₹3.25 to ₹4 a minute, calling out is ₹3.75 to ₹5, WhatsApp is ₹1.50 a message and email ₹0.20. Prices exclude 18% GST." },
+  { q: "How much does CallPlus cost?", a: "Start free with 10 AI minutes and no card, then pay for what you use from a prepaid wallet, with no monthly fee: someone calling your number is ₹3.25 to ₹4 a minute, calling out is ₹3.75 to ₹5, WhatsApp is ₹1.50 a message and email ₹0.20. Prices exclude 18% GST." },
   { q: "What happens when the AI cannot solve a call?", a: "Your team's phones ring. The first person to answer gets the full transcript, so the caller never has to repeat themselves." },
   { q: "Can callers interrupt it?", a: "Yes. It stops, listens and answers, like a person would." },
   { q: "Can it call people back later?", a: "Yes. If someone says “call me in 5 minutes”, it calls at that time and tries again if nobody answers." },

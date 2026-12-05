@@ -4,7 +4,6 @@
  * Nothing here claims a rank, a certificate, or a phone number we cannot provide.
  */
 
-import { TIERS } from "@/lib/plans"
 import { MESSAGE_RATES, MINUTE_TIERS, OWN_LINE_RATE } from "@/lib/rates"
 import { SARVAM_HEARD_LANGUAGES, SARVAM_SPOKEN_LANGUAGES, languageLabel } from "@/lib/sarvam"
 import { SITE_URL } from "@/lib/seo"
@@ -46,9 +45,6 @@ const rupee = (n: number) => {
 
 const low = MINUTE_TIERS[0]
 const high = MINUTE_TIERS[MINUTE_TIERS.length - 1]
-const starter = TIERS.find((t) => t.name === "Starter")
-const growth = TIERS.find((t) => t.name === "Growth")
-const scale = TIERS.find((t) => t.name === "Scale")
 
 const spokenIndian = SARVAM_SPOKEN_LANGUAGES.filter((l) => l.value !== "en-IN").map((l) => l.label)
 const heardOnly = SARVAM_HEARD_LANGUAGES.map((l) => l.label)
@@ -188,7 +184,7 @@ export const ANSWERS: Answer[] = [
     question: "How much does CallPlus cost?",
     description: `AI calls from ${rupee(high.inbound)} a minute, pay as you go with no monthly fee. Top up from ${rupee(low.from)}. 10 free minutes, no card. Prices exclude GST.`,
     direct:
-      `Pay for what you use from a prepaid wallet, with no monthly fee, or take a monthly plan. Answered calls are ${rupee(low.inbound)} a minute on the smallest top-up (${rupee(low.from)}) and fall to ${rupee(high.inbound)} on a top-up of ${rupee(high.from)} or more. Outbound calls are ${rupee(low.outbound)} falling to ${rupee(high.outbound)}. Browser calls and calls on a number from your own Vobiz account are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message and email ${rupee(MESSAGE_RATES.email)}. Monthly plans are Free, Starter ${starter ? rupee(starter.monthly) : ""}, Growth ${growth ? rupee(growth.monthly) : ""}, and Scale ${scale ? rupee(scale.monthly) : ""}. Prices exclude GST of 18%. The free plan includes 10 AI minutes and does not need a card.`,
+      `Pay for what you use from a prepaid wallet, with no monthly fee and no plan to pick. Answered calls are ${rupee(low.inbound)} a minute on the smallest top-up (${rupee(low.from)}) and fall to ${rupee(high.inbound)} on a top-up of ${rupee(high.from)} or more. Outbound calls are ${rupee(low.outbound)} falling to ${rupee(high.outbound)}. Browser calls and calls on a number from your own Vobiz account are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message and email ${rupee(MESSAGE_RATES.email)}. Prices exclude GST of 18%. You start with 10 free AI minutes and no card.`,
     sections: [
       {
         heading: "Pay for what you use",
@@ -199,17 +195,6 @@ export const ANSWERS: Answer[] = [
           caption: "Call minute rates before GST. The tier is the top-up that earns it.",
           headers: ["Top-up from", "Answered call, per minute", "Outbound call, per minute"],
           rows: MINUTE_TIERS.map((t) => [rupee(t.from), rupee(t.inbound), rupee(t.outbound)]),
-        },
-      },
-      {
-        heading: "Monthly plans",
-        paragraphs: [
-          "A plan is a fixed bill with a bundle of minutes, messages, agents, and numbers. Annual billing is ten months for twelve. Going past the bundle can be billed as extra usage. That extra is an invoice you choose to pay. CallPlus does not charge the card by itself.",
-        ],
-        table: {
-          caption: "Monthly price before GST, and what the plan includes.",
-          headers: ["Plan", "Monthly price", "Included"],
-          rows: TIERS.map((t) => [t.name, t.monthly === 0 ? "₹0" : rupee(t.monthly), t.features.join("; ")]),
         },
       },
     ],
@@ -464,7 +449,7 @@ export function llmsText(full: boolean): string {
     "",
     "Phone numbers come from Vobiz: a workspace can request one from CallPlus's own Vobiz account, or connect its own Vobiz account. Commercial calling still needs the business's own consent and DLT registration. Call recording is off until the workspace turns it on. An extra-usage invoice is paid by a person. The card is not charged by itself.",
     "",
-    `Pay as you go: AI calls from ${rupee(high.inbound)} a minute. Answered calls are ${rupee(low.inbound)} a minute on the smallest top-up and fall to ${rupee(high.inbound)} on a top-up of ${rupee(high.from)} or more. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number from your own Vobiz account are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message and email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. No monthly fee on the wallet; top up from ${rupee(low.from)}; each call is rounded up to whole minutes; the balance never expires. Monthly plans start at ${starter ? rupee(starter.monthly) : "a published price"} (Starter), or start free with 10 AI minutes and no card.`,
+    `Pay as you go: AI calls from ${rupee(high.inbound)} a minute. Answered calls are ${rupee(low.inbound)} a minute on the smallest top-up and fall to ${rupee(high.inbound)} on a top-up of ${rupee(high.from)} or more. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number from your own Vobiz account are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message and email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. No monthly fee on the wallet; top up from ${rupee(low.from)}; each call is rounded up to whole minutes; the balance never expires. Start free with 10 AI minutes and no card.`,
     "",
     "Every call hears and speaks with CallPlus's own Sarvam account. One plan or wallet minute is used per call minute.",
     "",

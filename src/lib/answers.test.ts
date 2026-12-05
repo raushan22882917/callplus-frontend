@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { TIERS } from "./plans"
 import { ANSWERS, getAnswer, llmsText } from "./answers"
 
 const BANNED = ["#1", "number one", "ISO 27001", "sub-100", "TRAI compliant", "TRAI-compliant", "we sell Indian"]
@@ -17,11 +16,10 @@ describe("public answers", () => {
     }
   })
 
-  it("quotes the real starter price and the real language split", () => {
+  it("quotes the real wallet rates and the real language split", () => {
     const price = getAnswer("callplus-pricing")
-    const starter = TIERS.find((t) => t.name === "Starter")
-    expect(price?.direct).toContain("2,999")
-    expect(starter?.monthly).toBe(2999)
+    expect(price?.direct).toContain("₹3.25")
+    expect(price?.direct).not.toContain("Monthly plan")
     expect(getAnswer("hindi-ai-voice-agent")?.direct).toContain("Hindi")
     expect(getAnswer("hindi-ai-voice-agent")?.direct).toContain("Urdu")
     // Both ways to get a number: request one from CallPlus, or connect your own Vobiz account.
