@@ -687,12 +687,17 @@ export interface PostCallSettings {
   enabled: boolean
   customer_sms: boolean
   customer_email: boolean
+  customer_whatsapp: boolean
   staff_email: boolean
   staff_emails: string[]
   include_summary: boolean
   min_call_seconds: number
   sms_message: string
   email_subject: string
+  /** Filled by the server: can WhatsApp after a call go out? */
+  whatsapp_connected?: boolean
+  whatsapp_template?: string | null
+  whatsapp_template_status?: string | null
 }
 
 export interface CallNotification {

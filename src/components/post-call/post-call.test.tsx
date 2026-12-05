@@ -16,6 +16,7 @@ const settings: PostCallSettings = {
   enabled: false,
   customer_sms: true,
   customer_email: true,
+  customer_whatsapp: false,
   staff_email: false,
   staff_emails: [],
   include_summary: true,
@@ -152,5 +153,19 @@ describe("SendLog", () => {
     expect(screen.getByText(/smtp down/)).toBeInTheDocument()
     expect(screen.getByText("failed")).toBeInTheDocument()
     expect(screen.getByText(/Monthly budget used up/)).toBeInTheDocument()
+  })
+})
+
+describe("PostCallForm WhatsApp", () => {
+  it("says what WhatsApp after a call still needs", async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<PostCallForm initial={{ ...settings, whatsapp_connected: true, whatsapp_template: null, whatsapp_template_status: null }} business="Apna Salon" canEdit />)
+    await user.click(screen.getByRole("switch", { name: "WhatsApp" }))
+    expect(screen.getByTestId("whatsapp-readiness")).toHaveTextContent(/After a call/)
+  })
+
+  it("shows ready once the template is approved", () => {
+    renderWithQuery(<PostCallForm initial={{ ...settings, customer_whatsapp: true, whatsapp_connected: true, whatsapp_template: "call_follow_up", whatsapp_template_status: "APPROVED" }} business="Apna Salon" canEdit />)
+    expect(screen.getByTestId("whatsapp-readiness")).toHaveTextContent(/Ready/)
   })
 })

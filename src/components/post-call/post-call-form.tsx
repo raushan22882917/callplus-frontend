@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import Link from "next/link"
 import { Textarea } from "@/components/ui/textarea"
 import { getApiErrorMessage } from "@/lib/api/client"
 import { apiUpdatePostCallSettings } from "@/lib/api/post-call"
@@ -50,7 +51,11 @@ export function PostCallForm({ initial, business, canEdit }: { initial: PostCall
   const emailSubject = fillTemplate(form.email_subject, { business, summary: "" })
 
   const save = useMutation({
-    mutationFn: () => apiUpdatePostCallSettings({ ...form, staff_emails: staffList, min_call_seconds: secondsValue }),
+    mutationFn: () => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { whatsapp_connected, whatsapp_template, whatsapp_template_status, ...settings } = form
+      return apiUpdatePostCallSettings({ ...settings, staff_emails: staffList, min_call_seconds: secondsValue })
+    },
     onSuccess: () => {
       toast.success("Call follow-ups saved")
       qc.invalidateQueries({ queryKey: ["post-call-settings"] })
@@ -98,6 +103,29 @@ export function PostCallForm({ initial, business, canEdit }: { initial: PostCall
                   {smsPreview}
                 </div>
               </div>
+            )}
+          </div>
+
+          <div className="space-y-3 rounded-lg border p-3">
+            <Row
+              id="customer-whatsapp"
+              label="WhatsApp"
+              hint="Same text as the SMS if they messaged you on WhatsApp in the last 24 hours. Otherwise WhatsApp only allows your approved 'After a call' template."
+              checked={!!form.customer_whatsapp}
+              onChange={(v) => set("customer_whatsapp", v)}
+            />
+            {form.customer_whatsapp && (
+              <p className={initial.whatsapp_connected && initial.whatsapp_template_status === "APPROVED" ? "text-xs text-emerald-700" : "rounded-md bg-amber-50 p-2.5 text-xs text-amber-900"} data-testid="whatsapp-readiness">
+                {!initial.whatsapp_connected ? (
+                  <>Connect a WhatsApp number first on the <Link href="/whatsapp" className="font-medium underline">WhatsApp page</Link>.</>
+                ) : initial.whatsapp_template_status === "APPROVED" ? (
+                  <>Ready: new callers get the approved template &quot;{initial.whatsapp_template}&quot;.</>
+                ) : initial.whatsapp_template_status ? (
+                  <>Your &quot;{initial.whatsapp_template}&quot; template is {initial.whatsapp_template_status.toLowerCase()} at Meta. Until it&apos;s approved, only customers who messaged you in the last 24 hours get a WhatsApp.</>
+                ) : (
+                  <>Add the ready-made &quot;After a call&quot; template under <Link href="/whatsapp/templates" className="font-medium underline">WhatsApp templates</Link> and send it to Meta. Until it&apos;s approved, only customers who messaged you in the last 24 hours get a WhatsApp.</>
+                )}
+              </p>
             )}
           </div>
 
