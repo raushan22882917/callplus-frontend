@@ -13,7 +13,7 @@ export default function EmailPage() {
   return (
     <div>
       <PageHeader
-        title="Connected mailbox"
+        title="Email setup"
         description="Connect an address, then add the documents replies can use."
         askAi="Help me connect my business email and write a first campaign."
         actions={

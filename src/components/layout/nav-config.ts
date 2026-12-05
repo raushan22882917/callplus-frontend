@@ -75,7 +75,7 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
           ],
         },
         {
-          // Email lives here too, not in a sidebar of its own.
+          // Email lives here too, not in a sidebar of its own: daily work first, then setup.
           title: "Email",
           icon: Mail,
           children: [
@@ -88,13 +88,8 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
             { title: "Forms", href: "/email/forms", icon: LayoutTemplate, permission: "customers.read" },
             { title: "Calendar", href: "/email/calendar", icon: CalendarDays, permission: "campaigns.read" },
             { title: "Email reports", href: "/email/analytics", icon: BarChart3, permission: "campaigns.read" },
-          ],
-        },
-        {
-          title: "Email sending",
-          icon: Send,
-          children: [
-            { title: "Connected mailbox", href: "/email", icon: Mail, permission: "campaigns.read" },
+            // Setup, kept at the bottom of the same group (as WhatsApp keeps its number in its group).
+            { title: "Email setup", href: "/email", icon: Send, permission: "campaigns.read" },
             { title: "Transactional", href: "/email/transactional", icon: Mail, permission: "analytics.read" },
             { title: "Deliverability", href: "/email/deliverability", icon: ShieldCheck, permission: "campaigns.read" },
             { title: "Opt-outs and consent", href: "/email/opt-outs", icon: ShieldAlert, permission: "campaigns.read" },
