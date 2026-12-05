@@ -398,7 +398,7 @@ export function WalletPanel() {
           </table>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          India phone rates fall as you add more credit. A browser call, your own Exotel number and messages stay on the list below.
+          India phone rates fall as you add more credit. A browser call, your own Vobiz number and messages stay on the list below.
         </p>
         {w.price_card && (
           <div className="mt-4 space-y-3">
@@ -422,7 +422,7 @@ export function WalletPanel() {
                 </ul>
               </div>
               <p className="text-xs text-muted-foreground">
-                A browser call or your own Exotel number is {creditsOf(w.own_line_paise ?? 250)} credits a minute. If the agent uses your own speech account, the voice part is not charged.
+                A browser call or your own Vobiz number is {creditsOf(w.own_line_paise ?? 250)} credits a minute. If the agent uses your own speech account, the voice part is not charged.
               </p>
             </div>
             <CreditEstimate
