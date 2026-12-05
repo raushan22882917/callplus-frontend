@@ -272,6 +272,52 @@ export async function apiAnalyzeCall(id: string): Promise<Call> {
   return res.data
 }
 
+// ---- a call's conference room (a caller handed to a person, supervisors listening in)
+
+export type ConferenceRole = "caller" | "agent" | "listen" | "join" | ""
+
+export interface ConferenceMember {
+  member_id: string
+  role: ConferenceRole
+  number: string
+  muted: boolean
+  on_hold: boolean
+  seconds_in_call: number | null
+}
+
+export interface ConferenceRoom {
+  active: boolean
+  members: ConferenceMember[]
+  seconds_running: number | null
+}
+
+export type ConferenceMemberAction = "mute" | "unmute" | "hold" | "unhold" | "remove"
+
+export async function apiGetConference(callId: string): Promise<ConferenceRoom> {
+  const res = await apiClient.get<ConferenceRoom>(`/calls/${callId}/conference`)
+  return res.data
+}
+
+export async function apiConferenceMemberAction(
+  callId: string,
+  memberId: string,
+  action: ConferenceMemberAction,
+): Promise<void> {
+  await apiClient.post(`/calls/${callId}/conference/members/${encodeURIComponent(memberId)}/${action}`)
+}
+
+export async function apiJoinConference(
+  callId: string,
+  data: { phone_number: string; mode: "listen" | "join" },
+): Promise<{ ringing: string; mode: string }> {
+  const res = await apiClient.post<{ ringing: string; mode: string }>(`/calls/${callId}/conference/join`, data)
+  return res.data
+}
+
+export async function apiEndConference(callId: string): Promise<void> {
+  await apiClient.delete(`/calls/${callId}/conference`)
+}
+
 export async function apiCreateCall(data: {
   customer_id?: string | null
   direction: "inbound" | "outbound"

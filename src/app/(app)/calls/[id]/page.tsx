@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SentimentBadge, humanizeOutcome } from "@/components/calls/call-insight";
+import { ConferencePanel } from "@/components/calls/conference-panel";
 import { apiGetCall, apiGetCallTranscript, apiGetAIAgent, apiAnalyzeCall } from "@/lib/api/endpoints";
 import { formatDate, formatDuration } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/badge";
@@ -237,6 +238,9 @@ export default function CallDetailsPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* A caller handed to a person: who is on the call, and supervisor controls */}
+            <ConferencePanel callId={callId} live={call.status === "in_progress"} />
 
             {/* Audio Recording Player */}
             {call.recording_url && (
