@@ -32,7 +32,7 @@ describe("MailboxCard", () => {
     expect(await screen.findByText("Not connected")).toBeInTheDocument()
     expect(screen.queryByText(/Microsoft/)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Enter SMTP and IMAP" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Integrations" })).toHaveAttribute("href", "/integrations")
+    expect(screen.getByRole("link", { name: "Integrations > Email" })).toHaveAttribute("href", "/integrations#int-email_sender")
     await user.click(screen.getByRole("button", { name: "Connect Gmail" }))
     await waitFor(() => expect(api.startMailboxOAuth).toHaveBeenCalledWith("gmail"))
   })
@@ -43,7 +43,7 @@ describe("MailboxCard", () => {
     expect(await screen.findAllByText("Not switched on for this platform yet")).toHaveLength(1)
     expect(screen.queryByRole("button", { name: "Connect Gmail" })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Enter SMTP and IMAP" })).toBeEnabled()
-    expect(screen.getByText(/Google sign-in is not switched on yet, so use your mail server/)).toBeInTheDocument()
+    expect(screen.getByText(/Google sign-in is not switched on yet\. The quickest option that always works/)).toBeInTheDocument()
   })
 
   it("shows who it sends as and keeps the choices out of the way until asked", async () => {

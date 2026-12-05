@@ -13,6 +13,7 @@ import { EmailSenderCard } from "@/components/integrations/hub/email-sender-card
 import { OAuthProviderCard } from "@/components/integrations/hub/oauth-card"
 import { useHubData } from "@/components/integrations/hub/use-hub-data"
 import { WhatsAppCard } from "@/components/integrations/hub/whatsapp-card"
+import { SmsCard } from "@/components/integrations/hub/sms-card"
 import { HUB_CATEGORIES, countByStatus, filterEntries, groupEntries, type HubEntry, type HubFilter } from "@/lib/integrations-hub"
 import { useAssistantDrawerStore } from "@/lib/stores/assistant-drawer-store"
 import { cn } from "@/lib/utils"
@@ -74,6 +75,8 @@ export default function IntegrationsPage() {
         return <SarvamCard key={id} status={entry.status} verification={hub.healthOf(id)} />
       case "email_sender":
         return <EmailSenderCard key={id} integration={hub.integrations.find((i) => i.provider === "email_sender")} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
+      case "sms":
+        return <SmsCard key={id} setup={hub.smsSetup} status={entry.status} canManage={canManage} />
       case "whatsapp":
         return <WhatsAppCard key={id} accounts={hub.whatsappAccounts} status={entry.status} verification={hub.healthOf(id)} canManage={canManage} />
       case "api":

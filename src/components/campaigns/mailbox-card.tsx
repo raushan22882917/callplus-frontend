@@ -179,7 +179,7 @@ export function MailboxCard({ canManage }: { canManage: boolean }) {
             <Choice
               icon={Server}
               title="Your mail server"
-              detail="Any provider, with SMTP for sending and IMAP for replies."
+              detail="SMTP for sending and IMAP for replies. Our servers can't use ports 25, 465 or 587, so this works only on an alternate port (Resend: 2587)."
               unavailable={null}
               action={openSmtp ? "Hide the form" : "Enter SMTP and IMAP"}
               onClick={() => setOpenSmtp((v) => !v)}
@@ -187,9 +187,9 @@ export function MailboxCard({ canManage }: { canManage: boolean }) {
             />
           </div>
           <p className="mt-3 text-[12.5px] text-muted-foreground">
-            {nothingConfigured ? "Google sign-in is not switched on yet, so use your mail server. " : ""}
-            Prefer a sending service? Add a Resend or Brevo key under{" "}
-            <Link href="/integrations" className="font-medium text-primary hover:underline">Integrations</Link>.
+            {nothingConfigured ? "Google sign-in is not switched on yet. " : ""}
+            The quickest option that always works: add a free Resend or Brevo sending key under{" "}
+            <Link href="/integrations#int-email_sender" className="font-medium text-primary hover:underline">Integrations &gt; Email</Link>.
           </p>
         </div>
       )}
