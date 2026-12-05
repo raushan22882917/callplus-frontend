@@ -3,7 +3,7 @@ import type { FaqGroup } from "@/lib/seo"
 export const FAQS: FaqGroup[] = [
   { group: "About", items: [
     ["What is CallPlus?", "CallPlus is Autobot360's AI receptionist at callplus.autobot360.com. It answers phone calls and WhatsApp messages, books appointments, follows up, and calls people back when they ask. It is not callplus.in."],
-    ["How much does CallPlus cost?", "You can pay for what you use from a wallet, or take a monthly plan. The wallet is topped up in rupees and the balance never expires. A browser call or a call on a number from your own Vobiz account is ₹2.50 a minute. Someone calling your number is ₹4 to ₹5 a minute, and calling an Indian mobile is ₹8 to ₹9, with lower rates for larger monthly spend. WhatsApp is ₹1.50 a message, SMS ₹0.75 and email ₹0.20. Monthly plans start at ₹2,999. You can start free with 10 AI minutes and no card. Prices exclude GST of 18%."],
+    ["How much does CallPlus cost?", "You can pay for what you use from a wallet, or take a monthly plan. The wallet is topped up in rupees and the balance never expires. A browser call or a call on a number from your own Vobiz account is ₹2.50 a minute. Someone calling your number is ₹3.25 to ₹4 a minute, and calling an Indian mobile is ₹3.75 to ₹5, with lower rates for larger top-ups. WhatsApp is ₹1.50 a message and email ₹0.20. Monthly plans start at ₹2,999. You can start free with 10 AI minutes and no card. Prices exclude GST of 18%."],
     ["Which channels does it cover?", "Phone calls, WhatsApp, SMS, email, web chat and web forms, all in one inbox."],
   ] },
   { group: "Calls", items: [

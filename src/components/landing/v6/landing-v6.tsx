@@ -758,7 +758,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
       <PlanCells annual={annual} signedIn={signedIn} />
       <div className="lp6-inner grid grid-cols-1 gap-4 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <p className="text-[14px] leading-relaxed text-[var(--l6-muted)]">
-          <b className="font-medium text-[var(--l6-ink)]">Or pay per minute.</b> Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and SMS ₹{MESSAGE_RATES.sms.toFixed(2)}. The wallet balance never expires. Prices exclude 18% GST.
+          <b className="font-medium text-[var(--l6-ink)]">Or pay per minute.</b> Calls to your number cost {inr(low.inbound)} to {inr(high.inbound)} a minute, depending on how much you top up. WhatsApp is ₹{MESSAGE_RATES.whatsapp.toFixed(2)} a message and email ₹{MESSAGE_RATES.email.toFixed(2)}. The wallet balance never expires. Prices exclude 18% GST.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/pricing" className="lp6-btn lp6-btn-light lp6-btn-sm">

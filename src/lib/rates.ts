@@ -1,7 +1,7 @@
 /**
  * The pay-as-you-use rate card. These are the wallet tiers in
  * apps/api/app/services/wallet.py (RATE_TIERS and the message prices).
- * Prices are rupees, excluding GST. The last band does not get cheaper than ₹4 / ₹8.
+ * Prices are rupees, excluding GST. The last band does not get cheaper than ₹3.25 / ₹3.75.
  */
 
 export interface MinuteTier {
@@ -12,9 +12,10 @@ export interface MinuteTier {
 }
 
 export const MINUTE_TIERS: MinuteTier[] = [
-  { from: 100, inbound: 5, outbound: 9 },
-  { from: 1000, inbound: 4.5, outbound: 8.5 },
-  { from: 5000, inbound: 4, outbound: 8 },
+  { from: 100, inbound: 4, outbound: 5 },
+  { from: 1000, inbound: 3.75, outbound: 4.5 },
+  { from: 5000, inbound: 3.5, outbound: 4 },
+  { from: 20000, inbound: 3.25, outbound: 3.75 },
 ]
 
 export const MESSAGE_RATES = { whatsapp: 1.5, sms: 0.75, email: 0.2 } as const

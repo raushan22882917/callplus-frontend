@@ -293,7 +293,7 @@ export const AI_AGENT_PAGES: AgentPage[] = [
     faqs: [
       { q: "Who does it call?", a: "Only the people you list in a campaign, at the times you set. You can pause a campaign with one click." },
       { q: "How do customers pay?", a: "It sends a Razorpay pay link on WhatsApp. Payments made through the link show up in the console." },
-      { q: "What does an outbound call cost?", a: "Outbound calls are ₹8 to ₹9 a minute from your wallet, depending on how much you top up. WhatsApp messages are ₹1.50 each. Prices exclude 18% GST." },
+      { q: "What does an outbound call cost?", a: "Outbound calls are ₹3.75 to ₹5 a minute from your wallet, depending on how much you top up. WhatsApp messages are ₹1.50 each. Prices exclude 18% GST." },
     ],
   },
   {
