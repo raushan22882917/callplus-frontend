@@ -165,8 +165,9 @@ describe("SidebarNav", () => {
   it("opens the Email menu on an email page in the one sidebar", () => {
     render(<SidebarNav sections={sectionsByProduct.calls} pathname="/campaigns" search="channel=email" onNavigate={() => {}} />)
     expect(screen.getByRole("button", { name: "Email" })).toHaveAttribute("aria-expanded", "true")
-    expect(screen.getByRole("link", { name: "Email campaigns" })).toHaveAttribute("aria-current", "page")
-    expect(screen.getByRole("link", { name: "Email overview" })).toHaveAttribute("href", "/email/home")
+    expect(screen.getByRole("link", { name: "Send email" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "Email setup" })).toHaveAttribute("href", "/email")
+    expect(screen.queryByRole("link", { name: "Email reports" })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "WhatsApp" })).toHaveAttribute("aria-expanded", "false")
   })
 

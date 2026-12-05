@@ -76,11 +76,9 @@ describe("the one sidebar", () => {
       "/whatsapp",
       "/whatsapp/templates",
       "/inbox?channel=whatsapp",
-      "/email/home",
       "/campaigns?channel=email",
       "/inbox?channel=email",
       "/email",
-      "/email/domain",
     ]))
     expect(new Set(hrefs).size).toBe(hrefs.length)
   })

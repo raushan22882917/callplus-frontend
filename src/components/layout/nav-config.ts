@@ -75,25 +75,17 @@ export const sectionsByProduct: Record<ProductId, NavSection[]> = {
           ],
         },
         {
-          // Email lives here too, not in a sidebar of its own: daily work first, then setup.
+          // Email lives here too, kept to what a client needs to send email: write and send, read replies,
+          // the people to send to, saved templates and the one-time setup. Other email pages still exist
+          // (reached from inside these) but stay out of the sidebar.
           title: "Email",
           icon: Mail,
           children: [
-            { title: "Email overview", href: "/email/home", icon: LayoutDashboard, permission: "campaigns.read" },
-            { title: "Email campaigns", href: "/campaigns?channel=email", icon: Megaphone, permission: "campaigns.read" },
-            { title: "Autopilot", href: "/email/autopilot", icon: Bot, permission: "campaigns.read" },
+            { title: "Send email", href: "/campaigns?channel=email", icon: Megaphone, permission: "campaigns.read" },
             { title: "Email inbox", href: "/inbox?channel=email", icon: Inbox, permission: "conversations.read" },
             { title: "Email contacts", href: "/email/audience", icon: Users, permission: "customers.read" },
             { title: "Email templates", href: "/email/templates", icon: LayoutTemplate, permission: "campaigns.read" },
-            { title: "Forms", href: "/email/forms", icon: LayoutTemplate, permission: "customers.read" },
-            { title: "Calendar", href: "/email/calendar", icon: CalendarDays, permission: "campaigns.read" },
-            { title: "Email reports", href: "/email/analytics", icon: BarChart3, permission: "campaigns.read" },
-            // Setup, kept at the bottom of the same group (as WhatsApp keeps its number in its group).
             { title: "Email setup", href: "/email", icon: Send, permission: "campaigns.read" },
-            { title: "Transactional", href: "/email/transactional", icon: Mail, permission: "analytics.read" },
-            { title: "Deliverability", href: "/email/deliverability", icon: ShieldCheck, permission: "campaigns.read" },
-            { title: "Opt-outs and consent", href: "/email/opt-outs", icon: ShieldAlert, permission: "campaigns.read" },
-            { title: "Sending domain", href: "/email/domain", icon: Hash, permission: "campaigns.read" },
           ],
         },
         {
