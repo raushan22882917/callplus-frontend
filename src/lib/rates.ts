@@ -20,7 +20,7 @@ export const MINUTE_TIERS: MinuteTier[] = [
 export const MESSAGE_RATES = { whatsapp: 1.5, sms: 0.75, email: 0.2 } as const
 export const GST = 0.18
 
-/** Per minute, before GST. A browser call, or a call on a number connected through Exotel (apps/api wallet.py OWN_LINE_PAISE). */
+/** Per minute, before GST. A browser call, or a call on a number from the workspace's own Vobiz account (apps/api wallet.py OWN_LINE_PAISE). */
 export const OWN_LINE_RATE = 2.5
 
 export interface Usage {

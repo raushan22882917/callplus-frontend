@@ -35,7 +35,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     id: "your-numbers",
     heading: "Phone numbers and carriers",
     body: [
-      "CallPlus does not sell Indian phone numbers. Numbers come from your own Exotel account, after Exotel's KYC. You are responsible for your agreement with Exotel and for any charges they make.",
+      "CallPlus is not a telecom operator. Indian phone numbers are issued by Vobiz: CallPlus can assign you one from its own Vobiz account, or you can connect your own Vobiz account. If you use your own account, you are responsible for your agreement with Vobiz and for any charges they make.",
     ],
   },
   {
@@ -73,7 +73,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     id: "providers",
     heading: "Third-party services",
     body: [
-      "CallPlus works with providers such as Exotel, Meta (WhatsApp), Sarvam, Deepgram, Resend, Brevo and Razorpay. Their terms apply to the part of the service they provide. We are not responsible for their outages or changes, though we try to tell you when we can.",
+      "CallPlus works with providers such as Vobiz, Meta (WhatsApp), Sarvam, Deepgram, Resend, Brevo and Razorpay. Their terms apply to the part of the service they provide. We are not responsible for their outages or changes, though we try to tell you when we can.",
     ],
   },
   {

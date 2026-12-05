@@ -21,9 +21,9 @@ const ENDPOINTS: [string, string, string][] = [
   ["POST", "/ai-agents", "Create an AI agent (prompt, language, voice)"],
   ["PATCH", "/ai-agents/{id}", "Update or activate an agent"],
   ["PUT", "/ai-agents/{id}/tools", "Enable tools such as transfer_call or create_ticket"],
-  ["POST", "/phone-numbers", "Register a number from your Exotel account"],
+  ["POST", "/phone-numbers", "Register a number from your Vobiz account"],
   ["PATCH", "/phone-numbers/{id}", "Route inbound calls to another agent, or none"],
-  ["DELETE", "/phone-numbers/{id}", "Stop routing a number (it stays on your Exotel account)"],
+  ["DELETE", "/phone-numbers/{id}", "Stop routing a number (it stays on your Vobiz account)"],
   ["POST", "/customers", "Create a customer"],
   ["POST", "/campaigns", "Create a voice, WhatsApp, or email campaign"],
   ["POST", "/campaigns/{id}/contacts", "Add customers to a campaign"],
@@ -82,7 +82,7 @@ export default function DocsPage() {
             <Link href="/developers" className="font-medium text-[var(--l6-ink)] underline underline-offset-4">
               Developers
             </Link>{" "}
-            page after you sign in. Indian numbers are not sold here. They come from your Exotel account.
+            page after you sign in. Indian numbers come from Vobiz: request one from CallPlus in the app, or use your own Vobiz account.
           </p>
         }
         actions={
@@ -159,7 +159,7 @@ export default function DocsPage() {
           <section aria-labelledby="inbound">
             <h2 id="inbound">Inbound calls</h2>
             <p>
-              Customers call a number you own; the AI agent attached to it answers. Register your Exotel number, attach an agent, then subscribe to <C>call.started</C>, <C>call.ended</C> and <C>call.transcript_ready</C> webhooks to get each call and its transcript. Poll <C>GET /calls?direction=inbound</C> if you prefer. A number with no agent rejects calls cleanly.
+              Customers call a number you own; the AI agent attached to it answers. Register a number on your Vobiz account, attach an agent, then subscribe to <C>call.started</C>, <C>call.ended</C> and <C>call.transcript_ready</C> webhooks to get each call and its transcript. Poll <C>GET /calls?direction=inbound</C> if you prefer. A number with no agent rejects calls cleanly.
             </p>
             <Code label="curl · PATCH /phone-numbers/{id}">{`curl -X PATCH ${BASE}/phone-numbers/<number id> \\
   -H "Authorization: Bearer ak_live_..." \\

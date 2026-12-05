@@ -1,7 +1,7 @@
 /**
  * Public answers for search and for AI answer engines.
  * Every figure comes from the plan catalogue, the rate card, or the language list.
- * Nothing here claims a rank, a certificate, or a phone number we do not sell.
+ * Nothing here claims a rank, a certificate, or a phone number we cannot provide.
  */
 
 import { TIERS } from "@/lib/plans"
@@ -76,7 +76,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "What CallPlus does not do",
         paragraphs: [
-          "CallPlus is not a telecom operator and does not claim to be a TRAI registrar. Numbers are issued by Exotel: a business can request one from CallPlus's own Exotel account, or connect its own Exotel account. Commercial calling still needs the business's own consent and DLT registration.",
+          "CallPlus is not a telecom operator and does not claim to be a TRAI registrar. Numbers are issued by Vobiz: a business can request one from CallPlus's own Vobiz account, or connect its own Vobiz account. Commercial calling still needs the business's own consent and DLT registration.",
           "Other companies use similar names. callplus.in sells its own voice product. callplusai.com is a SIP dialer. Neither of those is this product.",
         ],
       },
@@ -102,7 +102,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "क्या शामिल नहीं है",
         paragraphs: [
-          "CallPlus भारतीय मोबाइल या लैंडलाइन नंबर नहीं बेचता। नंबर Exotel आपके खाते पर KYC के बाद देता है। व्यावसायिक कॉल के लिए सहमति और DLT पंजीकरण व्यवसाय की ज़िम्मेदारी है।",
+          "CallPlus टेलीकॉम ऑपरेटर नहीं है। नंबर Vobiz से आते हैं: पेड प्लान पर CallPlus अपने Vobiz खाते से नंबर दे सकता है, या आप अपना Vobiz खाता जोड़ सकते हैं। व्यावसायिक कॉल के लिए सहमति और DLT पंजीकरण व्यवसाय की ज़िम्मेदारी है।",
           "शुरू करने के लिए कार्ड नहीं चाहिए। 10 AI मिनट मुफ़्त हैं। कीमतें GST से पहले हैं।",
         ],
       },
@@ -125,7 +125,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "What you need before the first real call",
         paragraphs: [
-          "A number you already have on Exotel, a short page of prices and timings, and someone on the team whose phone can ring for a handover. Indian numbers are bought in Exotel, not inside CallPlus.",
+          "A phone number, a short page of prices and timings, and someone on the team whose phone can ring for a handover. On a paid plan CallPlus can assign you a number from its own Vobiz account, or you can use a number on your own Vobiz account.",
         ],
       },
     ],
@@ -188,7 +188,7 @@ export const ANSWERS: Answer[] = [
     question: "How much does CallPlus cost?",
     description: `Answered calls ${rupee(high.inbound)} to ${rupee(low.inbound)} a minute. Plans from ${starter ? rupee(starter.monthly) : "a monthly fee"}. 10 free minutes, no card. Prices exclude GST.`,
     direct:
-      `You can pay for what you use, or take a monthly plan. Answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month's spend is high. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number connected through Exotel are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message, SMS ${rupee(MESSAGE_RATES.sms)}, and email ${rupee(MESSAGE_RATES.email)}. Monthly plans are Free, Starter ${starter ? rupee(starter.monthly) : ""}, Growth ${growth ? rupee(growth.monthly) : ""}, and Scale ${scale ? rupee(scale.monthly) : ""}. Prices exclude GST of 18%. The free plan includes 10 AI minutes and does not need a card.`,
+      `You can pay for what you use, or take a monthly plan. Answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month's spend is high. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number from your own Vobiz account are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)} a message, SMS ${rupee(MESSAGE_RATES.sms)}, and email ${rupee(MESSAGE_RATES.email)}. Monthly plans are Free, Starter ${starter ? rupee(starter.monthly) : ""}, Growth ${growth ? rupee(growth.monthly) : ""}, and Scale ${scale ? rupee(scale.monthly) : ""}. Prices exclude GST of 18%. The free plan includes 10 AI minutes and does not need a card.`,
     sections: [
       {
         heading: "Pay for what you use",
@@ -234,9 +234,9 @@ export const ANSWERS: Answer[] = [
   {
     slug: "connect-your-own-number",
     question: "How do we connect an Indian phone number?",
-    description: "Request a number from CallPlus, or connect a number already on your own Exotel account.",
+    description: "Request a number from CallPlus, or connect a number already on your own Vobiz account.",
     direct:
-      "Two ways. On a paid plan, press Request a number on the Phone numbers page and CallPlus assigns you a number from its own Exotel account. Or connect your own Exotel account and add a number that is already on it. Buying a number of your own happens in Exotel, after their KYC.",
+      "Two ways. On a paid plan, press Request a number on the Phone numbers page and CallPlus assigns you a number from its own Vobiz account. Or connect your own Vobiz account and add a number that is already on it. Buying a number of your own happens in Vobiz, not inside CallPlus.",
     sections: [
       {
         heading: "A number from CallPlus",
@@ -245,9 +245,9 @@ export const ANSWERS: Answer[] = [
         ],
       },
       {
-        heading: "Your own Exotel number",
+        heading: "Your own Vobiz number",
         paragraphs: [
-          "Add the Exotel API key, token, account SID, and subdomain for the workspace. CallPlus then reads the incoming numbers on that account. Choose one and it is used here. The number stays on your Exotel account.",
+          "Add your Vobiz Auth ID and Auth Token for the workspace, from API Settings in the Vobiz console. CallPlus then lists the numbers on that account. Choose one, paste the Answer URL CallPlus gives you into your Vobiz application, and calls to it are answered here. The number stays on your Vobiz account.",
         ],
       },
     ],
@@ -306,7 +306,7 @@ export const ANSWERS: Answer[] = [
             ["After you upload prices and timings", "The recording does not read them", "Answers from those notes"],
             ["Hard question", "A queue, if one is built", "Your phones ring with the transcript"],
             ["WhatsApp", "A different tool", "Same customer page as the call"],
-            ["Number", "From your telecom", "Your Exotel number"],
+            ["Number", "From your telecom", "A Vobiz number, from CallPlus or your own account"],
           ],
         },
       },
@@ -318,14 +318,14 @@ export const ANSWERS: Answer[] = [
     question: "How do we set up CallPlus?",
     description: "Create an account, connect a number you already have, teach the agent your prices and timings, then turn it on. The free start is 10 AI minutes and no card.",
     direct:
-      "Create the account, connect the Exotel number you already have, write what the agent may say, and upload your prices and timings. Then place a test call. The free start is 10 AI minutes and does not ask for a card.",
+      "Create the account, get a number (request one from CallPlus, or connect your own Vobiz account), write what the agent may say, and upload your prices and timings. Then place a test call. The free start is 10 AI minutes and does not ask for a card.",
     sections: [
       {
         heading: "The order that works",
         paragraphs: ["Nothing is dialled to a real customer until you point a number at an agent and turn it on."],
         steps: [
           "Create the workspace. The free plan starts with 10 AI minutes and no card.",
-          "Connect Exotel. Add a number that is already on that account.",
+          "Get a number: request one from CallPlus on a paid plan, or connect your own Vobiz account and add a number on it.",
           "Create an agent. Pick the language and the voice.",
           "Upload the prices, timings, and policies it is allowed to use.",
           "Call the number yourself. Then turn it on for customers.",
@@ -406,9 +406,9 @@ export function llmsText(full: boolean): string {
     "",
     "CallPlus answers phone calls and WhatsApp, hears 22 Indian languages and English, speaks English and 10 Indian languages aloud, books appointments, and calls people back when they ask. A hard question rings the team, and the first person to answer gets the transcript.",
     "",
-    "Phone numbers come from Exotel: a workspace can request one from CallPlus's own Exotel account, or connect its own Exotel account. Commercial calling still needs the business's own consent and DLT registration. Call recording is off until the workspace turns it on. An extra-usage invoice is paid by a person. The card is not charged by itself.",
+    "Phone numbers come from Vobiz: a workspace can request one from CallPlus's own Vobiz account, or connect its own Vobiz account. Commercial calling still needs the business's own consent and DLT registration. Call recording is off until the workspace turns it on. An extra-usage invoice is paid by a person. The card is not charged by itself.",
     "",
-    `Pay as you go: answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month is heavy. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number connected through Exotel are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)}, SMS ${rupee(MESSAGE_RATES.sms)}, email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. Monthly plans start at ${starter ? rupee(starter.monthly) : "a published price"} (Starter), or start free with 10 AI minutes and no card.`,
+    `Pay as you go: answered calls start at ${rupee(low.inbound)} a minute and fall to ${rupee(high.inbound)} when the month is heavy. Outbound calls start at ${rupee(low.outbound)} and fall to ${rupee(high.outbound)}. Browser calls and calls on a number from your own Vobiz account are ${rupee(OWN_LINE_RATE)} a minute. WhatsApp is ${rupee(MESSAGE_RATES.whatsapp)}, SMS ${rupee(MESSAGE_RATES.sms)}, email ${rupee(MESSAGE_RATES.email)}, before GST of 18%. Monthly plans start at ${starter ? rupee(starter.monthly) : "a published price"} (Starter), or start free with 10 AI minutes and no card.`,
     "",
     "Every call hears and speaks with CallPlus's own Sarvam account. One plan or wallet minute is used per call minute.",
     "",

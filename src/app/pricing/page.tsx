@@ -169,7 +169,7 @@ export default function PricingPage() {
               ))}
             </ul>
             <p className="rounded-2xl bg-white p-4 text-[14px] leading-relaxed text-[var(--l6-muted)] shadow-[0_0_0_1px_var(--l6-line)]">
-              <b className="font-medium text-[var(--l6-ink)]">{rupee(OWN_LINE_RATE)} a minute</b> for browser calls and calls on a number connected through your own Exotel account.
+              <b className="font-medium text-[var(--l6-ink)]">{rupee(OWN_LINE_RATE)} a minute</b> for browser calls and calls on a number from your own Vobiz account.
             </p>
           </div>
         </div>
@@ -185,7 +185,7 @@ export default function PricingPage() {
         <ul className="lp6-cells grid grid-cols-1 md:grid-cols-3">
           {[
             { icon: Mic, title: "Speech is included", body: "Every call hears and speaks with CallPlus's Sarvam, included in the minute. There are no speech keys to bring." },
-            { icon: Phone, title: "Phone numbers", body: "On a paid plan, request one from CallPlus in the app, or connect your own Exotel account and add your own number." },
+            { icon: Phone, title: "Phone numbers", body: "On a paid plan, request one and CallPlus assigns it from its own Vobiz account. Or connect your own Vobiz account and add your number." },
             { icon: ReceiptText, title: "No surprise charges", body: "Extra usage arrives as an invoice someone in your business chooses to pay. The wallet balance never expires." },
           ].map((n) => (
             <li key={n.title} className="lp6-cell">

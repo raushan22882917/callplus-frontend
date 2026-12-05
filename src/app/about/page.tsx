@@ -29,7 +29,7 @@ const BEHAVES = [
   { icon: Lock, title: "Separate workspaces", body: "Each business's data is kept in its own workspace, apart from every other." },
   { icon: MicOff, title: "Recording off by default", body: "Call recording is off until the workspace turns it on." },
   { icon: UserX, title: "Opt-in marketing only", body: "Marketing goes only to people who opted in, and replying STOP removes someone everywhere." },
-  { icon: Phone, title: "Your own numbers", body: "Phone numbers come from the business's own Exotel account. CallPlus does not sell Indian numbers." },
+  { icon: Phone, title: "Indian numbers through Vobiz", body: "On a paid plan, CallPlus assigns a +91 number from its own Vobiz account, or the business connects its own Vobiz account." },
 ]
 
 export default function AboutPage() {
