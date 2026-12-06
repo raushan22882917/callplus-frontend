@@ -4,8 +4,24 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, Copy, FileText, Info, Pencil, Plus, RefreshCw, Send, Sparkles, Trash2, X } from "lucide-react"
-import { Spinner } from "@/components/ui/spinner"
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Copy,
+  FileText,
+  Info,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { getApiErrorMessage } from "@/lib/api/client";
 import { apiGetWhatsAppAccounts } from "@/lib/api/endpoints";
 import {
@@ -36,9 +52,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { AiWrite } from "@/components/ai/ai-write";
-import { PageTitle } from "@/components/app/page-header"
+import { PageTitle } from "@/components/app/page-header";
 
 type Draft = TemplateInput & { id?: string; title?: string };
+type StatusFilter = "ALL" | "APPROVED" | "PENDING" | "DRAFT" | "REJECTED";
 
 const empty = (): Draft => ({
   name: "",
@@ -79,29 +96,47 @@ const fromTemplate = (t: WhatsAppTemplate, copy = false): Draft => ({
 });
 
 function StatusBadge({ t }: { t: WhatsAppTemplate }) {
-  const s = STATUS_STYLES[t.status] ?? { label: t.status, className: "bg-stone-100 text-stone-600", help: "" };
+  const s = STATUS_STYLES[t.status] ?? {
+    label: t.status,
+    className: "bg-muted text-muted-foreground",
+    help: "",
+  };
   return (
-    <span title={s.help} className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", s.className)}>
+    <span
+      title={s.help}
+      className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium", s.className)}
+    >
       {s.label}
     </span>
   );
 }
 
 /** WhatsApp-style bubble so owners see exactly what customers will read. */
-function PhonePreview({ draft, variables }: { draft: Draft; variables?: Record<string, { label: string; example: string }> }) {
+function PhonePreview({
+  draft,
+  variables,
+}: {
+  draft: Draft;
+  variables?: Record<string, { label: string; example: string }>;
+}) {
   const text = renderTemplate({ ...draft, header_text: null, footer_text: null }, variables);
   return (
-    <div className="rounded-2xl bg-[#e5ddd5] p-3">
-      <div className="max-w-[92%] rounded-lg rounded-tl-none bg-card p-2.5 text-[13px] text-stone-900 shadow-sm ">
+    <div className="rounded-2xl border border-border/70 bg-[#e5ddd5] p-3 dark:bg-[#0b141a]">
+      <div className="max-w-[92%] rounded-lg rounded-tl-none bg-white p-3 text-[13px] text-zinc-900 shadow-sm dark:bg-[#1f2c34] dark:text-zinc-100">
         {draft.header_text && <p className="mb-1 font-semibold">{draft.header_text}</p>}
-        <p className="whitespace-pre-wrap">{text || <span className="text-stone-400">Your message appears here…</span>}</p>
-        {draft.footer_text && <p className="mt-1 text-[11px] text-stone-500">{draft.footer_text}</p>}
-        <p className="mt-1 text-right text-[10px] text-stone-400">12:00 pm</p>
+        <p className="whitespace-pre-wrap leading-relaxed">
+          {text || <span className="text-zinc-400 dark:text-zinc-500">Your message appears here…</span>}
+        </p>
+        {draft.footer_text && <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">{draft.footer_text}</p>}
+        <p className="mt-1 text-right text-[10px] text-zinc-400 dark:text-zinc-500">12:00 pm</p>
       </div>
       {draft.buttons.length > 0 && (
-        <div className="mt-1 max-w-[92%] space-y-1">
+        <div className="mt-1.5 max-w-[92%] space-y-1">
           {draft.buttons.map((b, i) => (
-            <div key={i} className="rounded-lg bg-card py-1.5 text-center text-[13px] font-medium text-sky-600 shadow-sm">
+            <div
+              key={i}
+              className="rounded-lg bg-white py-1.5 text-center text-[13px] font-medium text-sky-600 shadow-sm dark:bg-[#1f2c34] dark:text-sky-400"
+            >
               {b.text || "Button"}
             </div>
           ))}
@@ -147,9 +182,11 @@ function Editor({
     onError: (e) => {
       const msg = getApiErrorMessage(e);
       if (msg.startsWith("Saved as a draft")) {
-        // Kept as a draft: show it in the list, where it can be fixed and sent again.
         qc.invalidateQueries({ queryKey: ["wa-templates"] });
-        toast.error("Saved as a draft, not sent to Meta", { description: msg.replace(/^Saved as a draft, but not sent: /, ""), duration: 10_000 });
+        toast.error("Saved as a draft, not sent to Meta", {
+          description: msg.replace(/^Saved as a draft, but not sent: /, ""),
+          duration: 10_000,
+        });
         onClose();
         return;
       }
@@ -183,8 +220,8 @@ function Editor({
             Write it the way you&apos;d say it. Put blanks like {"{{name}}"} where details change; we fill them in for each customer.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-5 md:grid-cols-[1fr_280px]">
-          <div className="grid gap-3">
+        <div className="grid gap-6 md:grid-cols-[1fr_290px]">
+          <div className="grid gap-3.5">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1">
                 <Label className="text-xs">What is it for?</Label>
@@ -200,7 +237,9 @@ function Editor({
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-stone-500">Bookings and reminders use the approved template with this purpose automatically.</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Bookings and reminders use the approved template with this purpose automatically.
+                </p>
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs">Type</Label>
@@ -216,7 +255,7 @@ function Editor({
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-stone-500">{CATEGORY_LABELS[d.category].hint}</p>
+                <p className="text-[11px] text-muted-foreground">{CATEGORY_LABELS[d.category].hint}</p>
               </div>
               <div className="grid gap-1">
                 <Label className="text-xs">Template name</Label>
@@ -247,7 +286,10 @@ function Editor({
             {accounts.length > 1 && (
               <div className="grid gap-1">
                 <Label className="text-xs">WhatsApp number</Label>
-                <Select value={d.whatsapp_account_id || accounts[0].id} onValueChange={(v) => setD({ ...d, whatsapp_account_id: v })}>
+                <Select
+                  value={d.whatsapp_account_id || accounts[0].id}
+                  onValueChange={(v) => setD({ ...d, whatsapp_account_id: v })}
+                >
                   <SelectTrigger className="h-9 text-sm">
                     <SelectValue />
                   </SelectTrigger>
@@ -263,10 +305,30 @@ function Editor({
             )}
             <div className="grid gap-1">
               <Label className="text-xs">Title (optional, bold first line)</Label>
-              <Input className="h-9 text-sm" maxLength={60} value={d.header_text || ""} onChange={(e) => setD({ ...d, header_text: e.target.value })} placeholder="Booking confirmed" />
+              <Input
+                className="h-9 text-sm"
+                maxLength={60}
+                value={d.header_text || ""}
+                onChange={(e) => setD({ ...d, header_text: e.target.value })}
+                placeholder="Booking confirmed"
+              />
             </div>
-            <div className="grid gap-1">
-              <div className="flex items-center justify-between gap-2"><Label className="text-xs">Message</Label><AiWrite kind="whatsapp_template" value={d.body} onApply={(t) => setD({ ...d, body: t.slice(0, 1024) })} context={{ "Template name": d.name ?? "", Purpose: d.purpose ?? "", "Allowed blanks": Object.keys(variables || {}).map((k) => `{{${k}}}`).join(", ") }} /></div>
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-xs">Message</Label>
+                <AiWrite
+                  kind="whatsapp_template"
+                  value={d.body}
+                  onApply={(t) => setD({ ...d, body: t.slice(0, 1024) })}
+                  context={{
+                    "Template name": d.name ?? "",
+                    Purpose: d.purpose ?? "",
+                    "Allowed blanks": Object.keys(variables || {})
+                      .map((k) => `{{${k}}}`)
+                      .join(", "),
+                  }}
+                />
+              </div>
               <Textarea
                 ref={bodyRef}
                 rows={5}
@@ -275,29 +337,31 @@ function Editor({
                 onChange={(e) => setD({ ...d, body: e.target.value })}
                 placeholder="Hi {{name}}, your {{service}} is booked for {{date}} at {{time}}. See you soon!"
               />
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="mr-1 text-[11px] text-stone-500">Insert a blank:</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-[11px] text-muted-foreground">Insert a blank:</span>
                 {Object.entries(variables || {}).map(([k, v]) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => insertBlank(k)}
-                    className="rounded-md border border-stone-200 px-1.5 py-0.5 text-[11px] text-stone-700 hover:border-emerald-400 hover:bg-emerald-50 "
+                    className="rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-foreground transition hover:border-emerald-500/50 hover:bg-emerald-500/10"
                     title={`e.g. ${v.example}`}
                   >
                     {v.label}
                   </button>
                 ))}
               </div>
-              <p className="text-right text-[10px] text-stone-400">{d.body.length}/1024</p>
+              <p className="text-right text-[10px] tabular-nums text-muted-foreground">{d.body.length}/1024</p>
             </div>
             {blanks.length > 0 && (
-              <div className="grid gap-1">
+              <div className="grid gap-2 rounded-lg border border-border/70 bg-muted/30 p-3">
                 <Label className="text-xs">Example for each blank (Meta needs these to approve it)</Label>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {blanks.map((k) => (
                     <div key={k} className="flex items-center gap-2">
-                      <span className="w-24 shrink-0 truncate text-[11px] text-stone-500">{variables?.[k]?.label || k}</span>
+                      <span className="w-24 shrink-0 truncate text-[11px] text-muted-foreground">
+                        {variables?.[k]?.label || k}
+                      </span>
                       <Input
                         className="h-8 text-xs"
                         value={d.examples[k] ?? ""}
@@ -311,12 +375,18 @@ function Editor({
             )}
             <div className="grid gap-1">
               <Label className="text-xs">Small print (optional)</Label>
-              <Input className="h-9 text-sm" maxLength={60} value={d.footer_text || ""} onChange={(e) => setD({ ...d, footer_text: e.target.value })} placeholder="Reply STOP to opt out" />
+              <Input
+                className="h-9 text-sm"
+                maxLength={60}
+                value={d.footer_text || ""}
+                onChange={(e) => setD({ ...d, footer_text: e.target.value })}
+                placeholder="Reply STOP to opt out"
+              />
             </div>
             <div className="grid gap-2">
               <Label className="text-xs">Buttons (optional)</Label>
               {d.buttons.map((b, i) => (
-                <div key={i} className="grid grid-cols-[130px_1fr_1fr_32px] items-center gap-2">
+                <div key={i} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[130px_1fr_1fr_32px]">
                   <Select value={b.type} onValueChange={(v) => setButton(i, { type: v as TemplateButton["type"] })}>
                     <SelectTrigger className="h-8 text-xs">
                       <SelectValue />
@@ -327,27 +397,54 @@ function Editor({
                       <SelectItem value="PHONE_NUMBER">Call us</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Input className="h-8 text-xs" maxLength={25} value={b.text} placeholder="Button label" onChange={(e) => setButton(i, { text: e.target.value })} />
+                  <Input
+                    className="h-8 text-xs"
+                    maxLength={25}
+                    value={b.text}
+                    placeholder="Button label"
+                    onChange={(e) => setButton(i, { text: e.target.value })}
+                  />
                   {b.type === "URL" ? (
-                    <Input className="h-8 text-xs" value={b.url || ""} placeholder="https://…" onChange={(e) => setButton(i, { url: e.target.value })} />
+                    <Input
+                      className="h-8 text-xs"
+                      value={b.url || ""}
+                      placeholder="https://…"
+                      onChange={(e) => setButton(i, { url: e.target.value })}
+                    />
                   ) : b.type === "PHONE_NUMBER" ? (
-                    <Input className="h-8 text-xs" value={b.phone_number || ""} placeholder="+919876543210" onChange={(e) => setButton(i, { phone_number: e.target.value })} />
+                    <Input
+                      className="h-8 text-xs"
+                      value={b.phone_number || ""}
+                      placeholder="+919876543210"
+                      onChange={(e) => setButton(i, { phone_number: e.target.value })}
+                    />
                   ) : (
-                    <span className="text-[11px] text-stone-400">Customer&apos;s tap comes back as a reply</span>
+                    <span className="text-[11px] text-muted-foreground">Customer&apos;s tap comes back as a reply</span>
                   )}
-                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Remove button" onClick={() => setD({ ...d, buttons: d.buttons.filter((_, k) => k !== i) })}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Remove button"
+                    onClick={() => setD({ ...d, buttons: d.buttons.filter((_, k) => k !== i) })}
+                  >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
               {d.buttons.length < 3 && (
-                <Button variant="outline" size="sm" className="w-fit" onClick={() => setD({ ...d, buttons: [...d.buttons, { type: "QUICK_REPLY", text: "" }] })}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  onClick={() => setD({ ...d, buttons: [...d.buttons, { type: "QUICK_REPLY", text: "" }] })}
+                >
                   <Plus className="mr-1 h-3.5 w-3.5" /> Add button
                 </Button>
               )}
             </div>
             {problems.length > 0 && (
-              <div className="space-y-1 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 ">
+              <div className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
                 {problems.map((p, i) => (
                   <p key={i} className="flex gap-1.5">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {p}
@@ -356,11 +453,11 @@ function Editor({
               </div>
             )}
           </div>
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-stone-600">How customers will see it</p>
+          <div className="space-y-2.5">
+            <p className="text-xs font-medium text-muted-foreground">How customers will see it</p>
             <PhonePreview draft={d} variables={variables} />
-            <p className="flex gap-1 text-[11px] text-stone-500">
-              <Info className="mt-0.5 h-3 w-3 shrink-0" /> Blanks show your examples here. Real messages use each customer&apos;s own details.
+            <p className="flex gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Blanks show your examples here. Real messages use each customer&apos;s own details.
             </p>
           </div>
         </div>
@@ -371,7 +468,11 @@ function Editor({
           <Button variant="outline" disabled={save.isPending || !d.body.trim()} onClick={() => save.mutate(false)}>
             Save draft
           </Button>
-          <Button disabled={save.isPending || !d.body.trim() || !d.name} onClick={() => save.mutate(true)} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button
+            disabled={save.isPending || !d.body.trim() || !d.name}
+            onClick={() => save.mutate(true)}
+            className="bg-emerald-600 text-white hover:bg-emerald-500"
+          >
             {save.isPending ? <Spinner className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
             Send to Meta for approval
           </Button>
@@ -387,9 +488,19 @@ export default function WhatsAppTemplatesPage() {
   const canManage = hasPermission("conversations.manage");
   const [editing, setEditing] = useState<Draft | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
 
-  const templates = useQuery({ queryKey: ["wa-templates"], queryFn: () => apiListTemplates(true), refetchInterval: 60_000 });
-  const library = useQuery({ queryKey: ["wa-template-library"], queryFn: apiTemplateLibrary, staleTime: Infinity });
+  const templates = useQuery({
+    queryKey: ["wa-templates"],
+    queryFn: () => apiListTemplates(true),
+    refetchInterval: 60_000,
+  });
+  const library = useQuery({
+    queryKey: ["wa-template-library"],
+    queryFn: apiTemplateLibrary,
+    staleTime: Infinity,
+  });
   const accounts = useQuery({ queryKey: ["whatsapp-accounts"], queryFn: apiGetWhatsAppAccounts });
 
   const sync = useMutation({
@@ -418,17 +529,56 @@ export default function WhatsAppTemplatesPage() {
   const used = useMemo(() => new Set(list.map((t) => t.purpose)), [list]);
   const noNumber = accounts.isSuccess && (accounts.data || []).length === 0;
 
+  const counts = useMemo(() => {
+    const c = { ALL: list.length, APPROVED: 0, PENDING: 0, DRAFT: 0, REJECTED: 0 };
+    for (const t of list) {
+      if (t.status === "APPROVED") c.APPROVED++;
+      else if (t.status === "PENDING") c.PENDING++;
+      else if (t.status === "DRAFT") c.DRAFT++;
+      else if (t.status === "REJECTED") c.REJECTED++;
+    }
+    return c;
+  }, [list]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return list.filter((t) => {
+      if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.preview.toLowerCase().includes(q) ||
+        (library.data?.purposes[t.purpose] ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [list, search, statusFilter, library.data?.purposes]);
+
+  const filters: { key: StatusFilter; label: string; icon?: React.ComponentType<{ className?: string }> }[] = [
+    { key: "ALL", label: "All" },
+    { key: "APPROVED", label: "Approved", icon: CheckCircle2 },
+    { key: "PENDING", label: "In review", icon: Clock },
+    { key: "DRAFT", label: "Drafts" },
+    { key: "REJECTED", label: "Rejected" },
+  ];
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" asChild className="h-8 w-8">
+          <Button variant="ghost" size="icon" asChild className="h-9 w-9 shrink-0">
             <Link href="/whatsapp" aria-label="Back to WhatsApp">
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
           <div className="min-w-0 flex-1">
-            <PageTitle title="Message templates" description={<>Needed to message customers who haven&apos;t written in the last 24 hours: reminders, confirmations, offers.</>} />
+            <PageTitle
+              title="Message templates"
+              description={
+                <>
+                  Needed to message customers who haven&apos;t written in the last 24 hours: reminders, confirmations, offers.
+                </>
+              }
+            />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -440,7 +590,11 @@ export default function WhatsAppTemplatesPage() {
               <Button variant="outline" size="sm" onClick={() => setShowLibrary((v) => !v)}>
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Starter templates
               </Button>
-              <Button size="sm" onClick={() => setEditing({ ...empty(), whatsapp_account_id: accounts.data?.[0]?.id })} disabled={noNumber}>
+              <Button
+                size="sm"
+                onClick={() => setEditing({ ...empty(), whatsapp_account_id: accounts.data?.[0]?.id })}
+                disabled={noNumber}
+              >
                 <Plus className="mr-1.5 h-3.5 w-3.5" /> New template
               </Button>
             </>
@@ -449,18 +603,28 @@ export default function WhatsAppTemplatesPage() {
       </div>
 
       {noNumber && (
-        <Card className="flex items-center gap-3 border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 ">
-          <AlertTriangle className="h-4 w-4" /> Connect a WhatsApp number first on the{" "}
-          <Link href="/whatsapp" className="underline">
-            WhatsApp page
-          </Link>
-          .
+        <Card className="flex items-center gap-3 border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>
+            Connect a WhatsApp number first on the{" "}
+            <Link href="/whatsapp" className="font-medium underline underline-offset-2">
+              WhatsApp page
+            </Link>
+            .
+          </span>
         </Card>
       )}
 
       {showLibrary && canManage && (
-        <Card className="p-4">
-          <p className="mb-3 text-sm font-medium">Start from a ready-made template</p>
+        <Card className="border-border bg-card p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Sparkles className="h-4 w-4 text-emerald-500" /> Start from a ready-made template
+            </p>
+            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => setShowLibrary(false)}>
+              Close
+            </Button>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(library.data?.library || []).map((item) => (
               <button
@@ -468,26 +632,78 @@ export default function WhatsAppTemplatesPage() {
                 type="button"
                 disabled={noNumber}
                 onClick={() => setEditing({ ...fromLibrary(item), whatsapp_account_id: accounts.data?.[0]?.id })}
-                className="rounded-lg border border-stone-200 p-3 text-left transition-colors hover:border-emerald-400 hover:bg-emerald-50/50 disabled:opacity-50 "
+                className="flex flex-col rounded-xl border border-border bg-muted/30 p-3.5 text-left transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/5 disabled:opacity-50"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{item.title}</p>
-                  {used.has(item.purpose) && <span className="text-[10px] text-emerald-600">added</span>}
+                <div className="flex w-full items-center justify-between gap-2">
+                  <p className="text-[13.5px] font-medium text-foreground">{item.title}</p>
+                  {used.has(item.purpose) && (
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                      added
+                    </span>
+                  )}
                 </div>
-                <p className="mt-1 line-clamp-3 text-xs text-stone-500">{renderTemplate({ ...item, examples: {} }, library.data?.variables)}</p>
+                <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                  {renderTemplate({ ...item, examples: {} }, library.data?.variables)}
+                </p>
               </button>
             ))}
           </div>
         </Card>
       )}
 
+      {list.length > 0 && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter templates by status">
+            {filters.map((f) => {
+              const active = statusFilter === f.key;
+              const Icon = f.icon;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setStatusFilter(f.key)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium transition",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                  )}
+                >
+                  {Icon && <Icon className="h-3 w-3" />}
+                  <span>{f.label}</span>
+                  <span className={cn("tabular-nums text-[11px]", active ? "text-primary-foreground/80" : "text-muted-foreground/70")}>
+                    {counts[f.key]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search templates…"
+              aria-label="Search templates"
+              className="h-8 pl-8 text-xs"
+            />
+          </div>
+        </div>
+      )}
+
       {templates.isLoading ? (
-        <Spinner className="mx-auto mt-10 h-5 w-5 animate-spin text-stone-400" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-48 animate-pulse rounded-xl border border-border bg-card/60" />
+          ))}
+        </div>
       ) : list.length === 0 ? (
-        <Card className="p-10 text-center">
-          <FileText className="mx-auto h-10 w-10 stroke-1 text-emerald-500" />
-          <p className="mt-2 font-semibold">No templates yet</p>
-          <p className="mx-auto mt-1 max-w-md text-xs text-stone-500">
+        <Card className="border-border bg-card p-10 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+            <FileText className="h-6 w-6 stroke-1.5" />
+          </span>
+          <p className="mt-3 text-[15px] font-semibold text-foreground">No templates yet</p>
+          <p className="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-muted-foreground">
             Start with the ready-made booking reminder and confirmation: once Meta approves them, CallPlus sends them automatically when bookings are made, moved or coming up.
           </p>
           {canManage && !noNumber && (
@@ -496,35 +712,61 @@ export default function WhatsAppTemplatesPage() {
             </Button>
           )}
         </Card>
+      ) : filtered.length === 0 ? (
+        <Card className="border-border bg-card p-8 text-center">
+          <p className="text-sm font-medium text-foreground">No templates match this filter</p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-2 text-xs"
+            onClick={() => {
+              setSearch("");
+              setStatusFilter("ALL");
+            }}
+          >
+            Clear filters
+          </Button>
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {list.map((t) => (
-            <Card key={t.id} className="flex flex-col p-4">
+          {filtered.map((t) => (
+            <Card key={t.id} className="flex flex-col border-border bg-card p-4 transition-colors hover:border-border/90">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-sm font-semibold">{t.name}</p>
-                  <p className="text-[11px] text-stone-500">
+                  <p className="truncate font-mono text-[13.5px] font-semibold text-foreground">{t.name}</p>
+                  <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                     {library.data?.purposes[t.purpose] ?? "Other"} · {CATEGORY_LABELS[t.category]?.label ?? t.category} ·{" "}
                     {LANGUAGES.find((l) => l.code === t.language)?.label ?? t.language}
                   </p>
                 </div>
                 <StatusBadge t={t} />
               </div>
-              <p className="mt-3 line-clamp-4 flex-1 whitespace-pre-wrap rounded-lg bg-stone-50 p-2.5 text-xs text-stone-700 ">{t.preview}</p>
+              <p className="mt-3 line-clamp-4 flex-1 whitespace-pre-wrap rounded-lg border border-border/60 bg-muted/40 p-3 text-[12.5px] leading-relaxed text-foreground/90">
+                {t.preview}
+              </p>
               {t.status === "REJECTED" && t.rejection_reason && (
-                <p className="mt-2 text-[11px] text-rose-600">Meta said: {t.rejection_reason}</p>
+                <p className="mt-2.5 rounded-md border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] text-rose-600 dark:text-rose-300">
+                  Meta said: {t.rejection_reason}
+                </p>
               )}
               {t.status === "DRAFT" && t.problems.length > 0 && (
-                <p className="mt-2 text-[11px] text-amber-600">{t.problems[0]}</p>
+                <p className="mt-2.5 rounded-md border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] text-amber-700 dark:text-amber-300">
+                  {t.problems[0]}
+                </p>
               )}
               {canManage && (
-                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-stone-100 pt-3">
+                <div className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3">
                   {(t.status === "DRAFT" || t.status === "REJECTED") && (
                     <>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setEditing(fromTemplate(t))}>
                         <Pencil className="mr-1 h-3 w-3" /> Edit
                       </Button>
-                      <Button size="sm" className="h-7 bg-emerald-600 text-xs text-white hover:bg-emerald-500" disabled={submit.isPending || t.problems.length > 0} onClick={() => submit.mutate(t.id)}>
+                      <Button
+                        size="sm"
+                        className="h-7 bg-emerald-600 text-xs text-white hover:bg-emerald-500"
+                        disabled={submit.isPending || t.problems.length > 0}
+                        onClick={() => submit.mutate(t.id)}
+                      >
                         <Send className="mr-1 h-3 w-3" /> Send for approval
                       </Button>
                     </>
@@ -535,10 +777,11 @@ export default function WhatsAppTemplatesPage() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="ml-auto h-7 text-xs text-stone-500 hover:text-rose-600"
+                    className="ml-auto h-7 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={`Delete ${t.name}`}
                     onClick={() => confirm(`Delete "${t.name}"? It's also removed from Meta.`) && remove.mutate(t.id)}
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               )}

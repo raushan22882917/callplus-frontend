@@ -73,7 +73,7 @@ const SECTIONS: { id: string; heading: string; body: string[] }[] = [
     id: "providers",
     heading: "Third-party services",
     body: [
-      "CallPlus works with providers such as Vobiz, Meta (WhatsApp), Sarvam, Deepgram, Resend, Brevo and Razorpay. Their terms apply to the part of the service they provide. We are not responsible for their outages or changes, though we try to tell you when we can.",
+      "CallPlus works with providers such as Vobiz, Meta (WhatsApp), Sarvam, Resend, Brevo and Razorpay. Their terms apply to the part of the service they provide. We are not responsible for their outages or changes, though we try to tell you when we can.",
     ],
   },
   {

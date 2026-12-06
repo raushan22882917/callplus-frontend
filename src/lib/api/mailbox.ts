@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/api/client"
 import { apiOAuthAuthorize } from "@/lib/api/oauth"
 
 export interface Mailbox {
-  mode: "gmail" | "microsoft" | "smtp" | null
+  mode: "gmail" | "smtp" | null
   from_email: string | null
   from_name: string | null
   status: "connected" | "error" | null
@@ -17,9 +17,7 @@ export interface Mailbox {
   imap_use_ssl: boolean
   has_imap: boolean
   gmail_connected: boolean
-  microsoft_connected: boolean
   gmail_configured: boolean
-  microsoft_configured: boolean
 }
 
 export interface SmtpMailboxInput {
@@ -47,7 +45,7 @@ export async function apiConnectSmtpMailbox(data: SmtpMailboxInput): Promise<Mai
   return res.data
 }
 
-export async function apiUseOAuthMailbox(mode: "gmail" | "microsoft"): Promise<Mailbox> {
+export async function apiUseOAuthMailbox(mode: "gmail"): Promise<Mailbox> {
   const res = await apiClient.post<Mailbox>("/email-mailbox/use", { mode })
   return res.data
 }
@@ -56,7 +54,7 @@ export async function apiDisconnectMailbox(): Promise<void> {
   await apiClient.delete("/email-mailbox")
 }
 
-export async function startMailboxOAuth(provider: "gmail" | "microsoft", returnUrl?: string): Promise<void> {
+export async function startMailboxOAuth(provider: "gmail", returnUrl?: string): Promise<void> {
   const back = returnUrl ?? `${window.location.pathname}${window.location.search}`
   const { authorization_url } = await apiOAuthAuthorize(provider, { return_url: back || "/email" })
   window.location.href = authorization_url

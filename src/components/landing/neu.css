@@ -285,7 +285,7 @@
 .lp-auth button[type="submit"]:hover {
   background: #27272a;
 }
-/* the secondary buttons (Google, Microsoft, SSO, back) are white with a border */
+/* the secondary buttons (Google, back) are white with a border */
 .lp-auth button[type="button"],
 .lp-auth a[role="button"] {
   height: 44px;

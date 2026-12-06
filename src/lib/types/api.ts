@@ -187,8 +187,8 @@ export interface AIAgent {
   status: "draft" | "active" | "disabled"
   language: string
   voice: string | null
-  /** Who hears callers. Always "sarvam" now; older agents may still carry "deepgram" and are saved back as Sarvam. */
-  stt_provider?: "sarvam" | "deepgram" | string
+  /** Who hears callers. Always "sarvam" now; an older agent may still carry another value, which is shown and saved back as Sarvam. */
+  stt_provider?: "sarvam" | string
   /** Who speaks. Always "sarvam" now; an older agent may still carry another value, which is shown as Sarvam. */
   tts_provider?: "sarvam" | string
   greeting: string | null
@@ -216,7 +216,7 @@ export interface PhoneNumber {
   provider: string
   ai_agent_id: string | null
   created_at: string
-  /** True when CallPlus provided the number from its own Exotel account (a super admin assigned it). */
+  /** True when CallPlus provided the number from its own Vobiz account (a super admin assigned it). */
   platform_owned?: boolean
 }
 
@@ -768,7 +768,7 @@ export interface ScheduledCallback {
 
 /** One provider: CallPlus's own account vs the workspace's own, and which one a call will use. */
 export interface ProviderModeState {
-  provider: "sarvam" | "deepgram" | "llm" | string
+  provider: "sarvam" | "llm" | string
   label: string
   own_connected: boolean
   managed_available: boolean

@@ -57,7 +57,7 @@ describe("EmailCampaignList", () => {
 })
 
 describe("EmailGetStarted", () => {
-  const box = (over: Partial<mailbox.Mailbox> = {}): mailbox.Mailbox => ({ mode: null, from_email: null, from_name: null, status: null, last_error: null, smtp_host: null, smtp_port: null, smtp_username: null, smtp_use_tls: true, imap_host: null, imap_port: null, imap_username: null, imap_use_ssl: true, has_imap: false, gmail_connected: false, microsoft_connected: false, gmail_configured: true, microsoft_configured: true, ...over })
+  const box = (over: Partial<mailbox.Mailbox> = {}): mailbox.Mailbox => ({ mode: null, from_email: null, from_name: null, status: null, last_error: null, smtp_host: null, smtp_port: null, smtp_username: null, smtp_use_tls: true, imap_host: null, imap_port: null, imap_username: null, imap_use_ssl: true, has_imap: false, gmail_connected: false, gmail_configured: true, ...over })
 
   it("marks the sender step as next until a mailbox is connected, then as done", async () => {
     vi.spyOn(mailbox, "apiGetMailbox").mockResolvedValue(box())

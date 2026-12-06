@@ -694,34 +694,55 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 14px;
-    height: 150px;
-    padding: 0 24px;
+    gap: 12px;
+    min-height: 128px;
+    padding: 16px;
     border-bottom: 1px solid var(--l6-line);
-    background-color: color-mix(in srgb, var(--tint) 6%, var(--l6-paper));
+    background-color: color-mix(in srgb, var(--tint) 5%, var(--l6-paper));
     background-image:
-      radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--tint) 28%, transparent), transparent 55%),
-      linear-gradient(color-mix(in srgb, var(--tint) 10%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--tint) 10%, transparent) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      22px 22px,
-      22px 22px;
+      radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 58%);
   }
-  .lp6-agent-icon {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
+  .lp6-agent-avatar {
+    position: relative;
+    width: 54px;
+    height: 54px;
     flex-shrink: 0;
     border-radius: 16px;
-    background: var(--tint);
-    color: #fff;
-    box-shadow: 0 12px 24px -10px var(--tint);
+    overflow: hidden;
+    background: var(--l6-card);
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 3px color-mix(in srgb, var(--tint) 28%, transparent),
+      0 12px 24px -10px rgba(17, 18, 20, 0.25);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .lp6-agent:hover .lp6-agent-icon {
-    transform: rotate(-6deg) scale(1.06);
+  @media (min-width: 640px) {
+    .lp6-agent-art {
+      gap: 14px;
+      min-height: 152px;
+      padding: 20px 22px;
+    }
+    .lp6-agent-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+    }
+  }
+  .lp6-agent:hover .lp6-agent-avatar {
+    transform: translateY(-2px) scale(1.03);
+  }
+  .lp6-agent-pin {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--tint);
+    color: #fff;
+    box-shadow: 0 0 0 2px #fff;
   }
   .lp6-agent-bubble {
     display: inline-flex;
@@ -1149,7 +1170,7 @@
       gap: 16px 32px;
     }
     .lp6-btn,
-    .lp6-agent-icon {
+    .lp6-agent-avatar {
       transition: none;
     }
   }

@@ -9,11 +9,11 @@ import {
   apiAdminAssignNumber,
   apiAdminAssignNumberRequest,
   apiAdminDeclineNumberRequest,
-  apiAdminExotel,
+  apiAdminVobiz,
   apiAdminListNumberRequests,
   apiAdminListTenants,
   apiAdminUnassignNumber,
-  type AdminExotelSetup,
+  type AdminVobizSetup,
   type AdminNumberRequest,
   type AdminNumberRequestFilter,
   type AdminPlatformNumber,
@@ -37,7 +37,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function useRefresh() {
   const qc = useQueryClient()
   return () => {
-    qc.invalidateQueries({ queryKey: ["admin-exotel"] })
+    qc.invalidateQueries({ queryKey: ["admin-vobiz"] })
     qc.invalidateQueries({ queryKey: ["admin-number-requests"] })
     qc.invalidateQueries({ queryKey: ["admin-tenants"] })
     qc.invalidateQueries({ queryKey: ["admin-tenant"] })
@@ -45,12 +45,12 @@ function useRefresh() {
 }
 
 /**
- * The platform's own Exotel numbers: whether the account is set up, businesses asking for a number, and who
- * has each number. Businesses can also connect their own Exotel account; those numbers are not listed here.
+ * The platform's own Vobiz numbers: whether the account is set up, businesses asking for a number, and who
+ * has each number. Businesses can also connect their own Vobiz account; those numbers are not listed here.
  */
 export function PhoneNumbersPanel() {
-  const exotel = useQuery({ queryKey: ["admin-exotel"], queryFn: apiAdminExotel })
-  const numbers = exotel.data?.numbers ?? []
+  const vobiz = useQuery({ queryKey: ["admin-vobiz"], queryFn: apiAdminVobiz })
+  const numbers = vobiz.data?.numbers ?? []
   const free = numbers.filter((n) => !n.assigned)
 
   return (
@@ -60,17 +60,17 @@ export function PhoneNumbersPanel() {
           <Phone className="h-5 w-5" aria-hidden /> Phone numbers
         </h2>
         <p className="text-sm text-muted-foreground">
-          Numbers on CallPlus&apos;s own Exotel account, and businesses that asked for one.
+          Numbers on CallPlus&apos;s own Vobiz account, and businesses that asked for one.
         </p>
       </div>
-      <ExotelSetupCard query={exotel} />
-      <NumberRequestsCard free={free} loadingNumbers={exotel.isLoading} />
-      <PlatformNumbersCard numbers={numbers} loading={exotel.isLoading} />
+      <VobizSetupCard query={vobiz} />
+      <NumberRequestsCard free={free} loadingNumbers={vobiz.isLoading} />
+      <PlatformNumbersCard numbers={numbers} loading={vobiz.isLoading} />
     </section>
   )
 }
 
-function ExotelSetupCard({ query }: { query: UseQueryResult<AdminExotelSetup> }) {
+function VobizSetupCard({ query }: { query: UseQueryResult<AdminVobizSetup> }) {
   const d = query.data
   const copy = async (text: string) => {
     try {
@@ -89,7 +89,7 @@ function ExotelSetupCard({ query }: { query: UseQueryResult<AdminExotelSetup> })
           ) : (
             <CircleAlert className="h-4 w-4 text-amber-500" aria-hidden />
           )}
-          CallPlus Exotel account
+          CallPlus Vobiz account
         </CardTitle>
         <CardDescription>
           {query.isLoading ? "Checking the setup..." : d?.configured ? "Set up. Numbers below can be given to businesses." : "Not set up yet."}
@@ -105,7 +105,7 @@ function ExotelSetupCard({ query }: { query: UseQueryResult<AdminExotelSetup> })
         {d?.error && (
           <p role="alert" className="flex items-start gap-2 rounded-md border border-amber-300/60 bg-amber-50 px-3 py-2 text-amber-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>Could not reach Exotel: {d.error}</span>
+            <span>Could not reach Vobiz: {d.error}</span>
           </p>
         )}
         {d && !d.configured && (
@@ -122,7 +122,7 @@ function ExotelSetupCard({ query }: { query: UseQueryResult<AdminExotelSetup> })
         )}
         {d?.configured && d.stream_url && (
           <div className="space-y-1.5">
-            <Label htmlFor="admin-stream-url">Stream address for the Exotel Voicebot applet</Label>
+            <Label htmlFor="admin-stream-url">Stream address for Vobiz calls</Label>
             <div className="flex gap-2">
               <Input id="admin-stream-url" readOnly value={d.stream_url} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
               <Button type="button" size="icon" variant="outline" onClick={() => copy(d.stream_url!)} aria-label="Copy stream address">
@@ -336,7 +336,7 @@ function AssignForm({
             <Skeleton className="h-9 w-full" />
           ) : free.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No free numbers. Buy an ExoPhone in CallPlus&apos;s Exotel account, or unassign one first.
+              No free numbers. Buy a number in CallPlus&apos;s Vobiz account, or unassign one first.
             </p>
           ) : (
             <select id="assign-number" value={e164} onChange={(e) => setE164(e.target.value)} className={selectClass} required>
@@ -454,7 +454,7 @@ function PlatformNumbersCard({ numbers, loading }: { numbers: AdminPlatformNumbe
       <CardContent className="overflow-x-auto">
         {loading && <Skeleton className="h-24 w-full" />}
         {!loading && numbers.length === 0 && (
-          <p className="text-sm text-muted-foreground">No numbers found on CallPlus&apos;s Exotel account.</p>
+          <p className="text-sm text-muted-foreground">No numbers found on CallPlus&apos;s Vobiz account.</p>
         )}
         {numbers.length > 0 && (
           <table className="w-full text-sm">

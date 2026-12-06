@@ -43,15 +43,15 @@ describe("LoginPage with Google", () => {
     vi.mocked(oauth.apiOAuthLoginProviders).mockResolvedValue([])
     renderWithQuery(<LoginPage />)
     await waitFor(() => expect(oauth.apiOAuthLoginProviders).toHaveBeenCalled())
-    expect(screen.queryByRole("button", { name: /Continue with (Google|Microsoft)/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Continue with/ })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: /Sign In/ })).toBeInTheDocument()
   })
 
-  it("has no single sign-on button and no Microsoft button", async () => {
+  it("has no single sign-on button and only the Google button", async () => {
     vi.mocked(oauth.apiOAuthLoginProviders).mockResolvedValue(["google"])
     renderWithQuery(<LoginPage />)
     await screen.findByRole("button", { name: "Continue with Google" })
     expect(screen.queryByRole("button", { name: /SSO|single sign/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Microsoft/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button", { name: /Continue with/ })).toHaveLength(1)
   })
 })

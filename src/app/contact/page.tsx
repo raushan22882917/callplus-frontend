@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, BookOpen, Braces, Mail, ReceiptText, ShieldCheck, LifeBuoy } from "lucide-react"
+import { ArrowRight, ArrowUpRight, BookOpen, Braces, Clock, LifeBuoy, Mail, ReceiptText, ShieldCheck } from "lucide-react"
 import { V6Shell } from "@/components/landing/v6/landing-v6"
+import { ContactForm } from "@/components/landing/v6/contact-form"
 import { CtaBand, PageHero, SectionHead } from "@/components/landing/v6/page-kit"
 import { JsonLd } from "@/components/seo/json-ld"
 import { SITE_URL, SUPPORT_EMAIL, pageJsonLd } from "@/lib/seo"
 
 const TITLE = "Contact CallPlus Support | Autobot360"
-const DESCRIPTION = "How to reach CallPlus by Autobot360 for help, billing questions and security reports."
+const DESCRIPTION = "How to reach CallPlus by Autobot360 for help, demos, billing questions and security reports."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -43,17 +44,22 @@ export default function ContactPage() {
         }
         lead={
           <p>
-            Write to{" "}
+            Send us a message below or write directly to{" "}
             <a className="font-medium text-[var(--l6-ink)] underline underline-offset-4" href={`mailto:${SUPPORT_EMAIL}`}>
               {SUPPORT_EMAIL}
             </a>{" "}
-            for help with CallPlus, billing, or to report a security problem.
+            for help with CallPlus, a product demo, billing, or a security report.
           </p>
         }
         actions={
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="lp6-btn">
-            <Mail className="h-4 w-4" aria-hidden /> Email support
-          </a>
+          <>
+            <a href="#contact-form" className="lp6-btn">
+              Send a message <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="lp6-btn lp6-btn-light">
+              <Mail className="h-4 w-4" aria-hidden /> Email support
+            </a>
+          </>
         }
         aside={
           <div className="lp6-stage">
@@ -84,19 +90,54 @@ export default function ContactPage() {
         }
       />
 
-      <section aria-labelledby="include-h">
-        <SectionHead id="include-h" strong="What to include." soft="So we can help on the first reply." className="!pb-8" />
-        <ol className="lp6-cells grid grid-cols-1 md:grid-cols-3">
-          {INCLUDE.map((s, i) => (
-            <li key={s.title} className="lp6-cell">
-              <span className="lp6-step-num" aria-hidden>
-                0{i + 1}
-              </span>
-              <h3 className="mt-6 text-[16px] font-medium">{s.title}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--l6-muted)]">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+      <section id="contact-form" aria-labelledby="form-h" className="scroll-mt-20 border-t border-[var(--l6-line)]">
+        <div className="lp6-inner grid grid-cols-1 gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)] lg:items-start lg:gap-12">
+          <div>
+            <p className="lp6-kicker">Write to us</p>
+            <h2 id="form-h" className="lp6-h2 mt-3">
+              Send a message. <span className="text-[var(--l6-soft)]">We reply by email.</span>
+            </h2>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--l6-muted)]">
+              Tell us what you are building or what needs fixing. If you prefer a callback, leave your phone or WhatsApp number.
+            </p>
+            <div className="mt-8">
+              <ContactForm />
+            </div>
+          </div>
+
+          <aside className="space-y-4 lg:pt-14">
+            <div className="rounded-3xl bg-white p-6 shadow-[0_0_0_1px_var(--l6-line)]">
+              <p className="flex items-center gap-2 text-[14px] font-medium text-[var(--l6-ink)]">
+                <Clock className="h-4 w-4 text-[var(--l6-brand)]" aria-hidden /> What to include
+              </p>
+              <p className="mt-1 text-[13.5px] text-[var(--l6-muted)]">So we can help on the first reply.</p>
+              <ol className="mt-5 space-y-4">
+                {INCLUDE.map((s, i) => (
+                  <li key={s.title} className="flex items-start gap-3">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--l6-paper)] text-[11.5px] font-semibold text-[var(--l6-ink)] ring-1 ring-[var(--l6-line)]">
+                      0{i + 1}
+                    </span>
+                    <div>
+                      <p className="text-[14px] font-medium text-[var(--l6-ink)]">{s.title}</p>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--l6-muted)]">{s.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="rounded-3xl bg-[var(--l6-paper)] p-6 shadow-[0_0_0_1px_var(--l6-line)]">
+              <p className="text-[14px] font-medium text-[var(--l6-ink)]">Direct email</p>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--l6-muted)]">
+                Need to attach screenshots or call logs? Email{" "}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-[var(--l6-ink)] underline underline-offset-4">
+                  {SUPPORT_EMAIL}
+                </a>{" "}
+                directly.
+              </p>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section aria-labelledby="first-h">

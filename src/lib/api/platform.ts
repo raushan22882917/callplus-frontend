@@ -206,7 +206,7 @@ export const apiAdminHealth = async () =>
 
 // ---------- super admin: phone numbers ----------
 
-/** One number on the platform's own Exotel account, and the business that has it, if any. */
+/** One number on the platform's own Vobiz account, and the business that has it, if any. */
 export interface AdminPlatformNumber {
   e164: string
   assigned: boolean
@@ -214,14 +214,14 @@ export interface AdminPlatformNumber {
   tenant_name: string | null
   phone_number_id: string | null
 }
-export interface AdminExotelSetup {
+export interface AdminVobizSetup {
   configured: boolean
   /** Names of the settings that still need a value. */
   missing: string[]
   stream_url: string | null
   setup_steps: string[]
   numbers: AdminPlatformNumber[]
-  /** Set when Exotel could not be reached. */
+  /** Set when Vobiz could not be reached. */
   error: string | null
 }
 export type AdminNumberRequestFilter = "pending" | "assigned" | "declined" | "cancelled" | "all"
@@ -240,8 +240,8 @@ export interface AdminNumberRequest {
   resolved_at: string | null
 }
 
-export const apiAdminExotel = async () =>
-  (await apiClient.get<AdminExotelSetup>("/platform/admin/exotel")).data
+export const apiAdminVobiz = async () =>
+  (await apiClient.get<AdminVobizSetup>("/platform/admin/vobiz")).data
 export const apiAdminListNumberRequests = async (status: AdminNumberRequestFilter = "pending") =>
   (await apiClient.get<AdminNumberRequest[]>("/platform/admin/number-requests", { params: { status } })).data
 export const apiAdminAssignNumberRequest = async (id: string, data: { e164: string; ai_agent_id: string | null }) =>

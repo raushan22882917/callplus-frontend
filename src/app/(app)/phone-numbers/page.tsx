@@ -101,7 +101,7 @@ export default function PhoneNumbersPage() {
     registerMutation.mutate({
       e164_number: byoNumber.trim(),
       ai_agent_id: byoAgentId || null,
-      provider: "exotel",
+      provider: "vobiz",
     });
   };
 
@@ -113,7 +113,7 @@ export default function PhoneNumbersPage() {
   const addButtons = canManage ? (
     <>
       <Button size="sm" variant="outline" onClick={() => setIsRegisterOpen(true)}>
-        Add your own Exotel number
+        Add your own Vobiz number
       </Button>
       <Button size="sm" onClick={() => setIsRequestOpen(true)}>
         Request a number
@@ -126,7 +126,7 @@ export default function PhoneNumbersPage() {
       <PageHeader
         title="Phone numbers"
         count={phoneNumbersQuery.isLoading ? undefined : phoneNumbers.length}
-        description="The numbers your callers dial. Get one from CallPlus or add your own Exotel number, then point each at an agent or leave it for your team."
+        description="The numbers your callers dial. Get one from CallPlus or add your own Vobiz number, then point each at an agent or leave it for your team."
         askAi="Look at my phone numbers and which agent answers each one. Anything I should change?"
         actions={addButtons}
       />
@@ -143,7 +143,7 @@ export default function PhoneNumbersPage() {
         <EmptyState
           art="phone"
           title="No phone numbers yet"
-          description="Request a number and CallPlus will assign one to you, or connect your own Exotel account and add your ExoPhone. Calls go to the agent you choose."
+          description="Request a number and CallPlus will assign one to you, or connect your own Vobiz account and add one of its numbers. Calls go to the agent you choose."
           action={canManage ? <div className="flex gap-2">{addButtons}</div> : null}
         />
       ) : (
@@ -204,12 +204,12 @@ export default function PhoneNumbersPage() {
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handleRegister}>
             <DialogHeader>
-              <DialogTitle>Add your own Exotel number</DialogTitle>
-              <DialogDescription>Connect a number (ExoPhone) from your Exotel account and choose who answers it.</DialogDescription>
+              <DialogTitle>Add your own Vobiz number</DialogTitle>
+              <DialogDescription>Connect a number from your Vobiz account and choose who answers it.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <p className="text-xs text-stone-500">
-                Connect Exotel first under Integrations, then add the number as it appears in Exotel (for example +918071234567).
+                Connect Vobiz first under Integrations, then add the number as it appears in your Vobiz console (for example +918071234567).
               </p>
 
               <div className="space-y-1.5">
@@ -277,7 +277,7 @@ export default function PhoneNumbersPage() {
             <DialogDescription>
               {removing?.platform_owned
                 ? "The number goes back to CallPlus and calls to it stop reaching you. You can request a new number later, but you may not get this one back."
-                : "Calls to this number stop reaching your workspace. The number stays in your Exotel account."}
+                : "Calls to this number stop reaching your workspace. The number stays in your Vobiz account."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

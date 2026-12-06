@@ -142,40 +142,61 @@ export function useWhatsAppSignup(canManage: boolean) {
 
 export function WhatsAppSignupCard({ canManage }: { canManage: boolean }) {
   const { config, ready, busy, pin, start } = useWhatsAppSignup(canManage)
+  const steps = [
+    <>Click <strong className="font-medium text-foreground">Connect WhatsApp with Facebook</strong> and log in to Facebook.</>,
+    <>Choose your business, or create one (just your business name and website).</>,
+    <>Enter the phone number customers will message and type the code Meta sends by SMS or call.</>,
+    <>Done: messages start arriving here. Nothing to copy or paste.</>,
+  ]
   return (
-    <Card>
-      <CardContent className="space-y-3 p-4">
+    <Card className="border-border bg-card">
+      <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <MessageSquare className="h-4 w-4 text-emerald-500" /> WhatsApp Business
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-500">
+              <MessageSquare className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 text-[14px] font-medium text-foreground">
+                WhatsApp Business
+              </div>
+              <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                Connect in about 5 minutes using your Facebook login and WhatsApp number.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Connect in about 5 minutes. You only need your Facebook login and the phone you&apos;ll use for WhatsApp.
-            </p>
           </div>
-          {!config.isLoading && !ready && <Badge variant="secondary">Embedded Signup not enabled on this platform</Badge>}
+          {!config.isLoading && !ready ? (
+            <Badge variant="secondary">Embedded Signup not enabled</Badge>
+          ) : ready ? (
+            <Badge variant="secondary" className="border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
+              ~5 min setup
+            </Badge>
+          ) : null}
         </div>
         {ready && (
-          <ol className="list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
-            <li>Click <strong>Connect WhatsApp with Facebook</strong> and log in to Facebook.</li>
-            <li>Choose your business, or create one (just your business name and website).</li>
-            <li>Enter the phone number customers will message and type the code Meta sends to it by SMS or call.</li>
-            <li>Done: messages start arriving here. Nothing to copy or paste.</li>
+          <ol className="space-y-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
+            {steps.map((step, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-border bg-muted/70 text-[11px] font-semibold text-foreground">
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
           </ol>
         )}
         {ready && (
-          <p className="text-[11px] text-muted-foreground">
+          <p className="rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-[12px] leading-relaxed text-muted-foreground">
             Tip: use a number that isn&apos;t on the regular WhatsApp app. If it&apos;s already on the WhatsApp Business app, Meta will offer to link it.
           </p>
         )}
         {pin && (
-          <p className="rounded-md border border-amber-500/30 p-2 text-xs">
-            Two-step verification PIN for this number: <code className="font-mono">{pin}</code>. Save it now; it is not shown again.
+          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-300">
+            Two-step verification PIN for this number: <code className="font-mono font-semibold">{pin}</code>. Save it now; it is not shown again.
           </p>
         )}
         {canManage && (
-          <Button size="sm" onClick={start} disabled={!ready || busy}>
+          <Button className="w-full sm:w-auto" onClick={start} disabled={!ready || busy}>
             {busy && <Spinner className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
             Connect WhatsApp with Facebook
           </Button>

@@ -2,13 +2,10 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement> {
-  className?: string
   reverse?: boolean
   pauseOnHover?: boolean
-  children?: React.ReactNode
   vertical?: boolean
   repeat?: number
-  [key: string]: any
 }
 
 export function Marquee({

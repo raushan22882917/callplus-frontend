@@ -25,13 +25,12 @@ export interface HelpGuide {
 const META = { label: "Open Meta for Developers", href: "https://developers.facebook.com/apps" }
 const RAZORPAY = { label: "Open Razorpay Dashboard", href: "https://dashboard.razorpay.com/app/website-app-settings/api-keys" }
 
-const EXOTEL = { label: "Open Exotel", href: "https://my.exotel.com" }
+const VOBIZ = { label: "Open Vobiz", href: "https://console.vobiz.ai" }
 
-const exotelCreds: HelpCredential[] = [
-  { name: "Exotel Account SID", where: "Exotel → Developer Settings → API Settings, at the top (for example mycompany1).", link: EXOTEL },
-  { name: "Region", where: "Same page, “Account region”: Singapore or Mumbai. Pick the same one here." },
-  { name: "API key", where: "Same page, in the table under “API key (username)”. Press Create API key if there is none." },
-  { name: "API token", where: "Same table, “API token (password)”. Click the eye icon to show it. Never share it in chat or email." },
+const vobizCreds: HelpCredential[] = [
+  { name: "Vobiz Auth ID", where: "console.vobiz.ai → API Settings, at the top (it starts with MA_).", link: VOBIZ },
+  { name: "Auth Token", where: "Same page, next to the Auth ID. Never share it in chat or email." },
+  { name: "Answer URL", where: "CallPlus shows it after you connect. Paste it into your Vobiz Application as the Answer URL, Method POST." },
 ]
 
 export const helpGuides: Record<string, HelpGuide> = {
@@ -55,11 +54,11 @@ export const helpGuides: Record<string, HelpGuide> = {
     title: "Calls",
     about: "All inbound and outbound calls with recordings, transcripts and summaries. You can also place a test call from here.",
     steps: [
-      { text: "To receive calls, request a number from CallPlus or add your own Exotel number, then pick the AI agent that answers it.", link: { label: "Phone numbers", href: "/phone-numbers" } },
-      { text: "To call out, connect your Exotel account first. Calls go out from your Exotel number.", link: { label: "Integrations", href: "/integrations" } },
+      { text: "To receive calls, request a number from CallPlus or add your own Vobiz number, then pick the AI agent that answers it.", link: { label: "Phone numbers", href: "/phone-numbers" } },
+      { text: "To call out, you need a number: one from CallPlus, or your own after connecting Vobiz. Calls go out from that Vobiz number.", link: { label: "Integrations", href: "/integrations" } },
       { text: "Always write the phone number with the country code, like +919876543210." },
     ],
-    credentials: exotelCreds,
+    credentials: vobizCreds,
     tips: ["Your wallet pays for each minute. If calls are refused, check your balance.", "Callers are told it is an AI and, if recording is on, that the call may be recorded."],
   },
   "/live": { title: "Live calls", about: "Calls happening right now, with what is being said.", tips: ["Nothing shows here unless a call is in progress."] },
@@ -91,32 +90,32 @@ export const helpGuides: Record<string, HelpGuide> = {
   },
   "/phone-numbers": {
     title: "Phone numbers",
-    about: "The numbers your customers call (+91). Request a number from CallPlus, or connect your own Exotel account and add your own number.",
+    about: "The numbers your customers call (+91). Request a number from CallPlus, or connect your own Vobiz account and add your own number.",
     steps: [
-      { text: "Easiest: press “Request a number” and add a note if you want a city or purpose. CallPlus assigns you a number from its own Exotel account and it appears here, marked “Provided by CallPlus”. Paid plans only." },
-      { text: "Or use your own: open an Exotel account, complete its KYC and get a number (ExoPhone).", link: EXOTEL },
-      { text: "Connect Exotel under Integrations, copy the stream address it gives you, and paste it into a Voicebot step in your Exotel flow.", link: { label: "Integrations", href: "/integrations" } },
-      { text: "Come back here, press “Add your own Exotel number”, enter the number and pick the AI agent." },
+      { text: "Easiest: press “Request a number” and add a note if you want a city or purpose. CallPlus assigns you a number from its own Vobiz account and it appears here, marked “Provided by CallPlus”. Paid plans only." },
+      { text: "Or use your own: open a Vobiz account, complete its KYC and buy a +91 number.", link: VOBIZ },
+      { text: "Connect Vobiz under Integrations with the Auth ID and Auth Token from console.vobiz.ai → API Settings. Copy the Answer URL it gives you and paste it into your Vobiz Application (Method: POST), then attach your number to that Application.", link: { label: "Integrations", href: "/integrations" } },
+      { text: "Come back here, press “Add your own Vobiz number”, enter the number and pick the AI agent." },
     ],
-    credentials: exotelCreds,
+    credentials: vobizCreds,
     tips: [
       "Your requests show here: Pending, Assigned (with the number), Declined (with CallPlus's note) or Cancelled. You can cancel a pending request.",
       "“Give back” returns a CallPlus number. You may not get the same number again.",
       "Write numbers with the country code, like +919876543210.",
-      "Never type your Exotel details into any other website or send them in chat.",
-      "Calls to an Exotel number can’t be transferred to a person yet; the AI can still take messages and create tickets.",
+      "Never type your Vobiz details into any other website or send them in chat.",
+      "Calls to a Vobiz number can’t be transferred to a person yet; the AI can still take messages and create tickets.",
     ],
   },
   "/integrations": {
     title: "Integrations",
     about: "Connect the outside services your workspace uses. Each client keeps their own keys; they are stored encrypted.",
     steps: [
-      { text: "Indian phone numbers: connect Exotel with its API key and token. We then give you a private address to paste into your Exotel flow." },
+      { text: "Indian phone numbers: connect Vobiz with its Auth ID and Auth Token. We then give you a private Answer URL to paste into your Vobiz Application." },
       { text: "WhatsApp: use the WhatsApp page; it walks you through Meta.", link: { label: "WhatsApp", href: "/whatsapp" } },
       { text: "Payments: add your Razorpay keys on the Payments page.", link: { label: "Payments", href: "/payments" } },
     ],
     credentials: [
-      ...exotelCreds,
+      ...vobizCreds,
       { name: "Voice AI key (only if you bring your own)", where: "From your Sarvam AI account, API keys page. Skip this to use CallPlus's key, which is billed as plan minutes.", link: { label: "Open Sarvam dashboard", href: "https://dashboard.sarvam.ai" } },
     ],
     tips: ["After saving, the page tells you if the details work. If not, copy them again without extra spaces."],
@@ -137,7 +136,7 @@ export const helpGuides: Record<string, HelpGuide> = {
     tips: ["Business-started chats need an approved template. Customers can message you freely for 24 hours after they write."],
   },
   "/whatsapp/templates": { title: "WhatsApp templates", about: "Pre-approved messages you can send to start a chat. Meta reviews each one, usually within minutes to a day.", tips: ["Keep them short, with {{1}} style blanks for names and dates. Do not include promotions in utility templates."] },
-  "/email": { title: "Email mailbox", about: "The address CallPlus sends from and reads replies on. One mailbox per workspace.", steps: [{ text: "Sign in with Gmail, or enter the SMTP and IMAP details from your email host." }, { text: "Then open Email campaigns to write a message and choose who receives it.", link: { label: "Email campaigns", href: "/campaigns?channel=email" } }, { text: "Replies show up in the email inbox.", link: { label: "Email inbox", href: "/inbox?channel=email" } }], tips: ["Gmail and Microsoft need the app's sign-in redirect registered. SMTP passwords are stored encrypted."] },
+  "/email": { title: "Email mailbox", about: "The address CallPlus sends from and reads replies on. One mailbox per workspace.", steps: [{ text: "Sign in with Gmail, or enter the SMTP and IMAP details from your email host." }, { text: "Then open Email campaigns to write a message and choose who receives it.", link: { label: "Email campaigns", href: "/campaigns?channel=email" } }, { text: "Replies show up in the email inbox.", link: { label: "Email inbox", href: "/inbox?channel=email" } }], tips: ["Gmail needs the app's sign-in redirect registered. SMTP passwords are stored encrypted."] },
   "/channels": { title: "Channels", about: "Where customers reach you: website chat, WhatsApp, email and phone. Turn each on or off here.", steps: [{ text: "Website chat: open Widget, set colours and allowed websites, then paste the one-line code before </body> on your site.", link: { label: "Website chat", href: "/channels/widget" } }] },
   "/channels/widget": { title: "Website chat widget", about: "A chat bubble for your website, answered by your AI agent from your knowledge base.", steps: [{ text: "Under Knowledge base, use documents you already have, paste text, upload a file, or give your website address. Each one is split into passages the chat can search." }, { text: "Turn a document off if website visitors should not be answered from it. Phone agents can still use it." }, { text: "Choose colours and the welcome message, then add your website address. Chat only works on listed sites." }, { text: "Copy the code snippet and paste it just before the closing </body> tag of your site." }], tips: ["Visitors see your privacy notice and must agree before chatting.", "Try a question on this page to see which passage the chat would use."] },
   "/channels/widget/setup": { title: "Widget setup", about: "A short wizard that creates the chat bubble and gives you the code.", steps: [{ text: "Follow the steps, then copy the code on the last screen into your website." }] },
@@ -167,7 +166,7 @@ export const helpGuides: Record<string, HelpGuide> = {
   "/insights": { title: "Insights", about: "What customers ask about, how happy they are and where calls go wrong.", tips: ["Results get better after about a week of real calls."] },
   "/insights/search": { title: "Search conversations", about: "Find any call or chat by what was said, not just by name or number.", tips: ["Try a topic like “refund” or “delivery date”."] },
   "/operations": { title: "Operations", about: "Appointments, follow-ups, collections and response-time rules.", steps: [{ text: "Add appointments by hand here, or let your AI agent book them when a caller asks." }, { text: "Callback requests from tickets, such as “today at 4 PM”, show on the appointments calendar at that time." }] },
-  "/telephony/dialer": { title: "Dialer", about: "Choose how a voice campaign dials its list: pace, calling hours, retries and the do-not-call list.", tips: ["Calls go out from your business's Exotel number."] },
+  "/telephony/dialer": { title: "Dialer", about: "Choose how a voice campaign dials its list: pace, calling hours, retries and the do-not-call list.", tips: ["Calls go out from your business's Vobiz number."] },
   "/team": { title: "Team", about: "Invite colleagues and choose what each person can see and do.", steps: [{ text: "Press Invite, enter their email and pick a role. They receive a link to set a password." }], tips: ["Give each person only the access they need. Keep at least two admins."] },
   "/developers": {
     title: "Developers",

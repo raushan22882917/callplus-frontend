@@ -80,11 +80,11 @@ export function templatesStatus(templates: WhatsAppTemplate[]): StepStatus {
 
 export function emailStatus(box: Mailbox): StepStatus {
   if (box.status === "connected" && box.from_email) {
-    const how = box.mode === "gmail" ? "Gmail" : box.mode === "microsoft" ? "Microsoft 365" : "SMTP"
+    const how = box.mode === "gmail" ? "Gmail" : "SMTP"
     return { state: "done", detail: `${box.from_email} · ${how}` }
   }
   if (box.status === "error") return { state: "failed", detail: box.last_error || "The mailbox stopped working. Connect it again." }
-  return { state: "todo", detail: "Connect Gmail, Microsoft 365 or SMTP so emails come from your own address." }
+  return { state: "todo", detail: "Connect Gmail or SMTP so emails come from your own address." }
 }
 
 export function followUpStatus(s: PostCallSettings): StepStatus {

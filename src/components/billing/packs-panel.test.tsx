@@ -43,7 +43,7 @@ function mock(over: Partial<PackCatalogue> = {}) {
   vi.mocked(api.apiListPackPurchases).mockResolvedValue([])
   vi.mocked(api.apiGetPackQuote).mockImplementation(async (items) => quoteFor(items))
   vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-    billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false,
+    billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null },
   } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
 }
 
@@ -53,11 +53,10 @@ beforeEach(() => {
 })
 
 const BUNDLE = ["call", "whatsapp", "email_sms"]
-const orderFor = (provider: "razorpay" | "paypal", over = {}) => ({
-  purchase_id: "p1", provider, order_id: "order_1", key_id: provider === "razorpay" ? "rzp_test" : null, client_id: null,
-  approve_url: provider === "paypal" ? "https://paypal.test/approve" : null, items: BUNDLE as api.PackCode[], bundle: true,
+const orderFor = (provider: "razorpay", over = {}) => ({
+  purchase_id: "p1", provider, order_id: "order_1", key_id: "rzp_test", items: BUNDLE as api.PackCode[], bundle: true,
   list_price_paise: 389_700, discount_paise: 38_970, price_paise: 350_730, gst_paise: 63_131, amount_paise: 413_861,
-  currency: "INR", paypal_amount: null, paypal_currency: null, ...over,
+  currency: "INR", ...over,
 })
 
 describe("PacksPanel", () => {
@@ -103,46 +102,14 @@ describe("PacksPanel", () => {
     expect(razorpay.openOrderCheckout).toHaveBeenCalledWith(expect.objectContaining({ orderId: "order_1", amountPaise: 413_861 }))
   })
 
-  it("pays with PayPal when it is on", async () => {
+  it("offers Razorpay as the only way to pay, with no dollar prices", async () => {
     mock()
-    vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-      billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: true, paypal_inr_per_usd: 94,
-    } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    vi.mocked(api.apiCreatePackPurchase).mockResolvedValue(orderFor("paypal"))
     const user = userEvent.setup()
-    renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText(/Click Buy plan/)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Pay with PayPal/ })).not.toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Buy plan" }))
+    const { container } = renderWithQuery(<PacksPanel />)
+    await user.click(await screen.findByRole("button", { name: "Buy plan" }))
     expect(await screen.findByRole("button", { name: "Pay ₹4,138.61 with Razorpay" })).toBeEnabled()
-    await user.click(screen.getByRole("button", { name: /Pay with PayPal \$/ }))
-    await waitFor(() =>
-      expect(api.apiCreatePackPurchase).toHaveBeenCalledWith({ items: BUNDLE, provider: "paypal", billing_name: "Demo Pvt Ltd", gstin: null }),
-    )
-    expect(razorpay.openOrderCheckout).not.toHaveBeenCalled()
-  })
-
-  it("shows the plan price and the total in dollars as well as rupees", async () => {
-    mock()
-    vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-      billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false, paypal_inr_per_usd: 88,
-    } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    const user = userEvent.setup()
-    renderWithQuery(<PacksPanel />)
-    expect(await screen.findByText("PayPal $43.72")).toBeInTheDocument() // ₹3,507.30
-    expect(screen.getByText(/cover PayPal’s charges/)).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Buy plan" }))
-    expect(await screen.findByTestId("pack-total-usd")).toHaveTextContent("PayPal $")
-  })
-
-  it("leaves dollars out rather than guessing when the exchange rate is unknown", async () => {
-    mock()
-    vi.mocked(walletApi.apiGetWallet).mockResolvedValue({
-      billing_profile: { billing_name: "Demo Pvt Ltd", gstin: null, state_code: null }, paypal_enabled: false, paypal_inr_per_usd: 0,
-    } as unknown as Awaited<ReturnType<typeof walletApi.apiGetWallet>>)
-    renderWithQuery(<PacksPanel />)
-    expect(await screen.findByTestId("plan-price")).toBeInTheDocument()
-    expect(screen.queryByText(/PayPal \$/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId("pack-total-usd")).not.toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/PayPal|\$/)
   })
 
   it("keeps the invoice name to one line once it is saved, and lets it be edited", async () => {

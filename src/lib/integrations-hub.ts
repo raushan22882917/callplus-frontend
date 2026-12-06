@@ -23,7 +23,6 @@ export const HUB_CATEGORIES: { id: HubCategory; label: string; blurb: string }[]
 export const OAUTH_CATEGORY: Record<OAuthProviderKey, HubCategory> = {
   google: "email",
   gmail: "email",
-  microsoft: "email",
   salesforce: "crm",
   hubspot: "crm",
   zoho: "crm",
@@ -32,7 +31,7 @@ export const OAUTH_CATEGORY: Record<OAuthProviderKey, HubCategory> = {
 }
 
 export interface HubEntry {
-  /** "exotel", "whatsapp", "oauth:google" ... */
+  /** "vobiz", "whatsapp", "oauth:google" ... */
   id: string
   name: string
   category: HubCategory

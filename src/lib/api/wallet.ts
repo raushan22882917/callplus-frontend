@@ -32,7 +32,7 @@ export interface WalletSummary {
   inbound_rate_paise: number
   outbound_rate_paise: number
   price_card?: PriceCard
-  /** Browser calls and calls on the workspace's own Exotel number. */
+  /** Browser calls and calls on the workspace's own Vobiz number. */
   own_line_paise?: number
   minutes_left_inbound: number
   minutes_left_outbound: number
@@ -52,10 +52,6 @@ export interface WalletSummary {
     sms: boolean
     email: boolean
   }
-  /** PayPal can take a top-up. The charge is in US dollars. */
-  paypal_enabled?: boolean
-  /** Rupees per US dollar used when PayPal charges a rupee total. */
-  paypal_inr_per_usd?: number
 }
 export interface WalletTransaction {
   id: string
@@ -68,10 +64,11 @@ export interface WalletTransaction {
 export interface WalletTopup {
   id: string
   status: string
+  /** "razorpay"; older top-ups may carry a gateway that is no longer offered. */
   provider?: string
   amount_paise: number
   total_paise: number
-  /** US cents PayPal collected. Empty when the top-up was paid in rupees. */
+  /** US cents collected by an older dollar payment. Empty when the top-up was paid in rupees. */
   charged_cents?: number | null
   fx_inr_per_usd?: number | null
   invoice_number: string | null
@@ -91,11 +88,6 @@ export interface TopupOrder {
   outbound_rate_paise: number
   currency: string
   provider?: string
-  approve_url?: string | null
-  client_id?: string | null
-  /** Dollar amount PayPal charges. The wallet still credits rupees. */
-  paypal_amount?: string | null
-  paypal_currency?: string | null
 }
 
 export interface ServiceUsage {
@@ -117,14 +109,10 @@ export const apiSaveBillingProfile = async (data: { billing_name: string; gstin?
   (await apiClient.put<WalletSummary>("/wallet/billing-profile", data)).data
 export const apiSaveServices = async (services: NonNullable<WalletSummary["services"]>) =>
   (await apiClient.put<WalletSummary>("/wallet/services", services)).data
-export const apiCreateTopup = async (amountRupees: number, provider: "razorpay" | "paypal" = "razorpay") =>
+export const apiCreateTopup = async (amountRupees: number, provider: "razorpay" = "razorpay") =>
   (await apiClient.post<TopupOrder>("/wallet/topups", { amount_rupees: amountRupees, provider })).data
 export const apiVerifyTopup = async (topupId: string, paymentId: string, signature: string) =>
   (await apiClient.post<WalletSummary>(`/wallet/topups/${topupId}/verify`, { payment_id: paymentId, signature })).data
-export const apiCaptureTopup = async (topupId: string) =>
-  (await apiClient.post<WalletSummary>(`/wallet/topups/${topupId}/capture`)).data
-export const apiCapturePayPalOrder = async (orderId: string) =>
-  (await apiClient.post<WalletSummary>("/wallet/paypal/capture", { order_id: orderId })).data
 export const apiListWalletTransactions = async (limit = 30) =>
   (await apiClient.get<WalletTransaction[]>("/wallet/transactions", { params: { limit } })).data
 export const apiListWalletTopups = async () => (await apiClient.get<WalletTopup[]>("/wallet/topups")).data

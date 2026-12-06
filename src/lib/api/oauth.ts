@@ -6,7 +6,6 @@ import { apiClient } from "@/lib/api/client"
 export type OAuthProviderKey =
   | "google"
   | "gmail"
-  | "microsoft"
   | "salesforce"
   | "hubspot"
   | "zoho"
@@ -106,9 +105,11 @@ export const OAUTH_OPTION_LABELS: Record<string, string> = {
   sheets: "Also allow Google Sheets",
 }
 
+/** Every sign-in provider the app knows how to show. Anything else the API sends is left out of the hub. */
+const OAUTH_PROVIDER_KEYS: readonly string[] = ["google", "gmail", "salesforce", "hubspot", "zoho", "slack", "shopify"] satisfies OAuthProviderKey[]
+
 export const apiOAuthProviders = async () =>
-  // Microsoft 365 is not offered, so it never reaches the hub.
-  (await apiClient.get<OAuthProvider[]>("/oauth/providers")).data.filter((p) => p.provider !== "microsoft")
+  (await apiClient.get<OAuthProvider[]>("/oauth/providers")).data.filter((p) => OAUTH_PROVIDER_KEYS.includes(p.provider))
 
 /** Starts the consent flow; the caller redirects the browser to `authorization_url`. */
 export const apiOAuthAuthorize = async (

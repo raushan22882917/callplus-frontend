@@ -38,45 +38,49 @@ export function WhatsAppNumberControls({ account, canManage }: { account: WhatsA
   const list = (agents.data || []).filter((a) => a.status !== "disabled");
   const none = !account.ai_agent_id;
   return (
-    <div className="mt-4 space-y-2">
-      <label className="flex items-center gap-1.5 text-[11px] font-medium text-stone-600">
-        <Bot className="h-3.5 w-3.5 text-stone-500" /> Who answers messages
-      </label>
-      <Select
-        value={account.ai_agent_id || STAFF_ONLY}
-        disabled={!canManage || update.isPending}
-        onValueChange={(v) => update.mutate(v === STAFF_ONLY ? null : v)}
-      >
-        <SelectTrigger className="h-8 text-xs">
-          <SelectValue placeholder="Choose an AI agent" />
-        </SelectTrigger>
-        <SelectContent>
-          {list.map((a) => (
-            <SelectItem key={a.id} value={a.id}>
-              AI agent: {a.name}
-            </SelectItem>
-          ))}
-          <SelectItem value={STAFF_ONLY}>Only my team (no AI replies)</SelectItem>
-        </SelectContent>
-      </Select>
+    <div className="mt-4 border-t border-border/70 pt-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <label className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+            <Bot className="h-3.5 w-3.5 text-primary" /> Who answers messages
+          </label>
+          <Select
+            value={account.ai_agent_id || STAFF_ONLY}
+            disabled={!canManage || update.isPending}
+            onValueChange={(v) => update.mutate(v === STAFF_ONLY ? null : v)}
+          >
+            <SelectTrigger className="h-9 text-[13px]">
+              <SelectValue placeholder="Choose an AI agent" />
+            </SelectTrigger>
+            <SelectContent>
+              {list.map((a) => (
+                <SelectItem key={a.id} value={a.id}>
+                  AI agent: {a.name}
+                </SelectItem>
+              ))}
+              <SelectItem value={STAFF_ONLY}>Only my team (no AI replies)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {canManage && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 shrink-0 px-3 text-[12px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            disabled={disconnect.isPending}
+            onClick={() => {
+              if (confirm(`Disconnect ${account.display_phone_number}? Past chats stay in your Inbox.`)) disconnect.mutate();
+            }}
+          >
+            {disconnect.isPending ? <Spinner className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Unplug className="mr-1.5 h-3.5 w-3.5" />}
+            Disconnect
+          </Button>
+        )}
+      </div>
       {none && (
-        <p className="text-[11px] text-amber-600">
+        <p className="mt-2.5 rounded-md border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-[12px] text-amber-600 dark:text-amber-300">
           No AI agent is answering. Customers only get replies when your team answers from the Inbox.
         </p>
-      )}
-      {canManage && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 px-2 text-[11px] text-stone-500 hover:text-rose-600"
-          disabled={disconnect.isPending}
-          onClick={() => {
-            if (confirm(`Disconnect ${account.display_phone_number}? Past chats stay in your Inbox.`)) disconnect.mutate();
-          }}
-        >
-          {disconnect.isPending ? <Spinner className="mr-1 h-3 w-3 animate-spin" /> : <Unplug className="mr-1 h-3 w-3" />}
-          Disconnect number
-        </Button>
       )}
     </div>
   );

@@ -74,11 +74,9 @@ export interface PackPurchase {
 }
 export interface PackOrder {
   purchase_id: string
-  provider: "razorpay" | "paypal"
+  provider: "razorpay"
   order_id: string
   key_id: string | null
-  client_id: string | null
-  approve_url: string | null
   items: PackCode[]
   bundle: boolean
   list_price_paise: number
@@ -87,8 +85,6 @@ export interface PackOrder {
   gst_paise: number
   amount_paise: number
   currency: string
-  paypal_amount: string | null
-  paypal_currency: string | null
 }
 export interface PackApplied {
   status: string
@@ -109,14 +105,12 @@ export const apiGetPackQuote = async (items: PackCode[], stateCode?: string | nu
 export const apiGetMyPacks = async () => (await apiClient.get<MyPacks>("/packs")).data
 export const apiCreatePackPurchase = async (data: {
   items: PackCode[]
-  provider: "razorpay" | "paypal"
+  provider: "razorpay"
   billing_name?: string
   gstin?: string | null
 }) => (await apiClient.post<PackOrder>("/packs/purchases", data)).data
 export const apiVerifyPackPurchase = async (id: string, paymentId: string, signature: string) =>
   (await apiClient.post<PackApplied>(`/packs/purchases/${id}/verify`, { payment_id: paymentId, signature })).data
-export const apiCapturePackPayPal = async (orderId: string) =>
-  (await apiClient.post<PackApplied>("/packs/paypal/capture", { order_id: orderId })).data
 export const apiListPackPurchases = async () => (await apiClient.get<PackPurchase[]>("/packs/purchases")).data
 export const apiGetPackInvoice = async (id: string) =>
   (await apiClient.get<string>(`/packs/purchases/${id}/invoice`, { responseType: "text" })).data

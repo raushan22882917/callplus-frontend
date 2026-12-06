@@ -15,7 +15,7 @@ const empty: api.Mailbox = {
   mode: null, from_email: null, from_name: null, status: null, last_error: null,
   smtp_host: null, smtp_port: null, smtp_username: null, smtp_use_tls: true,
   imap_host: null, imap_port: null, imap_username: null, imap_use_ssl: true, has_imap: false,
-  gmail_connected: false, microsoft_connected: false, gmail_configured: true, microsoft_configured: true,
+  gmail_connected: false, gmail_configured: true,
 }
 const connected: api.Mailbox = { ...empty, mode: "gmail", from_email: "hello@lotus.example.com", from_name: "Lotus Salon", status: "connected", gmail_connected: true }
 
@@ -25,12 +25,11 @@ beforeEach(() => {
 })
 
 describe("MailboxCard", () => {
-  it("offers Gmail or your own mail server when nothing is connected, and no Microsoft", async () => {
+  it("offers Gmail or your own mail server when nothing is connected", async () => {
     vi.mocked(api.startMailboxOAuth).mockResolvedValue(undefined as never)
     const user = userEvent.setup()
     renderWithQuery(<MailboxCard canManage />)
     expect(await screen.findByText("Not connected")).toBeInTheDocument()
-    expect(screen.queryByText(/Microsoft/)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Enter SMTP and IMAP" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Integrations > Email" })).toHaveAttribute("href", "/integrations#int-email_sender")
     await user.click(screen.getByRole("button", { name: "Connect Gmail" }))
@@ -38,7 +37,7 @@ describe("MailboxCard", () => {
   })
 
   it("says plainly when Google sign-in is not switched on, instead of showing a dead button", async () => {
-    vi.mocked(api.apiGetMailbox).mockResolvedValue({ ...empty, gmail_configured: false, microsoft_configured: false })
+    vi.mocked(api.apiGetMailbox).mockResolvedValue({ ...empty, gmail_configured: false })
     renderWithQuery(<MailboxCard canManage />)
     expect(await screen.findAllByText("Not switched on for this platform yet")).toHaveLength(1)
     expect(screen.queryByRole("button", { name: "Connect Gmail" })).not.toBeInTheDocument()

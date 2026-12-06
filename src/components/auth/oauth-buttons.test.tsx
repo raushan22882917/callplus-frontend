@@ -12,7 +12,6 @@ describe("OAuthButtons", () => {
     expect(screen.getByRole("group", { name: "Continue with" })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Continue with Google" }))
     expect(onPick).toHaveBeenCalledWith("google")
-    expect(screen.queryByRole("button", { name: /Microsoft/ })).not.toBeInTheDocument()
   })
 
   it("renders nothing when no provider is configured, so there is never a dead button", () => {

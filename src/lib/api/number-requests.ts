@@ -1,8 +1,8 @@
 import { apiClient } from "@/lib/api/client"
 
 /**
- * A business asking CallPlus for a phone number. A super admin assigns one of the platform's Exotel numbers,
- * or declines. Businesses can still connect their own Exotel account and add their own number instead.
+ * A business asking CallPlus for a phone number. A super admin assigns one of the platform's Vobiz numbers,
+ * or declines. Businesses can still connect their own Vobiz account and add their own number instead.
  */
 export type NumberRequestStatus = "pending" | "assigned" | "declined" | "cancelled"
 

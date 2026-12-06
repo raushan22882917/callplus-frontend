@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, Cloud, Hash, KeyRound, Mail, MailCheck, RefreshCw, ShoppingBag, Target, Unplug, Users, type LucideIcon } from "lucide-react"
+import { Calendar, Cloud, Hash, KeyRound, MailCheck, RefreshCw, ShoppingBag, Target, Unplug, Users, type LucideIcon } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { FeatureChips, IntegrationCard } from "@/components/integrations/hub/integration-card"
@@ -13,7 +13,6 @@ import { formatDate } from "@/lib/utils"
 const LOOK: Record<OAuthProviderKey, { icon: LucideIcon; tint: string; name: string }> = {
   google: { icon: Calendar, tint: "bg-blue-100 text-blue-700", name: "Google Calendar" },
   gmail: { icon: MailCheck, tint: "bg-red-100 text-red-700", name: "Gmail" },
-  microsoft: { icon: Mail, tint: "bg-sky-100 text-sky-700", name: "Microsoft 365" },
   salesforce: { icon: Cloud, tint: "bg-sky-100 text-sky-700", name: "Salesforce" },
   hubspot: { icon: Target, tint: "bg-orange-100 text-orange-700", name: "HubSpot" },
   zoho: { icon: Users, tint: "bg-red-100 text-red-700", name: "Zoho CRM" },

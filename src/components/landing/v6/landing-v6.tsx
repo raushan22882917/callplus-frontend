@@ -266,8 +266,18 @@ function WhatIs() {
         </p>
       </FadeIn>
       <FadeIn delay={0.1}>
-        <figure className="lp6-photo">
-          <Image src="/landing/ai-receptionist.webp" alt="A 3D render of the CallPlus AI receptionist answering calls" width={1376} height={768} sizes="(min-width: 1024px) 460px, 100vw" className="h-auto w-full" />
+        <figure className="lp6-photo relative">
+          <Image src="/landing/human-receptionist.jpg" alt="Indian clinic receptionist managing calls and appointment bookings with CallPlus" width={1376} height={768} sizes="(min-width: 1024px) 460px, 100vw" className="h-auto w-full object-cover" />
+          <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:inset-x-3 sm:bottom-3 sm:gap-2" aria-hidden>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-2.5 py-1 text-[10.5px] font-medium text-[var(--l6-ink)] shadow-md backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[11.5px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 sm:h-2 sm:w-2" />
+              Live call · Hindi · 0:24
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-2.5 py-1 text-[10.5px] font-medium text-[var(--l6-ink)] shadow-md backdrop-blur-md sm:px-3 sm:py-1.5 sm:text-[11.5px]">
+              <CalendarCheck className="h-3 w-3 text-emerald-600 sm:h-3.5 sm:w-3.5" />
+              Booked · WhatsApp sent
+            </span>
+          </div>
         </figure>
       </FadeIn>
     </section>
@@ -464,9 +474,63 @@ function LiveFromDayOne({ signedIn }: { signedIn: boolean }) {
 
 /* ------------------------------------------------------------------ 6. agent gallery */
 
+const AGENT_PERSONAS: Record<string, { photo: string; persona: string; reply: string }> = {
+  "Clinic receptionist": {
+    photo: "/landing/agent-clinic.jpg",
+    persona: "Ananya · Warm Hindi & English",
+    reply: "Bilkul ji, Dr. Mehta ke paas shaam 5 baje slot free hai. Book kar doon?",
+  },
+  "Salon front desk": {
+    photo: "/landing/agent-salon.jpg",
+    persona: "Meera · Friendly Hinglish",
+    reply: "Yes! Kal 2 pm pe Priya available hain. WhatsApp pe location bhej rahi hoon.",
+  },
+  "Property enquiry agent": {
+    photo: "/landing/agent-advisor.jpg",
+    persona: "Rohan · Clear & Consultative",
+    reply: "Saturday 11 am site visit confirm hai — main aapko brochure aur pin bhej raha hoon.",
+  },
+  "Admissions counsellor": {
+    photo: "/landing/human-receptionist.jpg",
+    persona: "Kavya · Marathi & English",
+    reply: "Demo class kal shaam 4 baje rakhi hai. Joining link WhatsApp par aa gaya hoga.",
+  },
+  "Restaurant order taker": {
+    photo: "/landing/human-specialist-cta.jpg",
+    persona: "Vikram · Tamil & English",
+    reply: "Table for 4 at 8 pm is reserved under your name. See you tonight!",
+  },
+  "D2C support desk": {
+    photo: "/landing/agent-support.jpg",
+    persona: "Kabir · Calm & Helpful",
+    reply: "Aapka order dispatch ho gaya hai — tracking link abhi SMS aur WhatsApp pe bheja.",
+  },
+  "Diagnostics lab desk": {
+    photo: "/landing/agent-clinic.jpg",
+    persona: "Sana · Bengali & Hindi",
+    reply: "Morning 7 am home collection confirm hai. Fasting 10 ghante rakhna hoga.",
+  },
+  "Payment reminder caller": {
+    photo: "/landing/agent-support.jpg",
+    persona: "Arjun · Courteous & Clear",
+    reply: "Namaste, aapki monthly invoice due hai — UPI pay link abhi WhatsApp kar raha hoon.",
+  },
+  "Service booking agent": {
+    photo: "/landing/agent-advisor.jpg",
+    persona: "Dev · Telugu & English",
+    reply: "Technician kal subah 11 baje pahunch jayenge. Visit charge ₹299 rahega.",
+  },
+  "Hotel reservations": {
+    photo: "/landing/agent-salon.jpg",
+    persona: "Nisha · Warm Hospitality",
+    reply: "Deluxe room 2 nights ke liye available hai, breakfast included. Hold kar doon?",
+  },
+}
+
 function Agents({ signedIn }: { signedIn: boolean }) {
   const [cat, setCat] = React.useState("All")
   const [q, setQ] = React.useState("")
+  const [previewRole, setPreviewRole] = React.useState<string | null>("Clinic receptionist")
   const query = q.trim().toLowerCase()
   const shown = AGENTS.filter(
     (a) => (cat === "All" || a.cats.includes(cat)) && (!query || `${a.role} ${a.does} ${a.tags.join(" ")}`.toLowerCase().includes(query)),
@@ -483,9 +547,9 @@ function Agents({ signedIn }: { signedIn: boolean }) {
             <span className="sr-only">Search agents</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search agents, e.g. clinic or Hindi" type="search" />
           </label>
-          <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Filter by category" className="-mx-1 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {["All", ...CATEGORIES].map((c) => (
-              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cn("lp6-chip", cat === c && "lp6-chip-on")}>
+              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cn("lp6-chip shrink-0", cat === c && "lp6-chip-on")}>
                 {c}
               </button>
             ))}
@@ -498,56 +562,105 @@ function Agents({ signedIn }: { signedIn: boolean }) {
         </p>
         <motion.ul layout className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <AnimatePresence initial={false}>
-            {shown.map((a) => (
-              <motion.li
-                key={a.role}
-                layout
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.25 }}
-                className="lp6-agent"
-              >
-                <div className="lp6-agent-art" style={{ ["--tint" as string]: a.tint }} aria-hidden>
-                  <span className="lp6-agent-icon">
-                    <a.icon className="h-5 w-5" />
-                  </span>
-                  <span className="lp6-agent-bubble">
-                    <span className="lp6-bars lp6-bars-sm">
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    “{a.line}”
-                  </span>
-                  {a.badge ? <span className="lp6-agent-badge">{a.badge}</span> : null}
-                </div>
-                <div className="p-5">
-                  <h3 className="text-[17px] font-medium">
-                    <Link href={`/ai-agents/${agentSlugForRole(a.role)}`} className="hover:underline">
-                      {a.role}
-                    </Link>
-                  </h3>
-                  <p className="mt-1 text-[14px] leading-relaxed text-[var(--l6-muted)]">{a.does}</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {a.tags.map((t) => (
-                      <span key={t} className="lp6-tag">
-                        {t}
+            {shown.map((a) => {
+              const p = AGENT_PERSONAS[a.role] ?? {
+                photo: "/landing/human-receptionist.jpg",
+                persona: "CallPlus Specialist",
+                reply: "Sure, I can help with that right away.",
+              }
+              const isPreviewOpen = previewRole === a.role
+              return (
+                <motion.li
+                  key={a.role}
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.25 }}
+                  className="lp6-agent"
+                >
+                  <div className="lp6-agent-art" style={{ ["--tint" as string]: a.tint }}>
+                    <div className="relative shrink-0">
+                      <div className="lp6-agent-avatar">
+                        <Image src={p.photo} alt={p.persona} fill sizes="64px" className="object-cover" />
+                      </div>
+                      <span className="lp6-agent-pin" aria-hidden>
+                        <a.icon className="h-3.5 w-3.5" />
                       </span>
-                    ))}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--l6-muted)]", a.badge && "pr-16")}>
+                        <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+                        <span className="truncate">{p.persona}</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewRole(isPreviewOpen ? null : a.role)}
+                        className="lp6-agent-bubble mt-1.5 max-w-full cursor-pointer text-left transition hover:ring-1 hover:ring-[var(--l6-line-strong)]"
+                        aria-expanded={isPreviewOpen}
+                      >
+                        <span className="lp6-bars lp6-bars-sm shrink-0" aria-hidden>
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        <span className="truncate">“{a.line}”</span>
+                      </button>
+                    </div>
+                    {a.badge ? <span className="lp6-agent-badge">{a.badge}</span> : null}
                   </div>
-                  <div className="mt-5 flex gap-2">
-                    <Link href={signedIn ? "/dashboard" : "/signup"} className="lp6-btn lp6-btn-sm" aria-label={`Use the ${a.role} agent`}>
-                      Use this agent
-                    </Link>
-                    <Link href={`/ai-agents/${agentSlugForRole(a.role)}`} className="lp6-btn lp6-btn-light lp6-btn-sm" aria-label={`Details of the ${a.role} agent`}>
-                      Details
-                    </Link>
+                  <div className="p-5">
+                    <AnimatePresence initial={false}>
+                      {isPreviewOpen ? (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mb-3.5 rounded-xl border border-[var(--l6-line)] bg-[var(--l6-paper)] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[var(--l6-ink)]">
+                            <span className="mr-1.5 inline-block rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-emerald-700">
+                              AI reply
+                            </span>
+                            {p.reply}
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                    <h3 className="text-[17px] font-medium">
+                      <Link href={`/ai-agents/${agentSlugForRole(a.role)}`} className="hover:underline">
+                        {a.role}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-[var(--l6-muted)]">{a.does}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {a.tags.map((t) => (
+                        <span key={t} className="lp6-tag">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-5 flex flex-wrap items-center gap-2">
+                      <Link href={signedIn ? "/dashboard" : "/signup"} className="lp6-btn lp6-btn-sm" aria-label={`Use the ${a.role} agent`}>
+                        Use this agent
+                      </Link>
+                      <Link href={`/ai-agents/${agentSlugForRole(a.role)}`} className="lp6-btn lp6-btn-light lp6-btn-sm" aria-label={`Details of the ${a.role} agent`}>
+                        Details
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewRole(isPreviewOpen ? null : a.role)}
+                        className="ml-auto inline-flex min-h-[36px] items-center text-[12px] font-medium text-[var(--l6-muted)] underline-offset-4 hover:text-[var(--l6-ink)] hover:underline"
+                      >
+                        {isPreviewOpen ? "Hide reply" : "Hear reply"}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </motion.li>
-            ))}
+                </motion.li>
+              )
+            })}
           </AnimatePresence>
         </motion.ul>
         <p className="mt-8 text-center">
@@ -765,14 +878,14 @@ function Closing({ signedIn }: { signedIn: boolean }) {
           </div>
         </FadeIn>
         <motion.div
-          className="mx-auto w-[150px] sm:w-[190px]"
+          className="mx-auto w-[170px] sm:w-[210px]"
           initial={reduced ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ type: "spring", stiffness: 110, damping: 15 }}
         >
-          <div className="lp6-float-0">
-            <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="190px" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(17,18,20,0.18)]" />
+          <div className="lp6-float-0 overflow-hidden rounded-3xl border border-[var(--l6-line)] bg-white p-1.5 shadow-[0_24px_40px_-20px_rgba(17,18,20,0.22)]">
+            <Image src="/landing/human-specialist-cta.jpg" alt="Friendly CallPlus call specialist ready to answer" width={600} height={800} sizes="210px" className="h-auto w-full rounded-2xl object-cover" />
           </div>
         </motion.div>
       </div>

@@ -98,22 +98,19 @@ describe("WalletPanel", () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Wallet topped up", expect.anything()))
   })
 
-  it("shows both pay buttons, and PayPal creates a PayPal order", async () => {
-    mock({ paypal_enabled: true, paypal_inr_per_usd: 94 })
-    vi.mocked(api.apiCreateTopup).mockResolvedValue({
-      topup_id: "t3", order_id: "pp_1", key_id: null, amount_paise: 118_000, credit_paise: 100_000, gst_paise: 18_000,
-      inbound_rate_paise: 450, outbound_rate_paise: 800, currency: "INR", approve_url: "https://paypal.test/approve",
-    } as never)
-    const user = userEvent.setup()
+  it("still lists an older top-up paid through a gateway that is no longer offered", async () => {
+    mock()
+    vi.mocked(api.apiListWalletTopups).mockResolvedValue([{
+      id: "old1", status: "paid", provider: "paypal", amount_paise: 100_000, total_paise: 118_000, charged_cents: 1403,
+      invoice_number: "INV-OLD", inbound_rate_paise: 450, outbound_rate_paise: 800,
+      paid_at: "2026-01-02T10:00:00Z", created_at: "2026-01-02T10:00:00Z",
+    }])
     renderWithQuery(<WalletPanel />)
-    await screen.findByTestId("wallet-balance")
-    expect(screen.getByRole("button", { name: /Pay ₹1,180/ })).toBeEnabled()
-    await user.click(screen.getByRole("button", { name: /Pay with PayPal \$14\.03/ }))
-    await waitFor(() => expect(api.apiCreateTopup).toHaveBeenCalledWith(1000, "paypal"))
-    expect(razorpay.openOrderCheckout).not.toHaveBeenCalled()
+    expect(await screen.findByRole("button", { name: /Open invoice INV-OLD/ })).toBeInTheDocument()
+    expect(screen.getByText(/\(\$14\.03\)/)).toBeInTheDocument()
   })
 
-  it("has only the Razorpay pay button without PayPal, and no rate for calls outside India", async () => {
+  it("has only the Razorpay pay button, and no rate for calls outside India", async () => {
     mock({
       price_card: {
         credit_paise: 100,
@@ -124,7 +121,7 @@ describe("WalletPanel", () => {
     const { container } = renderWithQuery(<WalletPanel />)
     await screen.findByTestId("wallet-balance")
     expect(screen.getByRole("button", { name: /Pay ₹1,180/ })).toBeEnabled()
-    expect(screen.queryByRole("button", { name: /PayPal/ })).not.toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/PayPal/i)
     expect(container).not.toHaveTextContent(/outside India/i)
   })
 

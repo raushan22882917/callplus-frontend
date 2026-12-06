@@ -51,6 +51,16 @@ apiClient.interceptors.response.use(
       _retry?: boolean
     }
 
+    // Payment lock: the workspace has not paid yet, so the server only allows billing.
+    // Send the person to the billing page instead of showing errors on every screen.
+    const lockData = error.response?.data as { code?: string } | undefined
+    if (error.response?.status === 402 && lockData?.code === "payment_required") {
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/billing")) {
+        window.location.href = "/billing?locked=1"
+      }
+      return Promise.reject(error)
+    }
+
     // If 401 and request hasn't been retried yet
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       // If the 401 came from the refresh or login endpoint itself, don't loop

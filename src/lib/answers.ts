@@ -411,10 +411,10 @@ export const ANSWERS: Answer[] = [
   },
   {
     slug: "bring-your-own-ai-providers",
-    question: "Can we use our own Sarvam, Deepgram, or LLM keys?",
+    question: "Can we use our own Sarvam or LLM keys?",
     description: "No. Every call uses CallPlus's own Sarvam account, included in your plan or wallet.",
     direct:
-      "No. CallPlus runs every call on its own Sarvam account for hearing and speaking. Own keys for Sarvam, Deepgram or other models are not offered, so there is nothing to connect.",
+      "No. CallPlus runs every call on its own Sarvam account for hearing and speaking. Own keys for Sarvam or other models are not offered, so there is nothing to connect.",
     sections: [
       {
         heading: "Which is charged",

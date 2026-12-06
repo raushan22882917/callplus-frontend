@@ -221,8 +221,8 @@ function HeroStage() {
       <Layer depth={0} className="inset-x-4 bottom-12 top-6 sm:inset-x-6">
         <div className="lp5-hero-frame relative h-[342px] sm:h-[442px]">
           <Image
-            src="/landing/ai-receptionist.webp"
-            alt="A friendly 3D AI receptionist robot wearing a headset, with call and chat bubbles around it"
+            src="/landing/human-receptionist.jpg"
+            alt="A friendly CallPlus receptionist wearing a headset, answering a customer call"
             fill
             priority
             sizes="(min-width: 1024px) 520px, 92vw"
@@ -268,7 +268,7 @@ function HeroStage() {
       </Layer>
 
       <Layer depth={160} float="a" className="-bottom-4 right-0 w-[118px] sm:w-[150px] lg:-right-2">
-        <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="150px" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(30,64,175,0.28)]" />
+        <Image src="/landing/human-specialist-cta.jpg" alt="" width={452} height={720} sizes="150px" className="h-auto w-full rounded-2xl border border-white/70 object-cover drop-shadow-[0_24px_30px_rgba(30,64,175,0.28)]" />
       </Layer>
     </ParallaxScene>
   )
@@ -802,7 +802,7 @@ function Finale({ signedIn }: { signedIn: boolean }) {
                 transition={{ type: "spring", stiffness: 120, damping: 14 }}
               >
                 <div className="acet-float-a">
-                  <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="190px" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(30,64,175,0.28)]" />
+                  <Image src="/landing/human-specialist-cta.jpg" alt="" width={452} height={720} sizes="190px" className="h-auto w-full rounded-2xl border border-white/70 object-cover drop-shadow-[0_24px_30px_rgba(30,64,175,0.28)]" />
                 </div>
               </motion.div>
             </div>

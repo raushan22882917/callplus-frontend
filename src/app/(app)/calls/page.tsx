@@ -101,15 +101,15 @@ export default function CallsPage() {
       toast.error("The call could not start", {
         description: message,
         // The usual cause is a carrier that is not set up: take them straight to the fix.
-        action: /Exotel/i.test(message) ? { label: "Fix this", onClick: () => router.push("/integrations") } : undefined,
+        action: /Vobiz/i.test(message) ? { label: "Fix this", onClick: () => router.push("/integrations") } : undefined,
       });
     },
   });
 
   const openDialer = (prefill?: string) => {
     if (phoneNumbersQuery.data?.length && !fromNumber) {
-      // Calls go out from the business's Exotel number.
-      const preferred = phoneNumbersQuery.data.find((pn) => pn.provider === "exotel") ?? phoneNumbersQuery.data[0];
+      // Calls go out from the business's Vobiz number.
+      const preferred = phoneNumbersQuery.data.find((pn) => pn.provider === "vobiz") ?? phoneNumbersQuery.data[0];
       setFromNumber(preferred.e164_number);
     }
     if (agentsQuery.data?.length && !selectedAgentId) setSelectedAgentId(agentsQuery.data[0].id);
@@ -445,9 +445,9 @@ Please analyze this call session based on the telemetry above, and suggest stand
                 <label className="block text-[11px] font-medium uppercase tracking-wide text-stone-500" htmlFor="from-number">
                   Call from
                 </label>
-                {phoneNumbersQuery.data?.length && !phoneNumbersQuery.data.some((pn) => pn.provider === "exotel") ? (
+                {phoneNumbersQuery.data?.length && !phoneNumbersQuery.data.some((pn) => pn.provider === "vobiz") ? (
                   <p className="text-[11px] leading-snug text-stone-500">
-                    Calls go out from your Exotel number. Connect Exotel and add your number under{" "}
+                    Calls go out from a Vobiz number. Request one from CallPlus, or connect Vobiz and add your own, under{" "}
                     <Link href="/phone-numbers" className="underline">Phone numbers</Link>.
                   </p>
                 ) : null}
@@ -462,7 +462,7 @@ Please analyze this call session based on the telemetry above, and suggest stand
                     {phoneNumbersQuery.data.map((pn) => (
                       <option key={pn.id} value={pn.e164_number}>
                         {pn.e164_number}
-                        {pn.provider === "exotel" ? " · Exotel" : ""}
+                        {pn.provider === "vobiz" ? " · Vobiz" : ""}
                       </option>
                     ))}
                   </select>

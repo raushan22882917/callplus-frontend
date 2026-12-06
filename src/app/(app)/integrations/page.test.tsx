@@ -21,7 +21,7 @@ vi.mock("@/lib/api/endpoints", async (orig) => {
   return {
     ...real,
     apiGetIntegrations: vi.fn(), apiGetWhatsAppAccounts: vi.fn(),
-    apiGetExotelNumbers: vi.fn(), apiConnectEmailSender: vi.fn(), apiDeleteIntegration: vi.fn(),
+    apiGetVobizNumbers: vi.fn(), apiConnectEmailSender: vi.fn(), apiDeleteIntegration: vi.fn(),
   }
 })
 
@@ -40,7 +40,7 @@ function mock({ providers = [provider({})], integrations = [] as unknown[], resu
   vi.mocked(oauth.apiWhatsAppSignupConfig).mockResolvedValue({ configured: false, app_id: "", config_id: "", graph_api_version: "v21.0" })
   vi.mocked(endpoints.apiGetIntegrations).mockResolvedValue(integrations as Awaited<ReturnType<typeof endpoints.apiGetIntegrations>>)
   vi.mocked(endpoints.apiGetWhatsAppAccounts).mockResolvedValue([])
-  vi.mocked(endpoints.apiGetExotelNumbers).mockResolvedValue({ numbers: [] } as unknown as Awaited<ReturnType<typeof endpoints.apiGetExotelNumbers>>)
+  vi.mocked(endpoints.apiGetVobizNumbers).mockResolvedValue({ numbers: [] } as unknown as Awaited<ReturnType<typeof endpoints.apiGetVobizNumbers>>)
   if (healthFails) vi.mocked(health.apiGetConnectionHealth).mockRejectedValue(new Error("down"))
   else vi.mocked(health.apiGetConnectionHealth).mockResolvedValue({ checked_at: new Date().toISOString(), cached: false, results })
 }
@@ -55,11 +55,11 @@ describe("IntegrationsPage", () => {
     mock({ providers: [provider({}), provider({ provider: "slack", label: "Slack", category: "Notifications", description: "Post alerts.", resources_kind: "channels" })] })
     renderWithQuery(<IntegrationsPage />)
     expect(await screen.findByRole("heading", { name: "Phone lines" })).toBeInTheDocument()
-    for (const name of ["Exotel (India)", "Sarvam AI", "Email sending key", "WhatsApp Business", "Google Calendar", "Slack", "API and webhooks"]) {
+    for (const name of ["Vobiz (India)", "Sarvam AI", "Email sending key", "WhatsApp Business", "Google Calendar", "Slack", "API and webhooks"]) {
       expect(await screen.findByRole("article", { name })).toBeInTheDocument()
     }
     // Speech is CallPlus's Sarvam only: no own-key providers are offered.
-    for (const name of ["Deepgram", "Your language model"]) {
+    for (const name of ["Your language model"]) {
       expect(screen.queryByRole("article", { name })).not.toBeInTheDocument()
     }
   })
@@ -102,42 +102,42 @@ describe("IntegrationsPage", () => {
     expect(within(screen.getByRole("alert", { name: "Needs attention" })).getByRole("button", { name: "HubSpot" })).toBeInTheDocument()
   })
 
-  it("flags a saved Exotel account that Exotel no longer accepts, with Exotel's own reason", async () => {
-    mock({ integrations: [{ id: "i1", provider: "exotel", status: "connected", config: {}, created_at: "" }], results: [ok("exotel", { state: "failed", message: "Exotel did not accept these API details." })] })
+  it("flags a saved Vobiz account that Vobiz no longer accepts, with Vobiz's own reason", async () => {
+    mock({ integrations: [{ id: "i1", provider: "vobiz", status: "connected", config: {}, created_at: "" }], results: [ok("vobiz", { state: "failed", message: "Vobiz did not accept these API details." })] })
     renderWithQuery(<IntegrationsPage />)
-    const exotel = await screen.findByRole("article", { name: "Exotel (India)" })
-    await waitFor(() => expect(within(exotel).getByText("Needs attention")).toBeInTheDocument())
-    expect(within(exotel).getByRole("alert")).toHaveTextContent("Exotel did not accept these API details.")
+    const line = await screen.findByRole("article", { name: "Vobiz (India)" })
+    await waitFor(() => expect(within(line).getByText("Needs attention")).toBeInTheDocument())
+    expect(within(line).getByRole("alert")).toHaveTextContent("Vobiz did not accept these API details.")
   })
 
   it("never calls a saved key connected until the provider confirms it", async () => {
-    const saved = { id: "i1", provider: "exotel", status: "connected", config: {}, created_at: "" }
+    const saved = { id: "i1", provider: "vobiz", status: "connected", config: {}, created_at: "" }
     // the provider could not be reached: saved, not verified (and not "connected")
-    mock({ integrations: [saved], results: [ok("exotel", { state: "unknown", message: "Exotel took too long to answer." })] })
+    mock({ integrations: [saved], results: [ok("vobiz", { state: "unknown", message: "Vobiz took too long to answer." })] })
     const first = renderWithQuery(<IntegrationsPage />)
-    let exotel = await screen.findByRole("article", { name: "Exotel (India)" })
-    await waitFor(() => expect(within(exotel).getByText("Saved, not verified")).toBeInTheDocument())
-    expect(within(exotel).queryByText("Connected")).not.toBeInTheDocument()
+    let line = await screen.findByRole("article", { name: "Vobiz (India)" })
+    await waitFor(() => expect(within(line).getByText("Saved, not verified")).toBeInTheDocument())
+    expect(within(line).queryByText("Connected")).not.toBeInTheDocument()
     first.unmount()
 
     // the check itself failed to run: still not connected
     mock({ integrations: [saved], healthFails: true })
     renderWithQuery(<IntegrationsPage />)
-    exotel = await screen.findByRole("article", { name: "Exotel (India)" })
-    await waitFor(() => expect(within(exotel).getByText("Saved, not verified")).toBeInTheDocument())
+    line = await screen.findByRole("article", { name: "Vobiz (India)" })
+    await waitFor(() => expect(within(line).getByText("Saved, not verified")).toBeInTheDocument())
     expect(screen.getByText(/Last checked|only after its provider accepts it/)).toBeInTheDocument()
   })
 
   it("shows Checking while it asks, and counts only confirmed connections as connected", async () => {
-    mock({ integrations: [{ id: "i1", provider: "exotel", status: "connected", config: {}, created_at: "" }] })
+    mock({ integrations: [{ id: "i1", provider: "vobiz", status: "connected", config: {}, created_at: "" }] })
     let release: (v: health.ConnectionHealth) => void = () => {}
     vi.mocked(health.apiGetConnectionHealth).mockReturnValue(new Promise((resolve) => (release = resolve)))
     renderWithQuery(<IntegrationsPage />)
-    const exotel = await screen.findByRole("article", { name: "Exotel (India)" })
-    expect(within(exotel).getByText("Checking...")).toBeInTheDocument()
+    const line = await screen.findByRole("article", { name: "Vobiz (India)" })
+    expect(within(line).getByText("Checking...")).toBeInTheDocument()
     expect(screen.getByText("Checking each connection with its provider...")).toBeInTheDocument()
-    release({ checked_at: new Date().toISOString(), cached: false, results: [ok("exotel")] })
-    await waitFor(() => expect(within(exotel).getByText("Connected")).toBeInTheDocument())
+    release({ checked_at: new Date().toISOString(), cached: false, results: [ok("vobiz")] })
+    await waitFor(() => expect(within(line).getByText("Connected")).toBeInTheDocument())
     const connectedTile = screen.getByText("Connected", { selector: "p" }).closest("div")!.parentElement!
     expect(within(connectedTile).getByText("1")).toBeInTheDocument()
   })
@@ -154,7 +154,7 @@ describe("IntegrationsPage", () => {
     mock()
     const user = userEvent.setup()
     renderWithQuery(<IntegrationsPage />)
-    await screen.findByRole("article", { name: "Exotel (India)" })
+    await screen.findByRole("article", { name: "Vobiz (India)" })
     await user.click(screen.getByRole("button", { name: "Check again" }))
     await waitFor(() => expect(health.apiGetConnectionHealth).toHaveBeenCalledWith(true))
   })
@@ -163,11 +163,11 @@ describe("IntegrationsPage", () => {
     mock({ providers: [provider({}), provider({ provider: "hubspot", label: "HubSpot", category: "CRM", description: "Upsert contacts.", resources_kind: null, features: ["crm_push"] })] })
     const user = userEvent.setup()
     renderWithQuery(<IntegrationsPage />)
-    await screen.findByRole("article", { name: "Exotel (India)" })
+    await screen.findByRole("article", { name: "Vobiz (India)" })
 
     await user.type(screen.getByRole("searchbox", { name: "Search integrations" }), "hindi")
     expect(screen.getByRole("article", { name: "Sarvam AI" })).toBeInTheDocument()
-    expect(screen.queryByRole("article", { name: "Exotel (India)" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("article", { name: "Vobiz (India)" })).not.toBeInTheDocument()
 
     await user.clear(screen.getByRole("searchbox", { name: "Search integrations" }))
     await user.click(within(screen.getByRole("group", { name: "Filter by group" })).getByRole("button", { name: "CRM" }))
@@ -179,11 +179,11 @@ describe("IntegrationsPage", () => {
     mock()
     const user = userEvent.setup()
     renderWithQuery(<IntegrationsPage />)
-    await screen.findByRole("article", { name: "Exotel (India)" })
+    await screen.findByRole("article", { name: "Vobiz (India)" })
     await user.type(screen.getByRole("searchbox", { name: "Search integrations" }), "zzzz")
     expect(await screen.findByText("Nothing matches that")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Clear filters" }))
-    expect(await screen.findByRole("article", { name: "Exotel (India)" })).toBeInTheDocument()
+    expect(await screen.findByRole("article", { name: "Vobiz (India)" })).toBeInTheDocument()
   })
 
   it("points a brand-new workspace at three places to start", async () => {
@@ -192,7 +192,7 @@ describe("IntegrationsPage", () => {
     const start = await screen.findByRole("region", { name: "Start here" })
     expect(within(start).getByText("WhatsApp")).toBeInTheDocument()
     expect(within(start).getByText("Google Calendar")).toBeInTheDocument()
-    expect(within(start).getByText("A phone line")).toBeInTheDocument()
+    expect(within(start).getByText("A phone line (Vobiz)")).toBeInTheDocument()
   })
 
   it("hides the connect buttons from someone who cannot manage integrations", async () => {

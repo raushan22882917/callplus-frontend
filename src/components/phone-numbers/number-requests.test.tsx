@@ -41,12 +41,12 @@ beforeEach(() => {
 })
 
 describe("Phone numbers: requesting a number from CallPlus", () => {
-  it("explains both options when there are no numbers, and keeps your own Exotel number as an option", async () => {
+  it("explains both options when there are no numbers, and keeps your own Vobiz number as an option", async () => {
     mock()
     renderWithQuery(<PhoneNumbersPage />)
-    expect(await screen.findByText(/Request a number and CallPlus will assign one to you, or connect your own Exotel account/)).toBeInTheDocument()
+    expect(await screen.findByText(/Request a number and CallPlus will assign one to you, or connect your own Vobiz account/)).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: "Request a number" }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole("button", { name: "Add your own Exotel number" }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole("button", { name: "Add your own Vobiz number" }).length).toBeGreaterThan(0)
   })
 
   it("sends the note and closes the dialog", async () => {
@@ -122,8 +122,8 @@ describe("Phone numbers: requesting a number from CallPlus", () => {
   it("labels a CallPlus number and gives it back after confirming", async () => {
     mock({
       numbers: [
-        { id: "pn1", e164_number: "+918071111111", provider: "exotel", ai_agent_id: null, created_at: "2026-11-20T10:00:00Z", platform_owned: true },
-        { id: "pn2", e164_number: "+918072222222", provider: "exotel", ai_agent_id: null, created_at: "2026-11-20T10:00:00Z", platform_owned: false },
+        { id: "pn1", e164_number: "+918071111111", provider: "vobiz", ai_agent_id: null, created_at: "2026-11-20T10:00:00Z", platform_owned: true },
+        { id: "pn2", e164_number: "+918072222222", provider: "vobiz", ai_agent_id: null, created_at: "2026-11-20T10:00:00Z", platform_owned: false },
       ],
     })
     vi.mocked(requests.apiDeletePhoneNumber).mockResolvedValue()

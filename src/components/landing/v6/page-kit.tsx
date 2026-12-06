@@ -136,9 +136,9 @@ export function CtaBand({
             </Link>
           </div>
         </div>
-        <div className="mx-auto w-[130px] sm:w-[170px]">
-          <div className="lp6-float-0">
-            <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="170px" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(17,18,20,0.18)]" />
+        <div className="mx-auto w-[150px] sm:w-[190px]">
+          <div className="lp6-float-0 overflow-hidden rounded-3xl border border-[var(--l6-line)] bg-white p-1.5 shadow-[0_24px_40px_-20px_rgba(17,18,20,0.22)]">
+            <Image src="/landing/human-specialist-cta.jpg" alt="Friendly CallPlus call specialist" width={600} height={800} sizes="190px" className="h-auto w-full rounded-2xl object-cover" />
           </div>
         </div>
       </div>

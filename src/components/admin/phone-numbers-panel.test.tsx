@@ -2,14 +2,14 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import * as platform from "@/lib/api/platform"
-import type { AdminExotelSetup, AdminNumberRequest } from "@/lib/api/platform"
+import type { AdminVobizSetup, AdminNumberRequest } from "@/lib/api/platform"
 import { renderWithQuery } from "@/test/utils"
 import { PhoneNumbersPanel } from "./phone-numbers-panel"
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock("@/lib/api/platform", async (orig) => ({
   ...(await orig<typeof import("@/lib/api/platform")>()),
-  apiAdminExotel: vi.fn(),
+  apiAdminVobiz: vi.fn(),
   apiAdminListNumberRequests: vi.fn(),
   apiAdminAssignNumberRequest: vi.fn(),
   apiAdminDeclineNumberRequest: vi.fn(),
@@ -19,10 +19,10 @@ vi.mock("@/lib/api/platform", async (orig) => ({
 }))
 
 const AGENT = "3f2b8c1e-1d2a-4b5c-9e8f-0a1b2c3d4e5f"
-const setup = (over: Partial<AdminExotelSetup> = {}): AdminExotelSetup => ({
+const setup = (over: Partial<AdminVobizSetup> = {}): AdminVobizSetup => ({
   configured: true,
   missing: [],
-  stream_url: "wss://rt.example/ws/exotel?k=abc",
+  stream_url: "wss://rt.example/ws/vobiz?k=abc",
   setup_steps: ["Add a Voicebot applet"],
   numbers: [
     { e164: "+918071111111", assigned: false, tenant_id: null, tenant_name: null, phone_number_id: null },
@@ -39,22 +39,22 @@ const request: AdminNumberRequest = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.mocked(platform.apiAdminExotel).mockResolvedValue(setup())
+  vi.mocked(platform.apiAdminVobiz).mockResolvedValue(setup())
   vi.mocked(platform.apiAdminListNumberRequests).mockResolvedValue([request])
 })
 
 describe("Admin phone numbers", () => {
-  it("lists what is missing when the platform Exotel account is not set up, and shows Exotel errors", async () => {
-    vi.mocked(platform.apiAdminExotel).mockResolvedValue(setup({ configured: false, missing: ["EXOTEL_API_KEY", "EXOTEL_SID"], stream_url: null, numbers: [], error: "timed out" }))
+  it("lists what is missing when the platform Vobiz account is not set up, and shows Vobiz errors", async () => {
+    vi.mocked(platform.apiAdminVobiz).mockResolvedValue(setup({ configured: false, missing: ["VOBIZ_PLATFORM_AUTH_ID", "VOBIZ_PLATFORM_AUTH_TOKEN"], stream_url: null, numbers: [], error: "timed out" }))
     renderWithQuery(<PhoneNumbersPanel />)
-    expect(await screen.findByText("EXOTEL_API_KEY")).toBeInTheDocument()
-    expect(screen.getByText("EXOTEL_SID")).toBeInTheDocument()
-    expect(screen.getByText(/Could not reach Exotel: timed out/)).toBeInTheDocument()
+    expect(await screen.findByText("VOBIZ_PLATFORM_AUTH_ID")).toBeInTheDocument()
+    expect(screen.getByText("VOBIZ_PLATFORM_AUTH_TOKEN")).toBeInTheDocument()
+    expect(screen.getByText(/Could not reach Vobiz: timed out/)).toBeInTheDocument()
   })
 
   it("shows the stream address with a copy button when set up", async () => {
     renderWithQuery(<PhoneNumbersPanel />)
-    expect(await screen.findByDisplayValue("wss://rt.example/ws/exotel?k=abc")).toBeInTheDocument()
+    expect(await screen.findByDisplayValue("wss://rt.example/ws/vobiz?k=abc")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Copy stream address" })).toBeInTheDocument()
     expect(screen.getByText("Add a Voicebot applet")).toBeInTheDocument()
   })

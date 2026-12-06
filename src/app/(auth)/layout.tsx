@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </Link>
 
         <div className="au-strip mt-6" aria-hidden="true">
-          <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="56px" className="au-strip-robot" priority />
+          <Image src="/landing/human-specialist-cta.jpg" alt="" width={112} height={112} sizes="56px" className="au-strip-robot h-12 w-12 rounded-xl object-cover" priority />
           <div>
             <p className="text-[13.5px] font-medium text-[var(--au-ink)]">Your AI receptionist is ready</p>
             <p className="text-[12.5px] text-[var(--au-muted)]">Answers calls and WhatsApp in your language.</p>
@@ -60,7 +60,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                   </span>
                   <span className="au-example">Example</span>
                 </div>
-                <Image src="/landing/ai-receptionist.webp" alt="" width={1376} height={768} sizes="480px" className="au-render" priority />
+                <Image src="/landing/human-receptionist.jpg" alt="CallPlus receptionist answering a live call" width={1376} height={768} sizes="480px" className="au-render object-cover" priority />
               </div>
 
               <div className="au-chip au-chip-a au-float-1">
@@ -81,7 +81,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                   <small>Details and directions</small>
                 </span>
               </div>
-              <Image src="/landing/robot.webp" alt="" width={452} height={720} sizes="130px" className="au-robot au-float-0" />
+              <Image src="/landing/human-specialist-cta.jpg" alt="" width={260} height={340} sizes="130px" className="au-robot au-float-0 rounded-2xl border border-white/60 object-cover shadow-xl" />
             </div>
 
             <h2 className="au-h2 au-rise au-d1 mt-10">

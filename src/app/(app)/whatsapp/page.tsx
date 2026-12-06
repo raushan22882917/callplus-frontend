@@ -21,13 +21,41 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Spinner } from "@/components/ui/spinner"
+import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import Link from "next/link";
+import { ArrowUpRight, Check, Copy, LayoutTemplate, MessageSquare, Phone } from "lucide-react";
 import { apiWhatsAppSignupConfig } from "@/lib/api/oauth";
 import { WhatsAppSignupCard } from "@/components/integrations/whatsapp-signup";
 import { WhatsAppNumberControls } from "@/components/whatsapp/number-controls";
 import { apiGetConnectionHealth } from "@/lib/api/connection-health";
+
+function CopyIdButton({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      toast.success(`${label} copied`);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      toast.error("Could not copy to clipboard");
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onCopy}
+      title={`Copy ${label}`}
+      aria-label={`Copy ${label}`}
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+    </button>
+  );
+}
 
 export default function WhatsAppPage() {
   const queryClient = useQueryClient();
@@ -119,8 +147,101 @@ export default function WhatsAppPage() {
     </Button>
   ) : null;
 
+  const numbersSection = accountsQuery.isLoading ? (
+    <div className="space-y-3">
+      {[1, 2].map((i) => (
+        <div key={i} className="h-44 animate-pulse rounded-xl border border-border bg-card/60" />
+      ))}
+    </div>
+  ) : accounts.length === 0 ? (
+    !embeddedSignup ? (
+      <EmptyState
+        art="whatsapp"
+        title="No WhatsApp number connected"
+        description="Connect a number from your Meta Business account to send reminders and confirmations, and to chat with customers."
+        action={connectButton}
+      />
+    ) : (
+      <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
+        <span className="mx-auto grid h-11 w-11 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+          <MessageSquare className="h-5 w-5" />
+        </span>
+        <h3 className="mt-4 text-[15px] font-medium text-foreground">No WhatsApp number connected yet</h3>
+        <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+          Use the WhatsApp Business setup card to link your number in about 5 minutes.
+        </p>
+      </div>
+    )
+  ) : (
+    <ul className="space-y-4">
+      {accounts.map((acc) => {
+        const waStatus = statusOf(acc.id);
+        const waHealth = healthOf(acc.id);
+        return (
+          <li
+            key={acc.id}
+            className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-border/90"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-500">
+                  <Phone className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15.5px] font-semibold tracking-tight tabular-nums text-foreground">
+                    {acc.display_phone_number}
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">Added {formatDate(acc.created_at)}</p>
+                </div>
+              </div>
+              <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-1">
+                <StatusDot status={waStatus.status} label={waStatus.label} />
+              </span>
+            </div>
+
+            {waHealth?.state === "failed" ? (
+              <p role="alert" className="mt-3.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-red-700 dark:text-red-300">
+                {waHealth.message} No WhatsApp messages can be sent until you do.
+                {embeddedSignup
+                  ? " Click Connect WhatsApp with Facebook and pick this same number: it updates in place, keeping its settings. Or disconnect it below."
+                  : ""}
+              </p>
+            ) : null}
+
+            <dl className="mt-4 grid gap-3 rounded-lg border border-border/70 bg-muted/35 p-3 sm:grid-cols-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Phone number ID
+                  </dt>
+                  <dd className="mt-0.5 truncate font-mono text-[12.5px] text-foreground">
+                    {acc.phone_number_id}
+                  </dd>
+                </div>
+                <CopyIdButton label="Phone number ID" value={acc.phone_number_id} />
+              </div>
+              <div className="flex items-center justify-between gap-2 sm:border-l sm:border-border/70 sm:pl-3">
+                <div className="min-w-0">
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Business account ID
+                  </dt>
+                  <dd className="mt-0.5 truncate font-mono text-[12.5px] text-foreground">
+                    {acc.waba_id}
+                  </dd>
+                </div>
+                <CopyIdButton label="Business account ID" value={acc.waba_id} />
+              </div>
+            </dl>
+
+            <WhatsAppNumberControls account={acc} canManage={canManage} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="WhatsApp"
         count={accountsQuery.isLoading ? undefined : accounts.length}
@@ -129,6 +250,9 @@ export default function WhatsAppPage() {
         actions={
           <>
             <Button variant="outline" size="sm" asChild>
+              <Link href="/inbox?channel=whatsapp">WhatsApp inbox</Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
               <Link href="/whatsapp/templates">Message templates</Link>
             </Button>
             {connectButton}
@@ -136,58 +260,56 @@ export default function WhatsAppPage() {
         }
       />
 
-      {embeddedSignup && <WhatsAppSignupCard canManage={canManage} />}
+      {embeddedSignup ? (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.85fr)] xl:items-start">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[13px] font-medium uppercase tracking-wider text-muted-foreground">
+                Connected numbers
+              </h2>
+              {!accountsQuery.isLoading && (
+                <span className="text-[12px] text-muted-foreground tabular-nums">
+                  {accounts.length} {accounts.length === 1 ? "number" : "numbers"}
+                </span>
+              )}
+            </div>
+            {numbersSection}
+          </div>
 
-      {accountsQuery.isLoading ? (
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
-          {[1, 2].map((i) => (
-            <div key={i} className="h-16 animate-pulse border-b border-border bg-stone-50/60 last:border-b-0" />
-          ))}
+          <div className="space-y-4 xl:sticky xl:top-20">
+            <WhatsAppSignupCard canManage={canManage} />
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                href="/whatsapp/templates"
+                className="group flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-border/90 hover:bg-muted/30"
+              >
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <LayoutTemplate className="h-4 w-4 text-primary" />
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </div>
+                <div className="mt-3">
+                  <p className="text-[13px] font-medium text-foreground">Templates</p>
+                  <p className="mt-0.5 text-[11.5px] text-muted-foreground">Meta-approved messages</p>
+                </div>
+              </Link>
+              <Link
+                href="/inbox?channel=whatsapp"
+                className="group flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-border/90 hover:bg-muted/30"
+              >
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <MessageSquare className="h-4 w-4 text-emerald-500" />
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </div>
+                <div className="mt-3">
+                  <p className="text-[13px] font-medium text-foreground">WhatsApp inbox</p>
+                  <p className="mt-0.5 text-[11.5px] text-muted-foreground">Live customer chats</p>
+                </div>
+              </Link>
+            </div>
+          </div>
         </div>
-      ) : accounts.length === 0 ? (
-        !embeddedSignup && (
-          <EmptyState
-          art="whatsapp"
-            title="No WhatsApp number connected"
-            description="Connect a number from your Meta Business account to send reminders and confirmations, and to chat with customers."
-            action={connectButton}
-          />
-        )
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
-          {accounts.map((acc) => {
-            const waStatus = statusOf(acc.id);
-            const waHealth = healthOf(acc.id);
-            return (
-            <li key={acc.id} className="px-4 py-4">
-              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-                <div className="min-w-0">
-                  <p className="text-[14px] font-medium tabular-nums">{acc.display_phone_number}</p>
-                  <p className="mt-0.5 text-[12.5px] text-muted-foreground">Added {formatDate(acc.created_at)}</p>
-                </div>
-                <StatusDot status={waStatus.status} label={waStatus.label} />
-              </div>
-              {waHealth?.state === "failed" ? (
-                <p role="alert" className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12.5px] text-red-800 dark:text-red-300">
-                  {waHealth.message} No WhatsApp messages can be sent until you do.
-                  {embeddedSignup ? " Click Connect WhatsApp with Facebook above and pick this same number: it is updated in place, keeping its settings. Or, if you no longer use it, disconnect it below." : ""}
-                </p>
-              ) : null}
-              <dl className="mt-3 grid gap-x-8 gap-y-1 text-[12.5px] sm:grid-cols-2">
-                <div className="flex gap-2">
-                  <dt className="text-muted-foreground">Phone number ID</dt>
-                  <dd className="min-w-0 truncate font-mono text-[12px] text-stone-700">{acc.phone_number_id}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="text-muted-foreground">Business account ID</dt>
-                  <dd className="min-w-0 truncate font-mono text-[12px] text-stone-700">{acc.waba_id}</dd>
-                </div>
-              </dl>
-              <WhatsAppNumberControls account={acc} canManage={canManage} />
-            </li>
-            );
-          })}
-        </ul>
+        numbersSection
       )}
 
       {/* Connect Account Modal */}
@@ -200,9 +322,16 @@ export default function WhatsAppPage() {
             </DialogHeader>
 
             <div className="space-y-4 py-4">
-              <p className="rounded-md bg-stone-50 p-3 text-xs text-stone-600">
+              <p className="rounded-md border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
                 No Meta app yet?{" "}
-                <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer" className="font-medium text-stone-900 underline underline-offset-2">Open Meta for Developers</a>
+                <a
+                  href="https://developers.facebook.com/apps"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-2"
+                >
+                  Open Meta for Developers
+                </a>
                 , create an app, add WhatsApp, then copy the values below. Your token is stored encrypted and never shown again.
               </p>
               <div className="space-y-1.5">
@@ -214,10 +343,11 @@ export default function WhatsAppPage() {
                   placeholder="+919876543210"
                   value={displayPhone}
                   onChange={(e) => setDisplayPhone(e.target.value)}
-                 
                   required
                 />
-                <p className="text-xs text-stone-500">The WhatsApp number your customers will message, with country code, like +919876543210. It must not be active on the normal WhatsApp app.</p>
+                <p className="text-xs text-muted-foreground">
+                  The WhatsApp number your customers will message, with country code, like +919876543210. It must not be active on the normal WhatsApp app.
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -229,10 +359,11 @@ export default function WhatsAppPage() {
                   placeholder="e.g. 104928374829103"
                   value={phoneNumberId}
                   onChange={(e) => setPhoneNumberId(e.target.value)}
-                 
                   required
                 />
-                <p className="text-xs text-stone-500">Meta app → WhatsApp → API Setup. It is the long number shown under your sending number (not the phone number itself).</p>
+                <p className="text-xs text-muted-foreground">
+                  Meta app → WhatsApp → API Setup. It is the long number shown under your sending number (not the phone number itself).
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -244,10 +375,9 @@ export default function WhatsAppPage() {
                   placeholder="e.g. 984729104820194"
                   value={wabaId}
                   onChange={(e) => setWabaId(e.target.value)}
-                 
                   required
                 />
-                <p className="text-xs text-stone-500">Same API Setup page, labelled “WhatsApp Business Account ID”.</p>
+                <p className="text-xs text-muted-foreground">Same API Setup page, labelled &ldquo;WhatsApp Business Account ID&rdquo;.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -260,25 +390,19 @@ export default function WhatsAppPage() {
                   placeholder="EAAG..."
                   value={accessToken}
                   onChange={(e) => setAccessToken(e.target.value)}
-                 
                   required
                 />
-                <p className="text-xs text-stone-500">Meta Business Settings → Users → System users → Generate token (permission: whatsapp_business_messaging). The temporary token on API Setup stops working after 24 hours.</p>
+                <p className="text-xs text-muted-foreground">
+                  Meta Business Settings → Users → System users → Generate token (permission: whatsapp_business_messaging). The temporary token on API Setup stops working after 24 hours.
+                </p>
               </div>
             </div>
 
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsConnectOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={() => setIsConnectOpen(false)}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={connectMutation.isPending}
-              >
+              <Button type="submit" disabled={connectMutation.isPending}>
                 {connectMutation.isPending ? (
                   <>
                     <Spinner className="mr-1.5 h-3.5 w-3.5 animate-spin" />

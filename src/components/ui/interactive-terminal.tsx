@@ -50,7 +50,7 @@ const SIMULATED_RESPONSE = `{
   "direction": "outbound",
   "status": "in_progress",
   "latency_ms": 218,
-  "carrier": "exotel",
+  "carrier": "vobiz",
   "customer": {
     "name": "Arvind Deshmukh",
     "phone": "+919823044100"

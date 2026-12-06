@@ -418,7 +418,7 @@ export async function apiGetPhoneNumbers(): Promise<PhoneNumber[]> {
 export async function apiRegisterPhoneNumber(data: {
   e164_number: string
   ai_agent_id?: string | null
-  provider?: "vobiz" | "exotel"
+  provider?: "vobiz"
 }): Promise<PhoneNumber> {
   const res = await apiClient.post<PhoneNumber>("/phone-numbers", data)
   return res.data
@@ -548,11 +548,6 @@ export interface InvoiceCheckout {
   amount_paise: number
   currency: string
   description: string
-  paypal_order_id: string | null
-  paypal_approve_url: string | null
-  /** Dollars PayPal charges for this invoice. An INR invoice is converted; a USD invoice is unchanged. */
-  paypal_amount?: string | null
-  paypal_currency?: string | null
 }
 
 export async function apiCheckoutInvoice(invoiceId: string): Promise<InvoiceCheckout> {
@@ -569,11 +564,6 @@ export async function apiConfirmInvoice(invoiceId: string, orderId: string, paym
   return res.data
 }
 
-export async function apiConfirmInvoicePayPal(invoiceId: string, orderId: string): Promise<Invoice> {
-  const res = await apiClient.post<Invoice>(`/billing/invoices/${invoiceId}/paypal`, { order_id: orderId })
-  return res.data
-}
-
 export async function apiGetCustomerDossier(customerId: string): Promise<{
   calls: { id: string; direction: string; status: string; duration_seconds: number | null; created_at: string }[]
   messages: { id: string; channel: string; direction: string; text: string | null; created_at: string }[]
@@ -581,11 +571,6 @@ export async function apiGetCustomerDossier(customerId: string): Promise<{
   consents: { id: string; purpose: string; status: string; source: string; granted_at: string; withdrawn_at: string | null }[]
 }> {
   const res = await apiClient.get(`/customers/${customerId}/dossier`)
-  return res.data
-}
-
-export async function apiGetExotelNumbers(): Promise<{ numbers: { e164: string; name: string }[] }> {
-  const res = await apiClient.get("/integrations/exotel/numbers")
   return res.data
 }
 
@@ -795,34 +780,6 @@ export async function apiGetIncludedServices(): Promise<{ sarvam: boolean }> {
   return res.data
 }
 
-export interface ExotelSetup {
-  integration: Integration
-  /** The private address to paste into the Exotel flow. Shown only when it is created. */
-  stream_url: string
-  steps: string[]
-}
-
-export async function apiConnectExotel(data: {
-  account_sid: string
-  api_key: string
-  api_token: string
-  subdomain: "api.exotel.com" | "api.in.exotel.com"
-}): Promise<ExotelSetup> {
-  const res = await apiClient.post<ExotelSetup>("/integrations/exotel", data)
-  return res.data
-}
-
-/** Which Exotel flow (App ID) an answered outbound call runs; needed to call from Exotel numbers. */
-export async function apiSetExotelOutbound(appId: string): Promise<Integration> {
-  const res = await apiClient.put<Integration>("/integrations/exotel/outbound", { app_id: appId })
-  return res.data
-}
-
-export async function apiNewExotelAddress(): Promise<ExotelSetup> {
-  const res = await apiClient.post<ExotelSetup>("/integrations/exotel/stream-address")
-  return res.data
-}
-
 export interface VobizSetup {
   integration: Integration
   stream_url: string
@@ -845,7 +802,7 @@ export async function apiNewVobizAddress(): Promise<VobizSetup> {
   return res.data
 }
 
-export async function apiDeleteIntegration(provider: "vobiz" | "exotel" | "email_sender"): Promise<void> {
+export async function apiDeleteIntegration(provider: "vobiz" | "email_sender"): Promise<void> {
   await apiClient.delete(`/integrations/${provider}`)
 }
 

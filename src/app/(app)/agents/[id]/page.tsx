@@ -10,6 +10,7 @@ import {
   apiUpdateAIAgent,
   apiGetAIAgentTools,
   apiUpsertAIAgentTool,
+  apiGetAgentFlow,
 } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { AIAgent } from "@/lib/types/api";
@@ -18,6 +19,8 @@ import { DEFAULT_SARVAM_LANGUAGE, DEFAULT_SARVAM_VOICE } from "@/lib/sarvam";
 
 import { LanguageField } from "@/components/agents/language-field";
 import { SpeechProviderFields } from "@/components/agents/speech-providers";
+import { AgentKnowledgeTab } from "@/components/agents/agent-knowledge-tab";
+import { toolIsOn } from "@/components/agents/agent-tools";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +29,8 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Sparkles, Save, PhoneForwarded, Ticket, CreditCard } from "lucide-react"
+import { ArrowLeft, Sparkles, Save, PhoneForwarded, Ticket, CreditCard, Workflow } from "lucide-react"
+import Link from "next/link"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner";
 import { AiWrite } from "@/components/ai/ai-write";
@@ -57,8 +61,8 @@ export default function AgentDetailsPage() {
       setDescription(data.description || "");
       setStatus(data.status);
       setLanguage(data.language);
-      // Every agent hears and speaks with CallPlus's Sarvam. One saved with another provider (for example
-      // Deepgram) opens on a Sarvam voice and is saved back as Sarvam.
+      // Every agent hears and speaks with CallPlus's Sarvam. One saved with another provider opens on a
+      // Sarvam voice and is saved back as Sarvam.
       const otherSpeaker = !!data.tts_provider && data.tts_provider !== "sarvam";
       setVoice(otherSpeaker || !data.voice ? DEFAULT_SARVAM_VOICE : data.voice);
       setGreeting(data.greeting || "");
@@ -76,6 +80,15 @@ export default function AgentDetailsPage() {
     queryFn: () => apiGetAIAgentTools(agentId),
     enabled: !!agentId,
   });
+
+  // A published flow writes the agent's instructions (each save recompiles them), so the prompt box
+  // must not be edited or saved from here: that would overwrite the flow on the next call.
+  const flowQuery = useQuery({
+    queryKey: ["ai-agent-flow", agentId],
+    queryFn: () => apiGetAgentFlow(agentId),
+    enabled: !!agentId,
+  });
+  const flowLive = !!flowQuery.data?.published && flowQuery.data.nodes.length > 0;
 
   const updateAgentMutation = useMutation({
     mutationFn: (data: Partial<AIAgent>) => apiUpdateAIAgent(agentId, data),
@@ -116,7 +129,7 @@ export default function AgentDetailsPage() {
       stt_provider: "sarvam",
       tts_provider: "sarvam",
       greeting: greeting || null,
-      system_prompt: systemPrompt,
+      ...(flowLive ? {} : { system_prompt: systemPrompt }),
       max_call_duration_seconds: Number(maxCallDuration),
       no_response_timeout_seconds: Number(noResponseTimeout),
       max_no_response_retries: Number(maxRetries),
@@ -127,6 +140,10 @@ export default function AgentDetailsPage() {
   const transferTool = tools.find((t) => t.tool_name === "transfer_call");
   const ticketTool = tools.find((t) => t.tool_name === "create_ticket");
   const paymentTool = tools.find((t) => t.tool_name === "create_payment_link");
+  // With no tool rows the agent runs on its default tools, so those read as on.
+  const transferOn = toolIsOn(tools, "transfer_call");
+  const ticketOn = toolIsOn(tools, "create_ticket");
+  const paymentOn = toolIsOn(tools, "create_payment_link");
 
   const agent = agentQuery.data;
 
@@ -187,12 +204,15 @@ export default function AgentDetailsPage() {
         </Card>
       ) : (
         <Tabs defaultValue="prompt" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-stone-100 border border-stone-200 sm:w-80">
+          <TabsList className="grid w-full grid-cols-3 bg-stone-100 border border-stone-200 sm:w-[28rem]">
             <TabsTrigger value="prompt" className="text-xs data-[state=active]:bg-card data-[state=active]:text-stone-900 data-[state=active]:shadow-2xs">
               Prompt & Voice
             </TabsTrigger>
             <TabsTrigger value="tools" className="text-xs data-[state=active]:bg-card data-[state=active]:text-stone-900 data-[state=active]:shadow-2xs">
               Tools & Functions
+            </TabsTrigger>
+            <TabsTrigger value="knowledge" className="text-xs data-[state=active]:bg-card data-[state=active]:text-stone-900 data-[state=active]:shadow-2xs">
+              Knowledge Base
             </TabsTrigger>
           </TabsList>
 
@@ -294,12 +314,25 @@ export default function AgentDetailsPage() {
                       />
                     </div>
 
+                    {flowLive && (
+                      <div role="status" className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-900">
+                        <Workflow className="mt-0.5 h-4 w-4 shrink-0" />
+                        <p className="leading-relaxed">
+                          Calls follow the flow you published in Flow Studio. The instructions below were written from it, so edit
+                          the steps there, not here.{" "}
+                          <Link href={`/calls/flow/${agentId}`} className="font-medium underline underline-offset-2">
+                            Open Flow Studio
+                          </Link>
+                        </p>
+                      </div>
+                    )}
                     <div className="space-y-1.5 flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2"><Label className="text-xs text-stone-700">System Instruction Prompt *</Label><AiWrite kind="agent_instructions" value={systemPrompt} onApply={setSystemPrompt} context={{ "Agent name": name, About: description, Language: language }} /></div>
+                      <div className="flex items-center justify-between gap-2"><Label className="text-xs text-stone-700">System Instruction Prompt *</Label>{!flowLive && <AiWrite kind="agent_instructions" value={systemPrompt} onApply={setSystemPrompt} context={{ "Agent name": name, About: description, Language: language }} />}</div>
                       <textarea
                         value={systemPrompt}
                         onChange={(e) => setSystemPrompt(e.target.value)}
                         rows={16}
+                        readOnly={flowLive}
                         className="w-full flex-1 rounded-md border border-stone-200 bg-stone-50 p-3 text-xs text-stone-900 focus:border-emerald-600 focus:outline-none font-mono leading-relaxed resize-y"
                         required
                       />
@@ -324,7 +357,7 @@ export default function AgentDetailsPage() {
                       </span>
                     </div>
                     <Switch
-                      checked={transferTool?.enabled || false}
+                      checked={transferOn}
                       onCheckedChange={(enabled) =>
                         upsertToolMutation.mutate({
                           tool_name: "transfer_call",
@@ -354,7 +387,7 @@ export default function AgentDetailsPage() {
                       </span>
                     </div>
                     <Switch
-                      checked={ticketTool?.enabled || false}
+                      checked={ticketOn}
                       onCheckedChange={(enabled) =>
                         upsertToolMutation.mutate({
                           tool_name: "create_ticket",
@@ -384,7 +417,7 @@ export default function AgentDetailsPage() {
                       </span>
                     </div>
                     <Switch
-                      checked={paymentTool?.enabled || false}
+                      checked={paymentOn}
                       onCheckedChange={(enabled) =>
                         upsertToolMutation.mutate({
                           tool_name: "create_payment_link",
@@ -403,6 +436,16 @@ export default function AgentDetailsPage() {
                 </div>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Knowledge base tab */}
+          <TabsContent value="knowledge" className="mt-4">
+            <AgentKnowledgeTab
+              tools={tools}
+              toolsLoaded={toolsQuery.isSuccess}
+              saving={upsertToolMutation.isPending}
+              onToggle={(enabled) => upsertToolMutation.mutate({ tool_name: "search_knowledge_base", enabled })}
+            />
           </TabsContent>
         </Tabs>
       )}
