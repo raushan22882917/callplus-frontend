@@ -199,6 +199,8 @@ export interface AIAgent {
   no_response_prompt: string | null
   max_duration_message: string | null
   no_response_end_message: string | null
+  /** How the voice should say names it would misread, e.g. { "Autobot360": "Auto bot three sixty" }. Audio only. */
+  spoken_names?: Record<string, string>
   created_at: string
   updated_at?: string
 }

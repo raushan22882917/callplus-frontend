@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Plus, X } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner"
@@ -26,6 +27,7 @@ type Form = Pick<
 export function FlowSettingsDialog({ agent, open, onOpenChange }: { agent?: AIAgent; open: boolean; onOpenChange: (o: boolean) => void }) {
   const qc = useQueryClient();
   const [f, setF] = useState<Form | null>(null);
+  const [names, setNames] = useState<{ written: string; spoken: string }[]>([]);
   useEffect(() => {
     if (open && agent)
       setF({
@@ -40,9 +42,14 @@ export function FlowSettingsDialog({ agent, open, onOpenChange }: { agent?: AIAg
         max_duration_message: agent.max_duration_message,
         no_response_end_message: agent.no_response_end_message,
       });
+    if (open && agent) setNames(Object.entries(agent.spoken_names ?? {}).map(([written, spoken]) => ({ written, spoken })));
   }, [open, agent]);
   const save = useMutation({
-    mutationFn: (data: Form) => apiUpdateAIAgent(agent!.id, data),
+    mutationFn: (data: Form) => {
+      const spoken_names: Record<string, string> = {};
+      for (const n of names) if (n.written.trim() && n.spoken.trim()) spoken_names[n.written.trim()] = n.spoken.trim();
+      return apiUpdateAIAgent(agent!.id, { ...data, spoken_names });
+    },
     onSuccess: () => {
       toast.success("Agent settings saved");
       qc.invalidateQueries({ queryKey: ["ai-agent", agent!.id] });
@@ -111,6 +118,30 @@ export function FlowSettingsDialog({ agent, open, onOpenChange }: { agent?: AIAg
           <div className="grid gap-1.5">
             <Label htmlFor="s-md">When the call reaches its time limit</Label>
             <Input id="s-md" value={f.max_duration_message || ""} onChange={(e) => setF({ ...f, max_duration_message: e.target.value })} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label>Pronunciation</Label>
+            <p className="text-xs text-muted-foreground">
+              Tell the voice how to say a name, such as your company. Callers hear the right-hand text; transcripts keep the name as written. Names with digits, like Autobot360, are otherwise read digit by digit.
+            </p>
+            <div className="grid gap-2">
+              {names.map((n, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Input aria-label="Written name" placeholder="Autobot360" maxLength={60} value={n.written} onChange={(e) => setNames(names.map((x, j) => (j === i ? { ...x, written: e.target.value } : x)))} />
+                  <span className="text-muted-foreground">→</span>
+                  <Input aria-label="How to say it" placeholder="Auto bot three sixty" maxLength={120} value={n.spoken} onChange={(e) => setNames(names.map((x, j) => (j === i ? { ...x, spoken: e.target.value } : x)))} />
+                  <Button type="button" variant="ghost" size="icon" aria-label="Remove pronunciation" onClick={() => setNames(names.filter((_, j) => j !== i))}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+              {names.length < 30 && (
+                <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setNames([...names, { written: "", spoken: "" }])}>
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Add a name
+                </Button>
+              )}
+            </div>
           </div>
         </div>
         <DialogFooter>
