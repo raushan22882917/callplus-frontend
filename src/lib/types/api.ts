@@ -109,6 +109,8 @@ export interface Customer {
   phone: string | null
   email: string | null
   tags: string[]
+  /** Lasting facts the AI saved from earlier calls ("prefers mornings"). */
+  preferences?: string[]
   created_at: string
   updated_at?: string
 }

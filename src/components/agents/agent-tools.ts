@@ -10,6 +10,7 @@ export const DEFAULT_TOOLS = [
   "get_customer",
   "create_ticket",
   "add_customer_note",
+  "remember_preference",
   "schedule_callback",
   "transfer_call",
 ] as const

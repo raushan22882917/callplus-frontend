@@ -322,6 +322,19 @@ export default function CustomerProfilePage() {
                       </p>
                     </div>
 
+                    {customer.preferences && customer.preferences.length > 0 && (
+                      <div className="space-y-1 pt-1">
+                        <span className="font-mono text-[10px] uppercase text-stone-500">
+                          Remembered by the AI
+                        </span>
+                        <ul className="list-disc pl-4 pt-1 text-xs text-stone-700 space-y-0.5">
+                          {customer.preferences.map((p) => (
+                            <li key={p}>{p}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
                     <div className="space-y-1 pt-1">
                       <span className="font-mono text-[10px] uppercase text-stone-500">
                         Categorization Tags

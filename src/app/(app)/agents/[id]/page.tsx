@@ -29,7 +29,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Sparkles, Save, PhoneForwarded, Ticket, CreditCard, Workflow } from "lucide-react"
+import { ArrowLeft, Sparkles, Save, PhoneForwarded, Ticket, CreditCard, Workflow, Heart } from "lucide-react"
 import Link from "next/link"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner";
@@ -143,6 +143,8 @@ export default function AgentDetailsPage() {
   // With no tool rows the agent runs on its default tools, so those read as on.
   const transferOn = toolIsOn(tools, "transfer_call");
   const ticketOn = toolIsOn(tools, "create_ticket");
+  const rememberTool = tools.find((t) => t.tool_name === "remember_preference");
+  const rememberOn = toolIsOn(tools, "remember_preference");
   const paymentOn = toolIsOn(tools, "create_payment_link");
 
   const agent = agentQuery.data;
@@ -403,6 +405,36 @@ export default function AgentDetailsPage() {
                 </div>
                 <div className="pt-3 border-t border-stone-200 font-mono text-[11px] text-stone-500">
                   Function: <code className="text-stone-800">create_ticket()</code>
+                </div>
+              </Card>
+
+              {/* Remember Customer Preferences Tool */}
+              <Card className="border-stone-200 bg-card flex flex-col justify-between p-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-rose-600">
+                      <Heart className="h-5 w-5" />
+                      <span className="text-sm font-semibold text-stone-900">
+                        Remember Preferences
+                      </span>
+                    </div>
+                    <Switch
+                      checked={rememberOn}
+                      onCheckedChange={(enabled) =>
+                        upsertToolMutation.mutate({
+                          tool_name: "remember_preference",
+                          enabled,
+                          configuration: rememberTool?.configuration || {},
+                        })
+                      }
+                    />
+                  </div>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    Lets the AI save lasting things callers say about themselves, such as a preferred time or language, and use them to personalise the next call.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-stone-200 font-mono text-[11px] text-stone-500">
+                  Function: <code className="text-stone-800">remember_preference()</code>
                 </div>
               </Card>
 
